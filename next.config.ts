@@ -10,6 +10,10 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  images: {
+    // Portadas subidas desde la administración: Vercel Blob en producción, /uploads/books en local.
+    remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com", pathname: "/**" }],
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

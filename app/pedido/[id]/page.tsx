@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import Header from "@/components/header";
-import Footer from "@/components/footer";
+import StoreShell from "@/components/store-shell";
 import { PayOrderButton, RefreshWhilePending } from "@/components/order-actions";
 import { getOrderById } from "@/lib/admin-data";
 import { getSignedInCustomer } from "@/lib/customer-auth";
@@ -29,7 +28,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const waiting = order.paymentStatus === "Pendiente" && order.status === "Pendiente";
   const cancelled = order.status === "Cancelado" && !paid;
 
-  return <><Header/><main className="min-h-[70vh] bg-[#F7F3EC] py-8"><div className="page-shell"><section className="cart-success">
+  return <><StoreShell className="flex-1 min-h-[70vh] bg-[#F7F3EC] py-8"><div className="page-shell"><section className="cart-success">
     <p className="admin-eyebrow">PEDIDO {order.id}</p>
     <h1 className="editorial-serif">{paid ? "Pago confirmado" : cancelled ? "Pedido cancelado" : returning ? "Estamos confirmando tu pago" : "Tu pedido está pendiente de pago"}</h1>
     <p>{paid ? `Recibimos tu pago de ${money(order.total)}. Prepararemos tu envío y te avisaremos por correo.`
@@ -41,5 +40,5 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
     {waiting && mercadoPagoConfigured() && <PayOrderButton orderId={order.id} />}
     <RefreshWhilePending active={waiting && returning} />
     <Link href="/cuenta" className="cart-back-link">Ver todos mis pedidos</Link>
-  </section></div></main><Footer/></>;
+  </section></div></StoreShell></>;
 }

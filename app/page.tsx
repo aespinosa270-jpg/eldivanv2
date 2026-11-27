@@ -1,9 +1,8 @@
-import Header from "@/components/header";
+import StoreShell from "@/components/store-shell";
 import Hero from "@/components/hero";
 import MarketplaceCategories from "@/components/marketplace-categories";
 import MarketplaceShelf from "@/components/marketplace-shelf";
 import Newsletter from "@/components/newsletter";
-import Footer from "@/components/footer";
 import PromotionBanner from "@/components/promotion-banner";
 import EditorialUpdates from "@/components/editorial-updates";
 
@@ -36,10 +35,10 @@ export default async function Home() {
 
   return (
     <>
-      <Header />
+      <StoreShell>
       <PromotionBanner promotion={settings.promotion}/>
 
-      <main className="bg-[#F7F3EC] pb-7">
+      <div className="pb-7">
 
         <Hero settings={settings.hero}/>
 
@@ -73,9 +72,9 @@ export default async function Home() {
 
         <Newsletter />
 
-      </main>
+      </div>
 
-      <Footer />
+      </StoreShell>
     </>
   );
 }

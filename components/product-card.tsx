@@ -141,7 +141,7 @@ export default function ProductCard({
               </p>
             </div>
 
-            {book.stock > 0 ? <AddToCartButton bookId={book.id}/> : <span className="rounded-full bg-[#F7F3EC] px-2 py-1 text-[8px] font-bold text-[#8B5C5C]">Agotado</span>}
+            {book.stock > 0 ? <AddToCartButton bookId={book.id} title={book.title}/> : <span className="rounded-full bg-[#F7F3EC] px-2 py-1 text-[8px] font-bold text-[#8B5C5C]">Agotado</span>}
 
           </div>
           {book.stock === 0 && <RestockForm bookId={book.id} />}

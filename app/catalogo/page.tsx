@@ -1,6 +1,5 @@
-import Header from "@/components/header";
+import StoreShell from "@/components/store-shell";
 import CatalogBrowser from "@/components/catalog-browser";
-import Footer from "@/components/footer";
 import { getCatalogBooks } from "@/lib/admin-data";
 
 export const dynamic = "force-dynamic";
@@ -9,9 +8,9 @@ export default async function CatalogoPage() {
   const catalogBooks = await getCatalogBooks();
   return (
     <>
-      <Header />
+      <StoreShell>
 
-      <main className="min-h-screen bg-[#F7F3EC]">
+      <div>
 
         <section className="border-b border-[#1D2E4B]/10 bg-white">
 
@@ -44,9 +43,9 @@ export default async function CatalogoPage() {
 
         <CatalogBrowser books={catalogBooks} />
 
-      </main>
+      </div>
 
-      <Footer />
+      </StoreShell>
     </>
   );
 }

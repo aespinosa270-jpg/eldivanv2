@@ -1,66 +1,71 @@
 import Image from "next/image";
 import Link from "next/link";
 import CookiePreferencesButton from "@/components/cookie-preferences-button";
+import TrustStrip from "@/components/trust-strip";
+import { catalogHref } from "@/lib/catalog-links";
+import { contactInfo } from "@/lib/store-info";
+
+const linkClass = "inline-flex min-h-11 items-center text-[0.9375rem] text-on-ink-muted transition-colors hover:text-on-ink sm:min-h-9";
 
 export default function Footer() {
+  const contact = contactInfo();
   return (
-    <footer className="bg-[#1D2E4B] text-white">
-      <div className="page-shell py-16">
-        <div className="grid gap-12 border-b border-white/10 pb-14 lg:grid-cols-[1.4fr_.6fr_.6fr]">
-          <div>
-            <Image
-              src="/logo-el-divan.png"
-              alt="El Diván Mundo Psicoanalítico"
-              width={420}
-              height={150}
-              className="h-[76px] w-auto object-contain"
-            />
-
-            <p className="mt-6 max-w-md text-sm leading-7 text-white/50">
-              Librería especializada en psicoanálisis, clínica y pensamiento
-              contemporáneo.
-            </p>
+    <footer className="mt-auto">
+      <div className="border-t border-line bg-paper-2/70">
+        <div className="container-page py-8">
+          <TrustStrip />
+        </div>
+      </div>
+      <div data-on-ink className="bg-ink text-on-ink">
+        <div className="container-page grid gap-10 py-12 md:grid-cols-[1.3fr_repeat(3,1fr)]">
+          <div className="grid content-start gap-4">
+            <Image src="/logo-el-divan.png" alt="El Diván, Mundo Psicoanalítico" width={2172} height={724} sizes="180px" className="h-14 w-auto" />
+            <p className="max-w-xs text-[0.9375rem] leading-relaxed text-on-ink-muted">Librería especializada en psicoanálisis, clínica y pensamiento contemporáneo. Enviamos a todo México.</p>
           </div>
 
+          <nav aria-labelledby="footer-explorar">
+            <h2 id="footer-explorar" className="font-sans text-xs font-semibold uppercase tracking-[0.14em] text-sand">Explorar</h2>
+            <ul className="mt-3 grid">
+              <li><Link className={linkClass} href="/catalogo">Catálogo completo</Link></li>
+              <li><Link className={linkClass} href={catalogHref({ novedades: "1", orden: "novedades" })}>Novedades</Link></li>
+              <li><Link className={linkClass} href={catalogHref({ disponible: "1" })}>Disponibles hoy</Link></li>
+              <li><Link className={linkClass} href="/noticias">Noticias y lecturas</Link></li>
+            </ul>
+          </nav>
+
+          <nav aria-labelledby="footer-ayuda">
+            <h2 id="footer-ayuda" className="font-sans text-xs font-semibold uppercase tracking-[0.14em] text-sand">Ayuda</h2>
+            <ul className="mt-3 grid">
+              <li><Link className={linkClass} href="/ayuda#pagos">Pagos</Link></li>
+              <li><Link className={linkClass} href="/ayuda#envios">Envíos</Link></li>
+              <li><Link className={linkClass} href="/ayuda#facturacion">Facturación</Link></li>
+              <li><Link className={linkClass} href="/ayuda#devoluciones">Devoluciones</Link></li>
+              <li><Link className={linkClass} href="/cuenta">Mi cuenta y pedidos</Link></li>
+            </ul>
+          </nav>
+
           <div>
-            <p className="text-[10px] font-black uppercase tracking-[.22em] text-[#CDBB9F]">
-              Explorar
-            </p>
-
-            <div className="mt-6 flex flex-col gap-4 text-sm text-white/55">
-              <Link href="/catalogo">Catálogo</Link>
-              <Link href="/autores">Autores</Link>
-              <Link href="/noticias">Noticias y blog</Link>
-              <Link href="/catalogo?new=true">
-                Novedades
-              </Link>
-            </div>
-          </div>
-
-          <div>
-            <p className="text-[10px] font-black uppercase tracking-[.22em] text-[#CDBB9F]">
-              El Diván
-            </p>
-
-            <div className="mt-6 flex flex-col gap-4 text-sm text-white/55">
-              <Link href="/nosotros">Nosotros</Link>
-              <Link href="/contacto">Contacto</Link>
-              <Link href="/politica-de-cookies">Política de cookies</Link>
-              <CookiePreferencesButton />
-              
-              <Link href="/aviso-de-privacidad">Aviso de privacidad</Link>
-              <Link href="/terminos-y-condiciones">Términos y condiciones</Link>
-            </div>
+            <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.14em] text-sand">Contacto</h2>
+            <ul className="mt-3 grid">
+              {contact.email && <li><a className={linkClass} href={`mailto:${contact.email}`}>{contact.email}</a></li>}
+              {contact.whatsappUrl && <li><a className={linkClass} href={contact.whatsappUrl} target="_blank" rel="noopener noreferrer">WhatsApp {contact.phone}</a></li>}
+              <li><Link className={linkClass} href="/ayuda#contacto">Escríbenos</Link></li>
+            </ul>
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 pt-7 text-[10px] uppercase tracking-[.12em] text-white/30 sm:flex-row sm:justify-between">
-          <p>© 2026 El Diván Mundo Psicoanalítico</p>
-
-          <p>Psicoanálisis · Clínica · Pensamiento contemporáneo</p>
+        <div className="border-t border-white/10">
+          <div className="container-page flex flex-col gap-2 py-6 text-sm text-on-ink-muted md:flex-row md:items-center md:justify-between">
+            <p>© {new Date().getFullYear()} El Diván, Mundo Psicoanalítico</p>
+            <ul className="flex flex-wrap gap-x-5">
+              <li><Link className={linkClass} href="/aviso-de-privacidad">Aviso de privacidad</Link></li>
+              <li><Link className={linkClass} href="/terminos-y-condiciones">Términos y condiciones</Link></li>
+              <li><Link className={linkClass} href="/politica-de-cookies">Cookies</Link></li>
+              <li><CookiePreferencesButton className={linkClass} /></li>
+            </ul>
+          </div>
         </div>
       </div>
     </footer>
   );
 }
-

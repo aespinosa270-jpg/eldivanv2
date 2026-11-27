@@ -1,9 +1,9 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from "react";
+import { createContext, useCallback, useContext, useMemo, useState, useSyncExternalStore } from "react";
 
 export type CartLine = { bookId: string; quantity: number };
-type CartApi = { lines: CartLine[]; count: number; add: (bookId: string) => void; setQuantity: (bookId: string, quantity: number) => void; remove: (bookId: string) => void; clear: () => void };
+type CartApi = { lines: CartLine[]; count: number; drawerOpen: boolean; openDrawer: () => void; closeDrawer: () => void; add: (bookId: string, quantity?: number) => void; setQuantity: (bookId: string, quantity: number) => void; remove: (bookId: string) => void; clear: () => void };
 const CartContext = createContext<CartApi | null>(null);
 
 // The cart lives in localStorage and is exposed as an external store, so it hydrates cleanly,
@@ -39,11 +39,14 @@ function subscribe(listener: () => void) {
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const lines = useSyncExternalStore(subscribe, snapshot, () => EMPTY);
-  const add = useCallback((bookId: string) => write((current) => { const line = current.find((item) => item.bookId === bookId); return line ? current.map((item) => item.bookId === bookId ? { ...item, quantity: Math.min(item.quantity + 1, 10) } : item) : [...current, { bookId, quantity: 1 }]; }), []);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const openDrawer = useCallback(() => setDrawerOpen(true), []);
+  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
+  const add = useCallback((bookId: string, quantity = 1) => write((current) => { const amount = Math.max(1, Math.floor(quantity)); const line = current.find((item) => item.bookId === bookId); return line ? current.map((item) => item.bookId === bookId ? { ...item, quantity: Math.min(item.quantity + amount, 10) } : item) : [...current, { bookId, quantity: Math.min(amount, 10) }]; }), []);
   const setQuantity = useCallback((bookId: string, quantity: number) => write((current) => quantity < 1 ? current.filter((item) => item.bookId !== bookId) : current.map((item) => item.bookId === bookId ? { ...item, quantity: Math.min(quantity, 10) } : item)), []);
   const remove = useCallback((bookId: string) => write((current) => current.filter((item) => item.bookId !== bookId)), []);
   const clear = useCallback(() => write(() => []), []);
-  const value = useMemo(() => ({ lines, count: lines.reduce((sum, line) => sum + line.quantity, 0), add, setQuantity, remove, clear }), [lines, add, setQuantity, remove, clear]);
+  const value = useMemo(() => ({ lines, count: lines.reduce((sum, line) => sum + line.quantity, 0), drawerOpen, openDrawer, closeDrawer, add, setQuantity, remove, clear }), [lines, drawerOpen, openDrawer, closeDrawer, add, setQuantity, remove, clear]);
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
 export function useCart() { const value = useContext(CartContext); if (!value) throw new Error("CartProvider is missing."); return value; }
