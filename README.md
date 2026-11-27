@@ -23,15 +23,6 @@ npm test            # pruebas (concurrencia del store, pagos, envíos, facturas,
 npm run build
 ```
 
-## Sistema de diseño
-
-- **Tokens** en `app/globals.css` (`@theme` de Tailwind 4): papel (`paper`, `surface`), tinta (`ink`, `text`, `muted`), un acento (`accent`, el rojo del diván oscurecido para contraste AA) y estados (`success`, `warning`, `danger`). Tipografías: Newsreader (títulos) e Inter (texto) vía `next/font`.
-- **Componentes** en `components/ui`: `Button`/`ButtonLink`, `Input`/`Select`/`Textarea`/`Checkbox` (con etiqueta, ayuda y error ligados por `aria-describedby`), `Badge`, `StockBadge`, `Price`, `Card`, `Drawer`, `Dialog`, `QuantityStepper`, `Skeleton`.
-- Precios siempre con `formatMXN` (`$1,234.00 MXN`) y existencias con `stockLevel` (Disponible / Últimas piezas / Agotado) de `lib/format.ts`.
-- El catálogo filtra en el servidor (`lib/catalog.ts`); los filtros viven en la URL (`?q=&corriente=&tema=&etapa=&autor=&editorial=&min=&max=&disponible=1&novedades=1&orden=&pagina=`).
-- El CSS del panel de administración está aparte, en `app/admin.css`.
-- Datos de contacto opcionales para el pie y `/ayuda`: `CONTACT_EMAIL` y `CONTACT_PHONE`.
-
 ## Cómo funciona una compra
 
 1. El cliente inicia sesión, captura dirección, **calcula el envío** (Skydropx) y, si quiere, sus datos fiscales.
@@ -56,3 +47,17 @@ npm run build
 - **Peso y medidas**: los libros no tienen dimensiones; el paquete se estima (`BOOK_WEIGHT_KG`). Ajusta si las tarifas no cuadran.
 - **Avisos legales** (privacidad, términos, cookies): revísalos con quien lleve lo legal; ahora incluyen pagos, envíos y datos fiscales.
 - Los datos viven en un solo documento JSON en Postgres con control de versiones: sobra para una librería pequeña. Si el volumen crece mucho, conviene migrar pedidos y clientes a tablas propias.
+
+
+## Mercado Libre
+
+La tienda y Mercado Libre comparten una sola existencia por libro.
+
+- **Stock del sitio → ML:** cuando se vende, se cancela o se edita el stock aquí, se actualiza `available_quantity` de la publicación vinculada. Si llega a 0, ML pausa la publicación sola.
+- **Ventas de ML → sitio:** cada venta pagada llega por notificación (`orders_v2`), se registra como pedido `ML-<id>` y baja el stock. Si se cancela en ML, el stock regresa. Un cron diario revisa los últimos 3 días por si falló alguna notificación.
+- **Vincular:** en `/administracion` → Mercado Libre → *Buscar coincidencias*. Empareja por ISBN, luego por SKU (`seller_custom_field`) y luego por título idéntico; tú confirmas antes de aplicar. También puedes pegar el ID `MLM…` en la ficha del libro.
+- **Precio:** no se toca salvo que pongas `ML_SYNC_PRICE=true`.
+- Los pedidos de ML no tienen correo del comprador (ML no lo entrega): no reciben correos ni cuentan para cupones de lealtad. La guía y el envío se gestionan en Mercado Libre.
+- No crea publicaciones nuevas: asume que ya existen en ML.
+
+Configuración: ver el bloque *Mercado Libre* de `.env.example`.

@@ -6,6 +6,7 @@ import { validateFiscal } from "@/lib/fiscal";
 import { createPreference, mercadoPagoConfigured } from "@/lib/mercadopago";
 import { isRateLimited } from "@/lib/security";
 import { verifyRate } from "@/lib/shipping";
+import { scheduleMlSync } from "@/lib/mercadolibre";
 
 const clean = (value: unknown, max: number) => String(value ?? "").trim().replace(/\s+/g, " ").slice(0, max);
 
@@ -47,6 +48,7 @@ export async function POST(request: Request) {
       items, couponCode: clean(body.couponCode, 40) || undefined, fiscal,
     });
     after(() => sendMail(templates.orderCreated(order)));
+    scheduleMlSync(); // el stock apartado también baja en Mercado Libre
 
     const summary = { id: order.id, total: order.total, discount: order.discount || 0, shippingCost: order.shippingCost || 0 };
     if (!mercadoPagoConfigured()) return NextResponse.json({ order: summary, manualPayment: true }, { status: 201 });

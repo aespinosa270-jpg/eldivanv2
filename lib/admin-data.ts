@@ -34,6 +34,9 @@ export type AdminOrder = {
   payment?: { provider: "mercadopago"; preferenceId?: string; paymentId?: string; paidAt?: string; form?: string };
   shipment?: { provider: "skydropx"; shipmentId: string; labelUrl?: string; trackingUrl?: string; createdAt: string };
   invoice?: { provider: "facturapi"; invoiceId: string; uuid?: string; createdAt: string };
+  /** "mercadolibre" = venta hecha en Mercado Libre e importada aquí (sin correo del cliente ni cobro propio). */
+  channel?: "web" | "mercadolibre";
+  marketplace?: { provider: "mercadolibre"; orderId: string; shippingId?: string; packId?: string };
   items: { bookId: string; title: string; quantity: number; unitPrice: number }[];
 };
 export type ShippingAddress = { name: string; phone: string; street: string; neighborhood: string; city: string; state: string; postalCode: string; references?: string };
@@ -57,7 +60,9 @@ export type NewsletterSubscriber = { id: string; email: string; name: string; co
 export type CampaignDraft = { id: string; name: string; kind: "novedades" | "promocion" | "carrito"; subject: string; preheader: string; body: string; status: "borrador" | "enviada"; createdAt: string; sentAt?: string; recipients?: number };
 export type AbandonedCart = { id: string; email: string; customer: string; items: { bookId: string; title: string; quantity: number; unitPrice: number }[]; total: number; updatedAt: string; status: "abierto" | "convertido" | "descartado"; reminderSentAt?: string };
 export type PasswordReset = { tokenHash: string; email: string; expiresAt: number };
-type Store = { books: Book[]; orders: AdminOrder[]; restockRequests: RestockRequest[]; coupons: RewardCoupon[]; promotionCoupons: PromotionCoupon[]; accounts: CustomerAccount[]; siteSettings: SiteSettings; posts: ContentPost[]; subscribers: NewsletterSubscriber[]; campaigns: CampaignDraft[]; carts: AbandonedCart[]; passwordResets: PasswordReset[] };
+export type MlConnection = { userId: number; nickname: string; accessToken: string; refreshToken: string; expiresAt: number; connectedAt: string; lastOrderPollAt?: string };
+export type MarketplaceOrderInput = { orderId: string; status: string; createdAt: string; customer: string; total: number; shippingId?: string; packId?: string; items: { itemId: string; title: string; quantity: number; unitPrice: number }[] };
+type Store = { mercadolibre?: MlConnection; books: Book[]; orders: AdminOrder[]; restockRequests: RestockRequest[]; coupons: RewardCoupon[]; promotionCoupons: PromotionCoupon[]; accounts: CustomerAccount[]; siteSettings: SiteSettings; posts: ContentPost[]; subscribers: NewsletterSubscriber[]; campaigns: CampaignDraft[]; carts: AbandonedCart[]; passwordResets: PasswordReset[] };
 
 const defaultSiteSettings: SiteSettings = { promotion: { enabled: false, eyebrow: "PROMOCIÓN", title: "Una buena lectura te espera", description: "Explora novedades y títulos seleccionados por El Diván.", buttonLabel: "Ver catálogo", href: "/catalogo", palette: "navy" }, hero: { title: "El psicoanálisis tiene una biblioteca.", description: "Encuentra libros por etapa del desarrollo, tema clínico, orientación teórica, autor o editorial.", accent: "beige" } };
 
@@ -182,6 +187,7 @@ async function readStore() { return migrateStore(await ensureStore()); }
 function customerRows(store: Store): AdminCustomer[] {
   const emails = new Map<string, AdminOrder[]>();
   for (const order of store.orders) {
+    if (order.channel === "mercadolibre") continue; // compradores de Mercado Libre no son clientes de la tienda
     const key = order.email.trim().toLowerCase();
     emails.set(key, [...(emails.get(key) || []), order]);
   }
@@ -198,7 +204,7 @@ function customerRows(store: Store): AdminCustomer[] {
   }
   return rows.sort((a,b) => b.purchasedBooks - a.purchasedBooks);
 }
-export async function getAdminSnapshot() { const store = await readStore(); return { ...store, customers: customerRows(store) }; }
+export async function getAdminSnapshot() { const { mercadolibre: _tokens, ...store } = await readStore(); void _tokens; return { ...store, customers: customerRows(store as Store) }; }
 
 async function subscribeNewsletterImpl(email: string, name: string) {
   const store = await readStore(); const normalized = email.trim().toLowerCase();
@@ -269,7 +275,14 @@ async function saveBookImpl(input: Omit<Book, "id"> & { id?: string }) {
   const id = input.id || randomUUID();
   const stock = Math.max(0, Math.floor(Number(input.stock) || 0));
   if (store.books.some((item) => item.slug === input.slug && item.id !== id)) throw new Error("Ya existe un libro con ese enlace (slug). Cámbialo para evitar duplicados.");
-  const book: Book = { ...input, id, stock, available: stock > 0 };
+  const previous = store.books.find((item) => item.id === id);
+  const mlItemId = input.mlItemId === undefined ? previous?.mlItemId : input.mlItemId.trim().toUpperCase() || undefined;
+  if (mlItemId && store.books.some((item) => item.mlItemId === mlItemId && item.id !== id)) throw new Error("Esa publicación de Mercado Libre ya está vinculada a otro libro.");
+  const isbn = input.isbn === undefined ? previous?.isbn : input.isbn.trim() || undefined;
+  const { mlSynced: _drop, ...rest } = input; void _drop;
+  const book: Book = { ...rest, id, stock, available: stock > 0 };
+  if (isbn) book.isbn = isbn; else delete book.isbn;
+  if (mlItemId) { book.mlItemId = mlItemId; if (previous?.mlSynced && previous.mlItemId === mlItemId) book.mlSynced = previous.mlSynced; } else delete book.mlItemId;
   const index = store.books.findIndex((item) => item.id === id);
   if (index < 0) store.books.unshift(book); else store.books[index] = book;
   await save(store);
@@ -307,7 +320,7 @@ function applyOrderChanges(store: Store, order: AdminOrder, changes: OrderChange
     }
     order.stockReserved = false;
   }
-  if (order.paymentStatus === "Pagado" && order.status === "Entregado") {
+  if (order.paymentStatus === "Pagado" && order.status === "Entregado" && order.channel !== "mercadolibre") {
     const email = order.email.toLowerCase();
     const fulfilled = store.orders.filter((item) => item.email.toLowerCase() === email && item.paymentStatus === "Pagado" && item.status === "Entregado").reduce((n, item) => n + item.items.reduce((a, product) => a + product.quantity, 0), 0);
     const target = Math.floor(fulfilled / 5);
@@ -472,6 +485,13 @@ async function addRestockRequestImpl(input: Omit<RestockRequest, "id" | "created
   return { duplicate };
 }
 
+/** Adds (or removes, if negative) copies atomically, so two people restocking at once don't overwrite each other. */
+async function adjustBookStockImpl(id: string, delta: number) {
+  const store = await readStore(); const book = store.books.find((item) => item.id === id);
+  if (!book) throw new Error("No se encontró el libro.");
+  book.stock = Math.max(0, book.stock + Math.floor(delta)); book.available = book.stock > 0;
+  await save(store); return book;
+}
 async function updateBookStockImpl(id: string, quantity: number) {
   const store = await readStore();
   const book = store.books.find((item) => item.id === id);
@@ -589,6 +609,69 @@ async function createCheckoutOrderImpl(input: CheckoutInput) {
   return order;
 }
 
+
+// ---- Mercado Libre ----
+export async function getMlConnection() { return (await readStore()).mercadolibre || null; }
+async function saveMlConnectionImpl(connection: MlConnection | null) {
+  const store = await readStore();
+  if (connection) store.mercadolibre = connection; else delete store.mercadolibre;
+  if (!connection) for (const book of store.books) delete book.mlSynced;
+  await save(store);
+}
+/** Stores refreshed tokens only if nobody else rotated them first (refresh tokens are single-use). */
+async function rotateMlTokensImpl(previousRefreshToken: string, tokens: { accessToken: string; refreshToken: string; expiresAt: number }) {
+  const store = await readStore();
+  if (!store.mercadolibre || store.mercadolibre.refreshToken !== previousRefreshToken) return false;
+  Object.assign(store.mercadolibre, tokens);
+  await save(store);
+  return true;
+}
+async function touchMlPollImpl(iso: string) { const store = await readStore(); if (!store.mercadolibre) return; store.mercadolibre.lastOrderPollAt = iso; await save(store); }
+async function linkBooksToMlImpl(links: { bookId: string; itemId: string; isbn?: string; stock?: number }[]) {
+  const store = await readStore(); let linked = 0;
+  for (const link of links) {
+    const book = store.books.find((item) => item.id === link.bookId);
+    if (!book) continue;
+    for (const other of store.books) if (other.id !== book.id && other.mlItemId === link.itemId) { delete other.mlItemId; delete other.mlSynced; }
+    book.mlItemId = link.itemId;
+    if (!book.isbn && link.isbn) book.isbn = link.isbn;
+    if (link.stock !== undefined) { book.stock = Math.max(0, Math.floor(link.stock)); book.available = book.stock > 0; book.mlSynced = { stock: book.stock, at: new Date().toISOString() }; } else delete book.mlSynced;
+    linked += 1;
+  }
+  await save(store);
+  return linked;
+}
+async function markMlSyncedImpl(bookId: string, synced: { stock: number; price?: number }) {
+  const store = await readStore(); const book = store.books.find((item) => item.id === bookId);
+  if (!book) return;
+  book.mlSynced = { stock: synced.stock, ...(synced.price !== undefined ? { price: synced.price } : {}), at: new Date().toISOString() };
+  await save(store);
+}
+/** Records a Mercado Libre sale (once) and takes its copies out of the shared stock. Cancelling it on ML puts them back. */
+async function upsertMarketplaceOrderImpl(input: MarketplaceOrderInput) {
+  const store = await readStore(); const id = `ML-${input.orderId}`;
+  const existing = store.orders.find((order) => order.id === id);
+  if (existing) {
+    if (input.status === "cancelled" && existing.status !== "Cancelado") { applyOrderChanges(store, existing, { status: "Cancelado", note: "Cancelada en Mercado Libre." }); await save(store); return { order: existing, created: false, changed: true }; }
+    return { order: existing, created: false, changed: false };
+  }
+  if (input.status !== "paid") return { order: null, created: false, changed: false };
+  let unmatched = false;
+  const items = input.items.map((line) => {
+    const book = store.books.find((entry) => entry.mlItemId === line.itemId);
+    if (book) { book.stock = Math.max(0, book.stock - line.quantity); book.available = book.stock > 0; } else unmatched = true;
+    return { bookId: book?.id ?? "", title: book?.title ?? line.title, quantity: line.quantity, unitPrice: line.unitPrice };
+  });
+  const order: AdminOrder = {
+    id, customer: input.customer || "Comprador de Mercado Libre", email: "", date: input.createdAt.slice(0, 10), createdAt: input.createdAt, total: input.total, subtotal: input.total,
+    stockReserved: true, paymentStatus: "Pagado", status: "Procesando", tracking: "", carrier: "Mercado Libre", address: "Envío gestionado desde Mercado Libre", channel: "mercadolibre",
+    marketplace: { provider: "mercadolibre", orderId: input.orderId, ...(input.shippingId ? { shippingId: input.shippingId } : {}), ...(input.packId ? { packId: input.packId } : {}) }, items,
+    ...(unmatched ? { note: "Algún artículo no está vinculado a un libro del catálogo: su stock no se descontó aquí." } : {}),
+  };
+  store.orders.unshift(order);
+  await save(store);
+  return { order, created: true, changed: true };
+}
 export const subscribeNewsletter = writer(subscribeNewsletterImpl);
 export const saveCampaign = writer(saveCampaignImpl);
 export const setSubscriberActive = writer(setSubscriberActiveImpl);
@@ -640,3 +723,10 @@ export async function purgeRateLimits() {
   if (!process.env.DATABASE_URL) return;
   await ensureSchema(); await sqlClient()`DELETE FROM eldivan_rate_limits WHERE window_start < now() - interval '1 day'`;
 }
+export const saveMlConnection = writer(saveMlConnectionImpl);
+export const rotateMlTokens = writer(rotateMlTokensImpl);
+export const touchMlPoll = writer(touchMlPollImpl);
+export const linkBooksToMl = writer(linkBooksToMlImpl);
+export const markMlSynced = writer(markMlSyncedImpl);
+export const upsertMarketplaceOrder = writer(upsertMarketplaceOrderImpl);
+export const adjustBookStock = writer(adjustBookStockImpl);

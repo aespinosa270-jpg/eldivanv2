@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { settleMercadoPagoPayment } from "@/lib/order-flow";
 import { verifyWebhookSignature } from "@/lib/mercadopago";
+import { scheduleMlSync } from "@/lib/mercadolibre";
 
 export async function POST(request: Request) {
   const url = new URL(request.url);
@@ -21,6 +22,7 @@ export async function POST(request: Request) {
 
   try {
     const result = await settleMercadoPagoPayment(dataId);
+    if (result.changed) scheduleMlSync();
     return NextResponse.json({ ok: true, changed: result.changed, reason: result.reason });
   } catch (error) {
     console.error("[pagos] webhook falló:", error);

@@ -2,6 +2,7 @@ import { after, NextResponse } from "next/server";
 import { hasAdminSession } from "@/lib/admin-auth";
 import { deleteBook, saveBook } from "@/lib/admin-data";
 import { notifyRestocks } from "@/lib/order-flow";
+import { scheduleMlSync } from "@/lib/mercadolibre";
 
 export async function POST(request: Request) {
   if (!(await hasAdminSession())) return NextResponse.json({ error: "No autorizado." }, { status: 401 });
@@ -24,24 +25,18 @@ export async function POST(request: Request) {
     if (!validImage(body.coverImage) || !Array.isArray(body.productImages ?? []) || (body.productImages ?? []).length > 4 || !(body.productImages ?? []).every(validImage)) {
       return NextResponse.json({ error: "Revisa las imágenes de portada y producto." }, { status: 400 });
     }
-    // Ficha técnica opcional: páginas, ISBN e idioma.
-    const pages = body.pages === undefined || body.pages === null || body.pages === "" ? undefined : Number(body.pages);
-    const isbn = typeof body.isbn === "string" ? body.isbn.trim() : "";
-    const language = typeof body.language === "string" ? body.language.trim() : "";
-    if ((pages !== undefined && (!Number.isInteger(pages) || pages < 1 || pages > 10000)) || (isbn && !/^(?:[0-9][0-9 -]{8,15}[0-9Xx])$/.test(isbn)) || language.length > 40) {
-      return NextResponse.json({ error: "Revisa la ficha técnica: páginas (1 a 10000), ISBN de 10 o 13 dígitos e idioma." }, { status: 400 });
-    }
     const book = await saveBook({
       ...(body.id ? { id: String(body.id) } : {}), title: body.title.trim(), slug: body.slug.trim(), author: body.author.trim(), publisher: body.publisher.trim(), description: body.description.trim(),
+      ...(typeof body.isbn === "string" ? { isbn: body.isbn.trim().slice(0, 20) } : {}), ...(typeof body.mlItemId === "string" ? { mlItemId: body.mlItemId.trim().slice(0, 30) } : {}),
       price: Number(body.price), year: Number(body.year), stock: Math.floor(Number(body.stock)), available: Number(body.stock) > 0, isNew: Boolean(body.isNew), featured: Boolean(body.featured),
-      ...(pages ? { pages } : {}), ...(isbn ? { isbn } : {}), ...(language ? { language } : {}),
       ...(body.coverImage ? { coverImage: body.coverImage } : {}), productImages: (body.productImages ?? []).filter((value: unknown): value is string => typeof value === "string"),
       lifeStages: Array.isArray(body.lifeStages) ? body.lifeStages : [], clinicalTopics: Array.isArray(body.clinicalTopics) ? body.clinicalTopics : [], theoreticalOrientations: Array.isArray(body.theoreticalOrientations) ? body.theoreticalOrientations : [],
     });
     after(() => notifyRestocks().catch((error) => console.error("[reposición]", error)));
+    scheduleMlSync();
     return NextResponse.json({ book });
   } catch (error) {
-    return NextResponse.json({ error: error instanceof Error && error.message.startsWith("Ya existe") ? error.message : "No se pudo guardar la ficha." }, { status: error instanceof Error && error.message.startsWith("Ya existe") ? 409 : 500 });
+    return NextResponse.json({ error: error instanceof Error && (error.message.startsWith("Ya existe") || error.message.startsWith("Esa publicación")) ? error.message : "No se pudo guardar la ficha." }, { status: error instanceof Error && (error.message.startsWith("Ya existe") || error.message.startsWith("Esa publicación")) ? 409 : 500 });
   }
 }
 
