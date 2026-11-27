@@ -29,3 +29,15 @@ describe("checkout validation", () => {
     expect(validateFiscal(bad).ok).toBe(false);
   });
 });
+
+import { customerOrderStatus, orderProgress } from "@/lib/order-status";
+describe("customer order status", () => {
+  it("maps internal states to customer wording", () => {
+    expect(customerOrderStatus({ status: "Pendiente", paymentStatus: "Pendiente", tracking: "" }).label).toBe("Pendiente de pago");
+    expect(customerOrderStatus({ status: "Procesando", paymentStatus: "Pagado", tracking: "" }).key).toBe("paid");
+    expect(customerOrderStatus({ status: "Enviado", paymentStatus: "Pagado", tracking: "123" }).label).toBe("En camino");
+    expect(customerOrderStatus({ status: "Cancelado", paymentStatus: "Pendiente", tracking: "" }).key).toBe("cancelled");
+    expect(customerOrderStatus({ status: "Entregado", paymentStatus: "Reembolsado", tracking: "" }).key).toBe("refunded");
+    expect(orderProgress("shipped")).toBe(2);
+  });
+});
