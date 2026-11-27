@@ -1,10 +1,20 @@
-import StoreShell from "@/components/store-shell";
+import type { Metadata } from "next";
 import CartPage from "@/components/cart-page";
+import StoreShell from "@/components/store-shell";
 import { getCatalogBooks } from "@/lib/admin-data";
 import { getSignedInCustomer } from "@/lib/customer-auth";
+import { mercadoPagoConfigured } from "@/lib/mercadopago";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Carrito y pago", robots: { index: false } };
+
 export default async function CartRoute() {
   const [books, customer] = await Promise.all([getCatalogBooks(), getSignedInCustomer()]);
-  return <><StoreShell className="flex-1 min-h-[70vh] bg-[#F7F3EC] py-8"><div className="page-shell"><CartPage books={books} customer={customer ? { name: customer.name, email: customer.email } : null}/></div></StoreShell></>;
+  return (
+    <StoreShell>
+      <div className="container-page py-8 md:py-12">
+        <CartPage books={books} customer={customer ? { name: customer.name, email: customer.email } : null} onlinePayment={mercadoPagoConfigured()} />
+      </div>
+    </StoreShell>
+  );
 }
