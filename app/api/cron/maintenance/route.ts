@@ -1,0 +1,27 @@
+import { timingSafeEqual } from "node:crypto";
+import { NextResponse } from "next/server";
+import { claimAbandonedCartReminders, expireStaleOrders, purgeRateLimits } from "@/lib/admin-data";
+import { sendMail, templates } from "@/lib/email";
+import { notifyRestocks } from "@/lib/order-flow";
+
+// Called once a day by Vercel Cron (see vercel.json). Vercel sends `Authorization: Bearer $CRON_SECRET`.
+export async function GET(request: Request) {
+  const secret = process.env.CRON_SECRET;
+  const given = request.headers.get("authorization") || "";
+  const expected = `Bearer ${secret}`;
+  if (!secret || given.length !== expected.length || !timingSafeEqual(Buffer.from(given), Buffer.from(expected))) return NextResponse.json({ error: "No autorizado." }, { status: 401 });
+
+  const result = { expiredOrders: 0, cartReminders: 0, restockNotices: 0 };
+  try {
+    result.expiredOrders = (await expireStaleOrders(24)).length;
+    for (const cart of await claimAbandonedCartReminders(24)) {
+      if (await sendMail(templates.abandonedCart(cart.email, cart.customer || cart.email, cart.items))) result.cartReminders += 1;
+    }
+    result.restockNotices = await notifyRestocks();
+    await purgeRateLimits();
+    return NextResponse.json({ ok: true, ...result });
+  } catch (error) {
+    console.error("[cron]", error);
+    return NextResponse.json({ error: "Falló el mantenimiento.", ...result }, { status: 500 });
+  }
+}

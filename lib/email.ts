@@ -1,0 +1,94 @@
+import "server-only";
+import type { AdminOrder } from "@/lib/admin-data";
+import { money, siteUrl } from "@/lib/site";
+import { signToken } from "@/lib/security";
+
+const API = "https://api.resend.com";
+export type Mail = { to: string; subject: string; html: string; text?: string; unsubscribeUrl?: string };
+
+export const emailConfigured = () => Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
+export const esc = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+function payload(mail: Mail) {
+  return {
+    from: process.env.EMAIL_FROM, to: [mail.to], subject: mail.subject, html: mail.html,
+    text: mail.text, reply_to: process.env.EMAIL_REPLY_TO || undefined,
+    headers: mail.unsubscribeUrl ? { "List-Unsubscribe": `<${mail.unsubscribeUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } : undefined,
+  };
+}
+async function call(path: string, body: unknown) {
+  const response = await fetch(`${API}${path}`, { method: "POST", headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify(body), cache: "no-store" });
+  if (!response.ok) throw new Error(`Resend respondió ${response.status}: ${(await response.text()).slice(0, 300)}`);
+}
+
+/** Sends one email. Never throws: email problems must not break checkout or webhooks. */
+export async function sendMail(mail: Mail): Promise<boolean> {
+  if (!emailConfigured()) { console.warn(`[email] Resend no está configurado; no se envió «${mail.subject}».`); return false; }
+  try { await call("/emails", payload(mail)); return true; }
+  catch (error) { console.error("[email]", error); return false; }
+}
+/** Sends many emails using Resend's batch endpoint (100 per request). Returns how many were accepted. */
+export async function sendMailBatch(mails: Mail[]): Promise<number> {
+  if (!emailConfigured()) { console.warn("[email] Resend no está configurado; campaña no enviada."); return 0; }
+  let sent = 0;
+  for (let i = 0; i < mails.length; i += 100) {
+    const chunk = mails.slice(i, i + 100);
+    try { await call("/emails/batch", chunk.map(payload)); sent += chunk.length; }
+    catch (error) { console.error("[email:batch]", error); }
+  }
+  return sent;
+}
+
+// ---------------------------------------------------------------------------
+const brand = "#1F2A44";
+function layout(title: string, body: string, footer = "") {
+  return `<!doctype html><html lang="es"><body style="margin:0;background:#F7F3EC;font-family:Georgia,'Times New Roman',serif;color:#2b2b2b">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:28px 12px">
+<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:6px;overflow:hidden">
+<tr><td style="background:${brand};color:#F7F3EC;padding:22px 28px;font-size:20px;letter-spacing:.04em">El Diván</td></tr>
+<tr><td style="padding:28px;font-size:16px;line-height:1.6"><h1 style="margin:0 0 14px;font-size:22px;color:${brand}">${esc(title)}</h1>${body}</td></tr>
+<tr><td style="padding:16px 28px;background:#EFE8DB;font-size:12px;color:#6b6558;font-family:Arial,sans-serif">${footer || "El Diván · Librería de psicoanálisis"}</td></tr>
+</table></td></tr></table></body></html>`;
+}
+const button = (href: string, label: string) => `<p style="margin:22px 0"><a href="${esc(href)}" style="background:${brand};color:#fff;text-decoration:none;padding:12px 22px;border-radius:4px;font-family:Arial,sans-serif;font-size:15px;display:inline-block">${esc(label)}</a></p>`;
+const itemsTable = (order: AdminOrder) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px;border-top:1px solid #e5dfd2">${order.items.map((item) => `<tr><td style="padding:8px 0;border-bottom:1px solid #e5dfd2">${esc(item.title)} × ${item.quantity}</td><td align="right" style="padding:8px 0;border-bottom:1px solid #e5dfd2">${money(item.unitPrice * item.quantity)}</td></tr>`).join("")}
+${order.discount ? `<tr><td style="padding:6px 0">Descuento</td><td align="right">−${money(order.discount)}</td></tr>` : ""}
+<tr><td style="padding:6px 0">Envío</td><td align="right">${money(order.shippingCost || 0)}</td></tr>
+<tr><td style="padding:8px 0;font-weight:bold">Total</td><td align="right" style="font-weight:bold">${money(order.total)}</td></tr></table>`;
+
+export const templates = {
+  orderCreated(order: AdminOrder): Mail {
+    const pay = `${siteUrl()}/pedido/${encodeURIComponent(order.id)}`;
+    return { to: order.email, subject: `Recibimos tu pedido ${order.id}`, html: layout(`Gracias por tu pedido, ${order.customer.split(" ")[0]}`, `<p>Tu pedido <b>${esc(order.id)}</b> quedó registrado. Las existencias están reservadas por 24 horas mientras se confirma tu pago.</p>${itemsTable(order)}${button(pay, "Ver mi pedido y pagar")}`) };
+  },
+  orderPaid(order: AdminOrder): Mail {
+    return { to: order.email, subject: `Pago confirmado · pedido ${order.id}`, html: layout("¡Pago confirmado!", `<p>Recibimos tu pago del pedido <b>${esc(order.id)}</b>. Estamos preparando tu envío y te avisaremos en cuanto salga.</p>${itemsTable(order)}<p style="font-size:14px;color:#6b6558">Entrega: ${esc(order.address)}</p>${order.fiscal ? "<p style=\"font-size:14px\">Solicitaste factura: la recibirás por correo cuando la emitamos.</p>" : ""}`) };
+  },
+  orderShipped(order: AdminOrder): Mail {
+    const link = order.shipment?.trackingUrl;
+    return { to: order.email, subject: `Tu pedido ${order.id} va en camino`, html: layout("Tu pedido va en camino", `<p>Enviamos tu pedido <b>${esc(order.id)}</b>${order.carrier ? ` con ${esc(order.carrier)}` : ""}.</p>${order.tracking ? `<p>Número de guía: <b>${esc(order.tracking)}</b></p>` : ""}${link ? button(link, "Rastrear mi envío") : ""}`) };
+  },
+  adminNewPaidOrder(order: AdminOrder, to: string): Mail {
+    return { to, subject: `Nuevo pedido pagado ${order.id} · ${money(order.total)}`, html: layout("Nuevo pedido pagado", `<p>${esc(order.customer)} (${esc(order.email)}) pagó el pedido <b>${esc(order.id)}</b>.</p>${itemsTable(order)}<p>${esc(order.address)}</p>${button(`${siteUrl()}/administracion`, "Abrir administración")}`) };
+  },
+  abandonedCart(email: string, name: string, items: { title: string; quantity: number }[]): Mail {
+    return { to: email, subject: "Dejaste libros en tu carrito", html: layout(`${name.split(" ")[0]}, tus libros te esperan`, `<p>Dejaste esto en tu carrito:</p><ul>${items.map((i) => `<li>${esc(i.title)} × ${i.quantity}</li>`).join("")}</ul>${button(`${siteUrl()}/carrito`, "Terminar mi compra")}<p style="font-size:13px;color:#6b6558">Las existencias son limitadas.</p>`) };
+  },
+  restock(email: string, name: string, title: string, slug: string): Mail {
+    return { to: email, subject: `Ya hay existencias de «${title}»`, html: layout("Volvió a estar disponible", `<p>Hola ${esc(name.split(" ")[0] || "")}, pediste que te avisáramos: <b>${esc(title)}</b> ya tiene existencias.</p>${button(`${siteUrl()}/libro/${encodeURIComponent(slug)}`, "Ver el libro")}`) };
+  },
+  passwordReset(email: string, link: string): Mail {
+    return { to: email, subject: "Restablece tu contraseña de El Diván", html: layout("Restablecer contraseña", `<p>Recibimos una solicitud para restablecer tu contraseña. El enlace funciona durante 1 hora.</p>${button(link, "Crear nueva contraseña")}<p style="font-size:13px;color:#6b6558">Si no fuiste tú, ignora este mensaje: tu contraseña no cambiará.</p>`) };
+  },
+};
+
+export function unsubscribeUrl(email: string) {
+  return `${siteUrl()}/api/newsletter/unsubscribe?e=${encodeURIComponent(email)}&t=${signToken("unsubscribe", email)}`;
+}
+export function campaignMail(email: string, campaign: { subject: string; preheader: string; body: string }): Mail {
+  const url = unsubscribeUrl(email);
+  const paragraphs = esc(campaign.body).split(/\n{2,}/).map((p) => `<p>${p.replace(/\n/g, "<br>")}</p>`).join("");
+  const pre = campaign.preheader ? `<div style="display:none;max-height:0;overflow:hidden">${esc(campaign.preheader)}</div>` : "";
+  const html = pre + layout(campaign.subject, `${paragraphs}${button(siteUrl() + "/catalogo", "Ver el catálogo")}`, `Recibes este correo porque te suscribiste a las novedades de El Diván. <a href="${esc(url)}" style="color:#6b6558">Cancelar suscripción</a>`);
+  return { to: email, subject: campaign.subject, html, text: `${campaign.body}\n\nCancelar suscripción: ${url}`, unsubscribeUrl: url };
+}
