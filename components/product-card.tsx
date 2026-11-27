@@ -1,157 +1,49 @@
 import Link from "next/link";
-
-import {
-  Heart,
-} from "lucide-react";
-
-import type { Book } from "@/lib/types";
-import RestockForm from "@/components/restock-form";
 import AddToCartButton from "@/components/add-to-cart-button";
+import BookCover from "@/components/book-cover";
+import RestockForm from "@/components/restock-form";
+import { Badge } from "@/components/ui/badge";
+import { Price } from "@/components/ui/price";
+import { StockBadge } from "@/components/ui/stock-badge";
+import type { Book } from "@/lib/types";
 
-const covers = [
-  "#1D2E4B",
-  "#D8C9B3",
-  "#EEE6DA",
-  "#2C4263",
-  "#13223A",
-  "#C7B394",
-];
+export const CARD_IMAGE_SIZES = "(min-width: 1280px) 220px, (min-width: 768px) 30vw, 45vw";
 
-export default function ProductCard({
-  book,
-  index,
-}: {
-  book: Book;
-  index: number;
-}) {
-  const background = covers[index % covers.length];
-
-  const isLight =
-    background === "#D8C9B3" ||
-    background === "#EEE6DA" ||
-    background === "#C7B394";
-
-  const category =
-    book.lifeStages[0] ??
-    book.clinicalTopics[0] ??
-    book.theoreticalOrientations[0];
-
+/** Tarjeta de libro: portada 2:3, título, autor, precio, existencias y acción principal. */
+export default function ProductCard({ book, preload = false, headingLevel = 3 }: { book: Book; preload?: boolean; headingLevel?: 2 | 3 }) {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
+  const href = `/libro/${book.slug}`;
   return (
-    <article className="group relative flex h-full flex-col rounded-[8px] border border-[#1D2E4B]/10 bg-white p-3 transition hover:border-[#1D2E4B]/20 hover:shadow-[0_14px_40px_rgba(29,46,75,.11)]">
-
-      <button
-        type="button"
-        aria-label="Agregar a favoritos"
-        className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#1D2E4B] shadow-sm transition hover:bg-[#D8C9B3]"
-      >
-        <Heart size={15} />
-      </button>
-
-
-      <Link href={`/libro/${book.slug}`}>
-
-        <div
-          className="relative flex aspect-[.74] flex-col justify-between overflow-hidden rounded-[4px] p-5"
-          style={{
-            backgroundColor: background,
-            color: isLight ? "#1D2E4B" : "#FFFFFF",
-          }}
-        >
-
-          {book.coverImage ? <img src={book.coverImage} alt={`Portada de ${book.title}`} className="absolute inset-0 h-full w-full bg-[#F7F3EC] object-contain" /> : <>
-
-          <p
-            className={`max-w-[85%] text-[8px] font-black uppercase leading-4 tracking-[.17em] ${
-              isLight
-                ? "text-[#1D2E4B]/55"
-                : "text-[#D8C9B3]"
-            }`}
-          >
-            {category}
-          </p>
-
-          <div>
-
-            <h3 className="editorial-serif text-[25px] leading-[.95] tracking-[-.035em]">
-              {book.title}
-            </h3>
-
-            <p
-              className={`mt-4 text-[10px] ${
-                isLight
-                  ? "text-[#1D2E4B]/55"
-                  : "text-white/55"
-              }`}
-            >
-              {book.author}
-            </p>
-
-          </div>
-
-          </>}
-
-        </div>
-
+    <article className="group relative flex h-full flex-col">
+      <Link href={href} tabIndex={-1} aria-hidden="true" className="relative block">
+        <BookCover title={book.title} author={book.author} src={book.coverImage} sizes={CARD_IMAGE_SIZES} preload={preload} className="transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transform-none" />
+        {book.isNew && <Badge tone="ink" className="absolute left-2 top-2">Novedad</Badge>}
       </Link>
-
-
-      <div className="flex flex-1 flex-col pt-4">
-
-        <Link
-          href={`/libro/${book.slug}`}
-          className="line-clamp-2 text-[13px] font-bold leading-5 text-[#1D2E4B] transition hover:underline"
-        >
-          {book.title}
-        </Link>
-
-        <p className="mt-1 text-[11px] text-[#1D2E4B]/55">
-          {book.author}
-        </p>
-
-        <p className="mt-1 text-[10px] text-[#1D2E4B]/40">
-          {book.publisher}
-        </p>
-
-
-        <div className="mt-auto pt-4">
-
-          {book.isNew && (
-            <span className="mb-2 inline-block rounded-sm bg-[#EEE6DA] px-2 py-1 text-[8px] font-black uppercase tracking-[.12em] text-[#1D2E4B]">
-              Novedad
-            </span>
-          )}
-
-          <div className="flex items-end justify-between gap-3">
-
-            <div>
-              <p className="text-[20px] font-black tracking-[-.04em] text-[#1D2E4B]">
-                ${book.price.toLocaleString("es-MX")}
-              </p>
-
-              <p
-                className={`mt-1 text-[9px] font-bold ${
-                  book.stock > 0
-                    ? "text-[#52705B]"
-                    : "text-[#8B5C5C]"
-                }`}
-              >
-                {book.stock > 0
-                  ? `${book.stock} disponibles`
-                  : "Sin stock"}
-              </p>
-            </div>
-
-            {book.stock > 0 ? <AddToCartButton bookId={book.id} title={book.title}/> : <span className="rounded-full bg-[#F7F3EC] px-2 py-1 text-[8px] font-bold text-[#8B5C5C]">Agotado</span>}
-
+      <div className="flex flex-1 flex-col pt-3">
+        <Heading className="font-sans text-[0.9375rem] font-semibold leading-snug tracking-normal text-ink">
+          <Link href={href} className="line-clamp-2 hover:underline">{book.title}</Link>
+        </Heading>
+        <p className="mt-0.5 line-clamp-1 text-sm text-muted">{book.author}</p>
+        <div className="mt-auto grid gap-2.5 pt-3">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+            <Price amount={book.price} className="text-base" />
+            <StockBadge stock={book.stock} />
           </div>
-          {book.stock === 0 && <RestockForm bookId={book.id} />}
-
+          {book.stock > 0 ? <AddToCartButton bookId={book.id} title={book.title} full /> : <RestockForm bookId={book.id} title={book.title} full short />}
         </div>
-
       </div>
-
     </article>
   );
 }
 
-
+export function ProductCardSkeleton() {
+  return (
+    <div aria-hidden="true" className="flex flex-col">
+      <div className="aspect-[2/3] w-full animate-pulse rounded-[3px] bg-paper-2" />
+      <div className="mt-3 h-4 w-4/5 animate-pulse rounded bg-paper-2" />
+      <div className="mt-2 h-3.5 w-1/2 animate-pulse rounded bg-paper-2" />
+      <div className="mt-4 h-5 w-2/5 animate-pulse rounded bg-paper-2" />
+      <div className="mt-3 h-11 w-full animate-pulse rounded-control bg-paper-2" />
+    </div>
+  );
+}

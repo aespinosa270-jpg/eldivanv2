@@ -1,80 +1,35 @@
-import StoreShell from "@/components/store-shell";
+import BookShelf from "@/components/book-shelf";
+import EditorialUpdates from "@/components/editorial-updates";
+import ExploreTopics from "@/components/explore-topics";
 import Hero from "@/components/hero";
-import MarketplaceCategories from "@/components/marketplace-categories";
-import MarketplaceShelf from "@/components/marketplace-shelf";
 import Newsletter from "@/components/newsletter";
 import PromotionBanner from "@/components/promotion-banner";
-import EditorialUpdates from "@/components/editorial-updates";
-
+import StoreShell from "@/components/store-shell";
 import { getCatalogBooks, getPublishedPosts, getSiteSettings } from "@/lib/admin-data";
+import { catalogHref } from "@/lib/catalog-links";
 
 export const dynamic = "force-dynamic";
 
+const childhood = ["Bebés y primera infancia", "Infancia", "Adolescencia"];
+
 export default async function Home() {
   const [books, settings, posts] = await Promise.all([getCatalogBooks(), getSiteSettings(), getPublishedPosts()]);
-  const newBooks = books.filter((book) => book.isNew);
-
-  const featuredBooks = books.filter(
-    (book) => book.featured
-  );
-
-  const childhoodBooks = books.filter((book) =>
-    book.lifeStages.some((stage) =>
-      [
-        "Bebés y primera infancia",
-        "Infancia",
-        "Adolescencia",
-      ].includes(stage)
-    )
-  );
-
-  const theoryBooks = books.filter(
-    (book) =>
-      book.theoreticalOrientations.length > 0
-  );
+  const inStockFirst = [...books].sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0));
+  const newBooks = inStockFirst.filter((book) => book.isNew);
+  const featured = inStockFirst.filter((book) => book.featured);
+  const childhoodBooks = inStockFirst.filter((book) => book.lifeStages.some((stage) => childhood.includes(stage)));
+  const heroBooks = [...featured, ...newBooks, ...inStockFirst].filter((book, index, all) => all.findIndex((other) => other.id === book.id) === index);
 
   return (
-    <>
-      <StoreShell>
-      <PromotionBanner promotion={settings.promotion}/>
-
-      <div className="pb-7">
-
-        <Hero settings={settings.hero}/>
-
-        <MarketplaceCategories />
-
-        <MarketplaceShelf
-          title="Novedades"
-          subtitle="Los títulos más recientes del catálogo"
-          books={newBooks.length ? newBooks : books}
-        />
-
-        <MarketplaceShelf
-          title="Selección El Diván"
-          subtitle="Una selección editorial para comenzar a explorar"
-          books={featuredBooks.length ? featuredBooks : books}
-        />
-
-        <MarketplaceShelf
-          title="Infancia y adolescencia"
-          subtitle="Clínica, desarrollo, vínculos y problemáticas contemporáneas"
-          books={childhoodBooks.length ? childhoodBooks : books}
-        />
-
-        <MarketplaceShelf
-          title="Teoría y corrientes"
-          subtitle="Freud, Klein, Bion, Winnicott, Lacan, Meltzer y desarrollos contemporáneos"
-          books={theoryBooks.length ? theoryBooks : books}
-        />
-
-        <EditorialUpdates posts={posts}/>
-
-        <Newsletter />
-
-      </div>
-
-      </StoreShell>
-    </>
+    <StoreShell>
+      <PromotionBanner promotion={settings.promotion} />
+      <Hero settings={settings.hero} books={heroBooks} />
+      <BookShelf id="novedades" title="Novedades" description="Lo más reciente en nuestros libreros." books={newBooks} href={catalogHref({ novedades: "1", orden: "novedades" })} />
+      <BookShelf id="seleccion" title="Selección El Diván" description="Lecturas que recomendamos para empezar." books={featured} href="/catalogo" linkLabel="Ver catálogo" />
+      <ExploreTopics books={books} />
+      <BookShelf id="infancia" title="Infancia y adolescencia" description="Clínica, desarrollo, vínculos y problemáticas actuales." books={childhoodBooks} href={catalogHref({ etapa: "Infancia" })} />
+      <EditorialUpdates posts={posts} />
+      <Newsletter />
+    </StoreShell>
   );
 }

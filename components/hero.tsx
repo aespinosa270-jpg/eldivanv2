@@ -1,110 +1,57 @@
 import Link from "next/link";
-
-import {
-  ArrowRight,
-  BookOpen,
-} from "lucide-react";
+import BookCover from "@/components/book-cover";
+import { ButtonLink } from "@/components/ui/button";
 import type { SiteSettings } from "@/lib/admin-data";
+import { catalogHref } from "@/lib/catalog-links";
+import type { Book } from "@/lib/types";
 
-const accents = { beige: "#D8C9B3", olive: "#B8C7A5", rose: "#D6B6B3" };
-export default function Hero({ settings }: { settings: SiteSettings["hero"] }) {
+// El acento configurable en la administración tiñe el filete decorativo del encabezado.
+const accents = { beige: "#b9a486", olive: "#6f7d5c", rose: "#b07f7a" };
+const quickLinks = [
+  { label: "Freud", href: catalogHref({ corriente: "Freud y tradición freudiana" }) },
+  { label: "Lacan", href: catalogHref({ corriente: "Lacan y orientación lacaniana" }) },
+  { label: "Winnicott", href: catalogHref({ corriente: "Winnicott" }) },
+  { label: "Klein", href: catalogHref({ corriente: "Melanie Klein y postkleinianos" }) },
+  { label: "Bion", href: catalogHref({ corriente: "Bion y desarrollos bionianos" }) },
+  { label: "Clínica con niños", href: catalogHref({ etapa: "Infancia" }) },
+];
+
+export default function Hero({ settings, books }: { settings: SiteSettings["hero"]; books: Book[] }) {
+  const covers = books.slice(0, 3);
   return (
-    <section className="bg-[#F7F3EC] pt-6">
-
-      <div className="page-shell">
-
-        <div className="relative overflow-hidden rounded-[10px] bg-[linear-gradient(120deg,#13223A_0%,#1D2E4B_58%,#2C4263_100%)] text-white shadow-[0_12px_30px_rgba(29,46,75,.12)]">
-
-          <div className="absolute -right-28 -top-32 h-[420px] w-[420px] rounded-full border-[75px] border-[#D8C9B3]/[0.05]" />
-
-          <div className="grid min-h-[330px] items-center lg:grid-cols-[.95fr_1.05fr]">
-
-            <div className="relative z-10 px-8 py-12 sm:px-12">
-
-              <p className="text-[9px] font-black uppercase tracking-[.25em] text-[#D8C9B3]">
-                El Diván · Librería especializada
-              </p>
-
-              <h1 className="editorial-serif mt-4 max-w-[590px] text-[42px] leading-[1] tracking-[-.045em] sm:text-[54px]">
-                <span style={{ color: accents[settings.accent] }}>{settings.title}</span>
-              </h1>
-
-              <p className="mt-5 max-w-[540px] text-[13px] leading-6 text-white/60">
-                {settings.description}
-              </p>
-
-              <Link
-                href="/catalogo"
-                className="mt-7 inline-flex h-11 items-center gap-3 rounded-[5px] bg-[#D8C9B3] px-5 text-[11px] font-bold text-[#1D2E4B] transition hover:bg-[#EEE6DA]"
-              >
-                Explorar catálogo
-                <ArrowRight size={14} />
-              </Link>
-
-            </div>
-
-
-            <div className="relative hidden min-h-[330px] lg:block">
-
-              <div className="absolute bottom-[-25px] left-[13%] flex h-[295px] w-[165px] -rotate-3 flex-col justify-between bg-[#EEE6DA] p-5 text-[#1D2E4B] shadow-2xl">
-
-                <p className="editorial-serif text-lg">
-                  Sigmund Freud
-                </p>
-
-                <div>
-                  <BookOpen
-                    size={20}
-                    className="mb-5 text-[#B9A486]"
-                  />
-
-                  <p className="editorial-serif text-[27px] leading-[.95]">
-                    La interpretación
-                    <br />
-                    de los sueños
-                  </p>
-                </div>
-
-              </div>
-
-
-              <div className="absolute bottom-[-15px] left-[40%] flex h-[285px] w-[160px] rotate-2 flex-col justify-between bg-[#D8C9B3] p-5 text-[#1D2E4B] shadow-2xl">
-
-                <p className="editorial-serif text-lg">
-                  Jacques Lacan
-                </p>
-
-                <p className="editorial-serif text-[27px] leading-[.95]">
-                  El Seminario
-                  <br />
-                  Libro 11
-                </p>
-
-              </div>
-
-
-              <div className="absolute bottom-[-20px] right-[8%] flex h-[300px] w-[170px] -rotate-1 flex-col justify-between bg-[#13223A] p-5 shadow-2xl">
-
-                <p className="editorial-serif text-lg text-[#D8C9B3]">
-                  D. W. Winnicott
-                </p>
-
-                <p className="editorial-serif text-[29px] leading-[.95] text-white">
-                  Realidad
-                  <br />
-                  y juego
-                </p>
-
-              </div>
-
-            </div>
-
+    <section aria-labelledby="hero-title" className="border-b border-line">
+      <div className="container-page grid items-center gap-10 py-12 md:py-16 lg:grid-cols-[1.1fr_.9fr] lg:py-20">
+        <div>
+          <p className="eyebrow flex items-center gap-3">
+            <span aria-hidden="true" className="h-px w-10" style={{ backgroundColor: accents[settings.accent] }} />
+            Librería especializada en psicoanálisis
+          </p>
+          <h1 id="hero-title" className="mt-5 max-w-[16ch] text-display">{settings.title}</h1>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-text">{settings.description}</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <ButtonLink href="/catalogo" size="lg">Explorar el catálogo</ButtonLink>
+            <ButtonLink href={catalogHref({ novedades: "1", orden: "novedades" })} variant="secondary" size="lg">Ver novedades</ButtonLink>
           </div>
-
+          <nav aria-label="Accesos rápidos" className="mt-8">
+            <p className="text-sm text-muted">Empieza por un autor o una clínica:</p>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {quickLinks.map((link) => (
+                <li key={link.label}><Link href={link.href} className="inline-flex min-h-10 items-center rounded-full border border-line-strong/60 bg-surface px-4 text-[0.9375rem] text-ink transition-colors hover:border-ink">{link.label}</Link></li>
+              ))}
+            </ul>
+          </nav>
         </div>
 
+        {covers.length > 0 && (
+          <div aria-hidden="true" className="relative mx-auto hidden h-[26rem] w-full max-w-md sm:block">
+            {covers.map((book, index) => (
+              <div key={book.id} className={["absolute w-44 lg:w-48", index === 0 ? "left-0 top-10 -rotate-6" : index === 1 ? "left-1/2 top-0 z-10 -translate-x-1/2" : "right-0 top-12 rotate-6"].join(" ")}>
+                <BookCover title={book.title} author={book.author} src={book.coverImage} sizes="192px" preload={index === 1} />
+              </div>
+            ))}
+          </div>
+        )}
       </div>
-
     </section>
   );
 }

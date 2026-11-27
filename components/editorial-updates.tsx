@@ -1,11 +1,31 @@
 import Link from "next/link";
-import { ArrowRight, FileText, Camera as Instagram, Newspaper } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { ContentPost } from "@/lib/admin-data";
 
-const labels = { articulo: "Artículo", noticia: "Noticia", instagram: "Instagram" };
-const icons = { articulo: FileText, noticia: Newspaper, instagram: Instagram };
+const labels = { articulo: "Artículo", noticia: "Noticia", instagram: "Desde Instagram" };
+
 export default function EditorialUpdates({ posts }: { posts: ContentPost[] }) {
   if (!posts.length) return null;
-  return <section className="editorial-updates"><div className="page-shell"><div className="editorial-updates-head"><div><p className="admin-eyebrow">DEL DIVÁN A TU BIBLIOTECA</p><h2 className="editorial-serif">Ideas y novedades</h2></div><Link href="/noticias">Ver todas <ArrowRight size={14}/></Link></div><div className="editorial-updates-grid">{posts.slice(0,3).map(post=>{const Icon=icons[post.kind];return <article key={post.id}><span><Icon size={14}/>{labels[post.kind]}</span><h3 className="editorial-serif"><Link href={`/noticias/${post.slug}`}>{post.title}</Link></h3><p>{post.excerpt}</p><Link className="editorial-update-link" href={`/noticias/${post.slug}`}>Leer publicación <ArrowRight size={13}/></Link></article>})}</div></div></section>;
+  return (
+    <section aria-labelledby="lecturas" className="border-t border-line py-12 md:py-16">
+      <div className="container-page">
+        <div className="flex items-end justify-between gap-6">
+          <div>
+            <p className="eyebrow">Del diván a tu biblioteca</p>
+            <h2 id="lecturas" className="mt-1 text-title">Ideas y novedades</h2>
+          </div>
+          <Link href="/noticias" className="inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] font-semibold text-accent hover:underline">Ver todas<ArrowRight size={16} aria-hidden="true" /></Link>
+        </div>
+        <ul className="mt-8 grid gap-6 md:grid-cols-3">
+          {posts.slice(0, 3).map((post) => (
+            <li key={post.id} className="group relative flex flex-col border-t-2 border-ink pt-4">
+              <p className="eyebrow">{labels[post.kind]}</p>
+              <h3 className="mt-2 text-2xl leading-tight"><Link href={`/noticias/${post.slug}`} className="after:absolute after:inset-0 group-hover:underline">{post.title}</Link></h3>
+              <p className="mt-2 line-clamp-3 text-muted">{post.excerpt}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
 }
-
