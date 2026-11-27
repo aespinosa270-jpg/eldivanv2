@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import StoreShell from "@/components/store-shell";
 import BookGallery from "@/components/book-gallery";
-import AddToCartButton from "@/components/add-to-cart-button";
-import RestockForm from "@/components/restock-form";
+import BookPurchase from "@/components/book-purchase";
+import ProductCard from "@/components/product-card";
+import StoreShell from "@/components/store-shell";
+import TrustStrip from "@/components/trust-strip";
+import { Badge } from "@/components/ui/badge";
 import { getCatalogBooks } from "@/lib/admin-data";
+import { relatedBooks } from "@/lib/catalog";
+import { catalogHref } from "@/lib/catalog-links";
 import { siteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -19,9 +23,108 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function BookPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const book = (await getCatalogBooks()).find((item) => item.slug === slug);
+  const books = await getCatalogBooks();
+  const book = books.find((item) => item.slug === slug);
   if (!book) notFound();
-  // Structured data so search engines can show price and availability.
-  const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@type": "Book", name: book.title, author: { "@type": "Person", name: book.author }, publisher: { "@type": "Organization", name: book.publisher }, datePublished: String(book.year), image: book.coverImage, offers: { "@type": "Offer", url: `${siteUrl()}/libro/${book.slug}`, priceCurrency: "MXN", price: book.price, availability: book.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" } }).replace(/</g, "\\u003c");
-  return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }}/><StoreShell className="flex-1 book-detail-page"><nav className="book-breadcrumb"><Link href="/">Inicio</Link> / <Link href="/catalogo">Catálogo</Link> / {book.title}</nav><section className="book-detail"><BookGallery book={book}/><div className="book-detail-info"><p className="admin-eyebrow">{book.publisher} · {book.year}</p><h1 className="editorial-serif">{book.title}</h1><p className="book-detail-author">Por {book.author}</p><p className="book-detail-description">{book.description}</p><div className="book-detail-tags">{[...book.lifeStages,...book.clinicalTopics,...book.theoreticalOrientations].map(tag=><span key={tag}>{tag}</span>)}</div></div><aside className="book-buy-box"><p className="admin-eyebrow">PRECIO</p><strong>${book.price.toLocaleString("es-MX")} <small>MXN</small></strong><p className={book.stock>0?"book-stock":"book-stock empty"}>{book.stock>0?`${book.stock} disponibles`:"Sin stock"}</p>{book.stock>0?<AddToCartButton bookId={book.id} title={book.title}/>:<RestockForm bookId={book.id} title={book.title}/>}</aside></section></StoreShell></>;
+  const related = relatedBooks(book, books);
+  const primaryTopic = book.theoreticalOrientations[0]
+    ? { label: book.theoreticalOrientations[0], href: catalogHref({ corriente: book.theoreticalOrientations[0] }) }
+    : book.clinicalTopics[0] ? { label: book.clinicalTopics[0], href: catalogHref({ tema: book.clinicalTopics[0] }) }
+    : book.lifeStages[0] ? { label: book.lifeStages[0], href: catalogHref({ etapa: book.lifeStages[0] }) } : null;
+
+  // Datos estructurados para que los buscadores muestren precio y disponibilidad.
+  const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@type": "Book", name: book.title, author: { "@type": "Person", name: book.author }, publisher: { "@type": "Organization", name: book.publisher }, datePublished: String(book.year), image: book.coverImage, ...(book.isbn ? { isbn: book.isbn } : {}), ...(book.pages ? { numberOfPages: book.pages } : {}), ...(book.language ? { inLanguage: book.language } : {}), offers: { "@type": "Offer", url: `${siteUrl()}/libro/${book.slug}`, priceCurrency: "MXN", price: book.price, availability: book.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" } }).replace(/</g, "\\u003c");
+
+  const specs = [
+    { label: "Autor", value: <Link href={catalogHref({ autor: book.author })} className="text-accent underline-offset-2 hover:underline">{book.author}</Link> },
+    { label: "Editorial", value: <Link href={catalogHref({ editorial: book.publisher })} className="text-accent underline-offset-2 hover:underline">{book.publisher}</Link> },
+    { label: "Año", value: book.year },
+    book.pages ? { label: "Páginas", value: book.pages } : null,
+    book.isbn ? { label: "ISBN", value: book.isbn } : null,
+    book.language ? { label: "Idioma", value: book.language } : null,
+  ].filter((spec) => spec !== null);
+  const tags = [
+    ...book.theoreticalOrientations.map((name) => ({ name, href: catalogHref({ corriente: name }) })),
+    ...book.clinicalTopics.map((name) => ({ name, href: catalogHref({ tema: name }) })),
+    ...book.lifeStages.map((name) => ({ name, href: catalogHref({ etapa: name }) })),
+  ];
+
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+      <StoreShell className="flex-1 pb-28 lg:pb-0">
+        <div className="container-page pt-6 md:pt-8">
+          <nav aria-label="Ruta de navegación" className="text-sm text-muted">
+            <ol className="flex flex-wrap gap-1.5">
+              <li><Link href="/" className="hover:text-ink hover:underline">Inicio</Link></li><li aria-hidden="true">/</li>
+              <li><Link href="/catalogo" className="hover:text-ink hover:underline">Catálogo</Link></li><li aria-hidden="true">/</li>
+              {primaryTopic && <><li><Link href={primaryTopic.href} className="hover:text-ink hover:underline">{primaryTopic.label}</Link></li><li aria-hidden="true">/</li></>}
+              <li aria-current="page" className="line-clamp-1 text-text">{book.title}</li>
+            </ol>
+          </nav>
+        </div>
+
+        <article className="container-page grid gap-8 py-6 md:py-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+          <div className="lg:sticky lg:top-32 lg:self-start">
+            <BookGallery book={book} />
+          </div>
+
+          <div className="grid content-start gap-8">
+            <header className="grid gap-3">
+              {book.isNew && <Badge tone="accent">Novedad</Badge>}
+              <h1 className="text-title">{book.title}</h1>
+              <p className="text-lg text-muted">
+                <Link href={catalogHref({ autor: book.author })} className="text-ink underline-offset-2 hover:underline">{book.author}</Link>
+                <span aria-hidden="true"> · </span>{book.publisher}, {book.year}
+              </p>
+            </header>
+
+            <div className="rounded-card border border-line bg-surface p-5 sm:p-6">
+              <BookPurchase book={{ id: book.id, title: book.title, price: book.price, stock: book.stock }} />
+              <div className="mt-6 border-t border-line pt-5"><TrustStrip compact /></div>
+            </div>
+
+            <section aria-labelledby="sinopsis">
+              <h2 id="sinopsis" className="text-heading">Sinopsis</h2>
+              <div className="mt-3 grid max-w-prose gap-4 text-[1.0625rem] leading-relaxed text-text">
+                {book.description.split(/\n{2,}/).map((paragraph, index) => <p key={index} className="whitespace-pre-line">{paragraph}</p>)}
+              </div>
+            </section>
+
+            <section aria-labelledby="ficha">
+              <h2 id="ficha" className="text-heading">Ficha técnica</h2>
+              <dl className="mt-3 grid max-w-xl divide-y divide-line border-y border-line">
+                {specs.map((spec) => (
+                  <div key={spec.label} className="grid grid-cols-[8rem_1fr] gap-4 py-3 text-[0.9375rem]">
+                    <dt className="text-muted">{spec.label}</dt>
+                    <dd className="text-text">{spec.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+
+            {tags.length > 0 && (
+              <section aria-labelledby="temas">
+                <h2 id="temas" className="text-heading">Temas</h2>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {tags.map((tag) => <li key={tag.href}><Link href={tag.href} className="inline-flex min-h-10 items-center rounded-full border border-line-strong/60 bg-surface px-4 text-[0.9375rem] text-ink hover:border-ink">{tag.name}</Link></li>)}
+                </ul>
+              </section>
+            )}
+          </div>
+        </article>
+
+        {related.length > 0 && (
+          <section aria-labelledby="relacionados" className="border-t border-line py-12 md:py-16">
+            <div className="container-page">
+              <h2 id="relacionados" className="text-heading">También te puede interesar</h2>
+              <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-4 lg:grid-cols-5">
+                {related.map((item) => <li key={item.id}><ProductCard book={item} /></li>)}
+              </ul>
+            </div>
+          </section>
+        )}
+      </StoreShell>
+    </>
+  );
 }

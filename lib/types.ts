@@ -46,6 +46,11 @@ export type Book = {
   price: number;
   year: number;
 
+  /** Ficha técnica opcional. */
+  pages?: number;
+  isbn?: string;
+  language?: string;
+
   available: boolean;
   stock: number;
   isNew: boolean;

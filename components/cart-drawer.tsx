@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Minus, Plus, ShieldCheck, ShoppingBag, Trash2, Truck } from "lucide-react";
+import { ShieldCheck, ShoppingBag, Trash2, Truck } from "lucide-react";
 import { loadCartSummary, type CartSummaryData } from "@/app/actions/cart";
 import BookCover from "@/components/book-cover";
 import { useCart } from "@/components/cart-provider";
 import { ButtonLink, Button } from "@/components/ui/button";
 import { Drawer } from "@/components/ui/drawer";
 import { Price } from "@/components/ui/price";
+import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatMXN } from "@/lib/format";
 
@@ -105,20 +106,5 @@ export default function CartDrawer() {
         </>
       )}
     </Drawer>
-  );
-}
-
-/** Selector de cantidad con botones de 44px y anuncio para lectores de pantalla. */
-export function QuantityStepper({ title, quantity, max, onChange, min = 1 }: { title: string; quantity: number; max: number; onChange: (value: number) => void; min?: number }) {
-  return (
-    <div role="group" aria-label={`Cantidad de ${title}`} className="inline-flex items-center rounded-control border border-line-strong bg-surface">
-      <button type="button" onClick={() => onChange(quantity - 1)} disabled={quantity <= min} aria-label="Quitar uno" className="grid size-11 place-items-center rounded-l-control text-ink hover:bg-paper-2 disabled:text-muted/50">
-        <Minus size={16} aria-hidden="true" />
-      </button>
-      <output aria-live="polite" className="min-w-8 text-center font-semibold tabular-nums text-ink">{quantity}</output>
-      <button type="button" onClick={() => onChange(quantity + 1)} disabled={quantity >= max} aria-label="Agregar uno" className="grid size-11 place-items-center rounded-r-control text-ink hover:bg-paper-2 disabled:text-muted/50">
-        <Plus size={16} aria-hidden="true" />
-      </button>
-    </div>
   );
 }
