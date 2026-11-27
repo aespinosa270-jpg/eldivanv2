@@ -46,6 +46,11 @@ export type Book = {
   price: number;
   year: number;
 
+  /** Ficha técnica opcional. */
+  pages?: number;
+  isbn?: string;
+  language?: string;
+
   available: boolean;
   stock: number;
   isNew: boolean;
@@ -53,8 +58,6 @@ export type Book = {
   coverImage?: string;
   productImages?: string[];
 
-  /** ISBN (sin guiones o con ellos). Sirve para emparejar el libro con su publicación de Mercado Libre. */
-  isbn?: string;
   /** ID de la publicación en Mercado Libre (MLM…). Cuando existe, el stock se sincroniza. */
   mlItemId?: string;
   /** Último stock/precio que sabemos que tiene Mercado Libre. Lo usa la sincronización para detectar diferencias. */
