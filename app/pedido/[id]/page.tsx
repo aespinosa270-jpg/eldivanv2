@@ -52,7 +52,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
     <StoreShell>
       <div className="container-page max-w-4xl py-8 md:py-12">
         <nav aria-label="Ruta de navegación" className="text-sm text-muted">
-          <ol className="flex flex-wrap gap-1.5"><li><Link href="/cuenta" className="hover:text-ink hover:underline">Mi cuenta</Link></li><li aria-hidden="true">/</li><li aria-current="page">Pedido {order.id}</li></ol>
+          <ol className="flex flex-wrap items-center gap-x-1.5"><li><Link href="/cuenta" className="inline-flex min-h-11 items-center hover:text-ink hover:underline">Mi cuenta</Link></li><li aria-hidden="true">/</li><li aria-current="page" className="py-3">Pedido {order.id}</li></ol>
         </nav>
 
         <header className="mt-6 grid gap-3">

@@ -13,7 +13,7 @@ export function Dialog({ open, onClose, title, description, children }: { open: 
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
+    if (open && !dialog.open) { dialog.showModal(); dialog.querySelector<HTMLElement>("[data-autofocus]")?.focus(); }
     if (!open && dialog.open) dialog.close();
   }, [open]);
 
@@ -24,7 +24,7 @@ export function Dialog({ open, onClose, title, description, children }: { open: 
       aria-describedby={description ? descriptionId : undefined}
       onClose={onClose}
       onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
-      className="m-auto w-[min(28rem,calc(100%-2rem))] rounded-card bg-surface p-0 text-text shadow-raised backdrop:bg-ink-3/55 open:[animation:rise-in_.2s_ease-out]"
+      className="m-auto w-[min(28rem,calc(100%-2rem))] rounded-card bg-surface p-0 text-text shadow-raised backdrop:bg-[rgb(19_32_58/0.55)] open:[animation:rise-in_.2s_ease-out]"
     >
       <div className="p-6">
         <div className="flex items-start justify-between gap-4">

@@ -23,6 +23,15 @@ npm test            # pruebas (concurrencia del store, pagos, envíos, facturas,
 npm run build
 ```
 
+## Sistema de diseño
+
+- **Tokens** en `app/globals.css` (`@theme` de Tailwind 4): papel (`paper`, `surface`), tinta (`ink`, `text`, `muted`), un acento (`accent`, el rojo del diván oscurecido para contraste AA) y estados (`success`, `warning`, `danger`). Tipografías: Newsreader (títulos) e Inter (texto) vía `next/font`.
+- **Componentes** en `components/ui`: `Button`/`ButtonLink`, `Input`/`Select`/`Textarea`/`Checkbox` (con etiqueta, ayuda y error ligados por `aria-describedby`), `Badge`, `StockBadge`, `Price`, `Card`, `Drawer`, `Dialog`, `QuantityStepper`, `Skeleton`.
+- Precios siempre con `formatMXN` (`$1,234.00 MXN`) y existencias con `stockLevel` (Disponible / Últimas piezas / Agotado) de `lib/format.ts`.
+- El catálogo filtra en el servidor (`lib/catalog.ts`); los filtros viven en la URL (`?q=&corriente=&tema=&etapa=&autor=&editorial=&min=&max=&disponible=1&novedades=1&orden=&pagina=`).
+- El CSS del panel de administración está aparte, en `app/admin.css`.
+- Datos de contacto opcionales para el pie y `/ayuda`: `CONTACT_EMAIL` y `CONTACT_PHONE`.
+
 ## Cómo funciona una compra
 
 1. El cliente inicia sesión, captura dirección, **calcula el envío** (Skydropx) y, si quiere, sus datos fiscales.

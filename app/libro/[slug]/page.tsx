@@ -36,8 +36,8 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
   const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@type": "Book", name: book.title, author: { "@type": "Person", name: book.author }, publisher: { "@type": "Organization", name: book.publisher }, datePublished: String(book.year), image: book.coverImage, ...(book.isbn ? { isbn: book.isbn } : {}), ...(book.pages ? { numberOfPages: book.pages } : {}), ...(book.language ? { inLanguage: book.language } : {}), offers: { "@type": "Offer", url: `${siteUrl()}/libro/${book.slug}`, priceCurrency: "MXN", price: book.price, availability: book.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" } }).replace(/</g, "\\u003c");
 
   const specs = [
-    { label: "Autor", value: <Link href={catalogHref({ autor: book.author })} className="text-accent underline-offset-2 hover:underline">{book.author}</Link> },
-    { label: "Editorial", value: <Link href={catalogHref({ editorial: book.publisher })} className="text-accent underline-offset-2 hover:underline">{book.publisher}</Link> },
+    { label: "Autor", value: <Link href={catalogHref({ autor: book.author })} className="-my-3 inline-flex min-h-11 items-center text-accent underline-offset-2 hover:underline">{book.author}</Link> },
+    { label: "Editorial", value: <Link href={catalogHref({ editorial: book.publisher })} className="-my-3 inline-flex min-h-11 items-center text-accent underline-offset-2 hover:underline">{book.publisher}</Link> },
     { label: "Año", value: book.year },
     book.pages ? { label: "Páginas", value: book.pages } : null,
     book.isbn ? { label: "ISBN", value: book.isbn } : null,
@@ -55,11 +55,11 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
       <StoreShell className="flex-1 pb-28 lg:pb-0">
         <div className="container-page pt-6 md:pt-8">
           <nav aria-label="Ruta de navegación" className="text-sm text-muted">
-            <ol className="flex flex-wrap gap-1.5">
-              <li><Link href="/" className="hover:text-ink hover:underline">Inicio</Link></li><li aria-hidden="true">/</li>
-              <li><Link href="/catalogo" className="hover:text-ink hover:underline">Catálogo</Link></li><li aria-hidden="true">/</li>
-              {primaryTopic && <><li><Link href={primaryTopic.href} className="hover:text-ink hover:underline">{primaryTopic.label}</Link></li><li aria-hidden="true">/</li></>}
-              <li aria-current="page" className="line-clamp-1 text-text">{book.title}</li>
+            <ol className="flex flex-wrap items-center gap-x-1.5">
+              <li><Link href="/" className="inline-flex min-h-11 items-center hover:text-ink hover:underline">Inicio</Link></li><li aria-hidden="true">/</li>
+              <li><Link href="/catalogo" className="inline-flex min-h-11 items-center hover:text-ink hover:underline">Catálogo</Link></li><li aria-hidden="true">/</li>
+              {primaryTopic && <><li><Link href={primaryTopic.href} className="inline-flex min-h-11 items-center hover:text-ink hover:underline">{primaryTopic.label}</Link></li><li aria-hidden="true">/</li></>}
+              <li aria-current="page" className="line-clamp-1 py-3 text-text">{book.title}</li>
             </ol>
           </nav>
         </div>
@@ -74,7 +74,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
               {book.isNew && <Badge tone="accent">Novedad</Badge>}
               <h1 className="text-title">{book.title}</h1>
               <p className="text-lg text-muted">
-                <Link href={catalogHref({ autor: book.author })} className="text-ink underline-offset-2 hover:underline">{book.author}</Link>
+                <Link href={catalogHref({ autor: book.author })} className="inline-flex min-h-11 items-center text-ink underline-offset-2 hover:underline">{book.author}</Link>
                 <span aria-hidden="true"> · </span>{book.publisher}, {book.year}
               </p>
             </header>

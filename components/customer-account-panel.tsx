@@ -109,7 +109,7 @@ export default function CustomerAccountPanel({ account, error, startInRegister =
         <Input label="Correo electrónico" name="email" type="email" required maxLength={254} autoComplete="email" inputMode="email" />
         <Input label="Contraseña" name="password" type="password" required minLength={register ? 12 : 1} maxLength={200} autoComplete={register ? "new-password" : "current-password"} hint={register ? "Usa al menos 12 caracteres. Una frase corta es fácil de recordar." : undefined} />
         <Button type="submit" size="lg" full>{register ? "Crear mi cuenta" : "Iniciar sesión"}</Button>
-        {!register && <Link href="/cuenta/recuperar" className="justify-self-center py-2 text-sm font-medium text-accent hover:underline">¿Olvidaste tu contraseña?</Link>}
+        {!register && <Link href="/cuenta/recuperar" className="inline-flex min-h-11 items-center justify-self-center text-sm font-medium text-accent hover:underline">¿Olvidaste tu contraseña?</Link>}
       </form>
       <p className="text-center text-text">
         {register ? "¿Ya tienes cuenta?" : "¿Es tu primera compra?"}{" "}

@@ -11,7 +11,7 @@ export default function MobileMenu() {
   const close = () => setOpen(false);
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-label="Abrir menú" aria-haspopup="dialog" className="-ml-2 grid size-11 place-items-center rounded-control hover:bg-white/10 md:hidden">
+      <button type="button" onClick={() => setOpen(true)} aria-label="Abrir menú" aria-haspopup="dialog" className="-ml-2 grid size-11 place-items-center rounded-control hover:bg-white/10 lg:hidden">
         <Menu size={22} aria-hidden="true" />
       </button>
       <Drawer open={open} onClose={close} title="Menú" side="left">

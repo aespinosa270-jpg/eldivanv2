@@ -23,7 +23,7 @@ export default function NavMenu({ label, groups, allHref }: { label: string; gro
 
   return (
     <div ref={root} className="relative" onBlur={(event) => { if (!root.current?.contains(event.relatedTarget as Node)) setOpen(false); }}>
-      <button ref={button} type="button" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((value) => !value)} className="flex min-h-11 items-center gap-1 rounded-control px-3 text-sm font-medium text-on-ink-muted transition-colors hover:text-on-ink aria-expanded:text-on-ink">
+      <button ref={button} type="button" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((value) => !value)} className="flex min-h-11 items-center gap-1 whitespace-nowrap rounded-control px-3 text-sm font-medium text-on-ink-muted transition-colors hover:text-on-ink aria-expanded:text-on-ink">
         {label}
         <ChevronDown size={15} aria-hidden="true" className={open ? "rotate-180 transition-transform" : "transition-transform"} />
       </button>

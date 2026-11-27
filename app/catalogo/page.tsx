@@ -41,7 +41,7 @@ export default async function CatalogoPage({ searchParams }: Props) {
     <StoreShell>
       <header className="container-page pb-6 pt-8 md:pt-12">
         <nav aria-label="Ruta de navegación" className="text-sm text-muted">
-          <ol className="flex flex-wrap gap-1.5"><li><Link href="/" className="hover:text-ink hover:underline">Inicio</Link></li><li aria-hidden="true">/</li><li aria-current="page">Catálogo</li></ol>
+          <ol className="flex flex-wrap items-center gap-x-1.5"><li><Link href="/" className="inline-flex min-h-11 items-center hover:text-ink hover:underline">Inicio</Link></li><li aria-hidden="true">/</li><li aria-current="page" className="py-3">Catálogo</li></ol>
         </nav>
         <p className="eyebrow mt-6">{eyebrow}</p>
         <h1 className="mt-1 text-title">{title}</h1>

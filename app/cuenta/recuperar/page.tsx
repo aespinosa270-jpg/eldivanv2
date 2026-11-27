@@ -24,7 +24,7 @@ export default async function RecoverPage({ searchParams }: { searchParams: Prom
             <Button type="submit" size="lg" full>Enviar enlace</Button>
           </form>
         )}
-        <Link href="/cuenta" className="justify-self-center py-2 font-medium text-accent hover:underline">Volver a iniciar sesión</Link>
+        <Link href="/cuenta" className="inline-flex min-h-11 items-center justify-self-center font-medium text-accent hover:underline">Volver a iniciar sesión</Link>
       </div>
     </StoreShell>
   );

@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 const STORAGE_KEY = "eldivan-cookie-choice";
 const OPEN_PREFERENCES_EVENT = "eldivan:open-cookie-preferences";
@@ -27,5 +28,16 @@ export default function CookieConsent() {
     finally { choiceListeners.forEach((listener) => listener()); setReopened(false); }
   }
   if (!visible || pathname.startsWith("/administracion")) return null;
-  return <aside className="cookie-consent" role="dialog" aria-modal="false" aria-labelledby="cookie-consent-title"><div className="cookie-consent-copy"><p className="admin-eyebrow">TU PRIVACIDAD EN EL DIVÁN</p><h2 id="cookie-consent-title">Usamos almacenamiento necesario</h2><p>Las cookies esenciales mantienen tu sesión. El carrito se guarda en este dispositivo. Actualmente no activamos cookies de analítica ni publicidad.</p><Link href="/politica-de-cookies">Leer política de cookies</Link></div><div className="cookie-consent-actions"><button type="button" className="cookie-reject" onClick={() => choose("optional-rejected")}>Rechazar opcionales</button><button type="button" className="cookie-accept" onClick={() => choose("necessary")}>Aceptar necesarias</button></div></aside>;
+  return (
+    <aside aria-labelledby="cookie-consent-title" className="fixed inset-x-3 bottom-3 z-[80] mx-auto max-w-3xl rounded-card border border-line bg-surface p-5 text-text shadow-raised sm:inset-x-6 sm:bottom-6 sm:flex sm:items-center sm:gap-6">
+      <div className="grid gap-1.5">
+        <h2 id="cookie-consent-title" className="text-xl">Usamos almacenamiento necesario</h2>
+        <p className="text-sm text-muted">Las cookies esenciales mantienen tu sesión y el carrito se guarda en este dispositivo. No usamos cookies de analítica ni de publicidad. <Link href="/politica-de-cookies" className="text-accent underline">Política de cookies</Link></p>
+      </div>
+      <div className="mt-4 grid shrink-0 grid-cols-2 gap-2 sm:mt-0 sm:flex">
+        <Button variant="secondary" onClick={() => choose("optional-rejected")}>Rechazar opcionales</Button>
+        <Button onClick={() => choose("necessary")}>Aceptar</Button>
+      </div>
+    </aside>
+  );
 }

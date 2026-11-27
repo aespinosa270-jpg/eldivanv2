@@ -29,7 +29,7 @@ export default async function ResetPage({ searchParams }: { searchParams: Promis
         ) : (
           <p className="rounded-card border border-line bg-surface p-5 text-text">Este enlace venció o ya se usó. Solicita uno nuevo y revisa tu correo.</p>
         )}
-        <Link href="/cuenta/recuperar" className="justify-self-center py-2 font-medium text-accent hover:underline">Solicitar otro enlace</Link>
+        <Link href="/cuenta/recuperar" className="inline-flex min-h-11 items-center justify-self-center font-medium text-accent hover:underline">Solicitar otro enlace</Link>
       </div>
     </StoreShell>
   );

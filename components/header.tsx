@@ -34,18 +34,18 @@ export default function Header() {
         <HeaderSearch compact />
       </div>
 
-      <div className="hidden border-t border-white/10 bg-ink-3 md:block">
+      <div className="hidden border-t border-white/10 bg-ink-3 lg:block">
         <nav aria-label="Principal" className="container-page flex min-h-11 items-center gap-1">
           {navigation.map((item) =>
             "groups" in item ? (
               <NavMenu key={item.label} label={item.label} groups={item.groups} allHref={item.href} />
             ) : (
-              <Link key={item.label} href={item.href} className="flex min-h-11 items-center rounded-control px-3 text-sm font-medium text-on-ink-muted transition-colors hover:text-on-ink">
+              <Link key={item.label} href={item.href} className="flex min-h-11 items-center whitespace-nowrap rounded-control px-3 text-sm font-medium text-on-ink-muted transition-colors hover:text-on-ink">
                 {item.label}
               </Link>
             ),
           )}
-          <Link href="/ayuda" className="ml-auto flex min-h-11 items-center rounded-control px-3 text-sm text-on-ink-muted hover:text-on-ink">
+          <Link href="/ayuda" className="ml-auto flex min-h-11 items-center whitespace-nowrap rounded-control px-3 text-sm text-on-ink-muted hover:text-on-ink">
             Ayuda y envíos
           </Link>
         </nav>
