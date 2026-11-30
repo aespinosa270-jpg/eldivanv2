@@ -14,17 +14,17 @@ export default function ProductCard({ book, preload = false, headingLevel = 3 }:
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const href = `/libro/${book.slug}`;
   return (
-    <article className="group relative flex h-full flex-col">
-      <Link href={href} tabIndex={-1} aria-hidden="true" className="relative block">
-        <BookCover title={book.title} author={book.author} src={book.coverImage} sizes={CARD_IMAGE_SIZES} preload={preload} className="transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transform-none" />
-        {book.isNew && <Badge tone="ink" className="absolute left-2 top-2">Novedad</Badge>}
+    <article className="group relative flex h-full flex-col rounded-card transition-transform duration-300 ease-out-soft hover:-translate-y-1 motion-reduce:transform-none">
+      <Link href={href} tabIndex={-1} aria-hidden="true" className="relative block rounded-card bg-[radial-gradient(120%_90%_at_50%_0%,var(--color-paper-2),rgb(239_232_220/0.35))] px-[12%] pb-[9%] pt-[10%] transition-colors duration-300 group-hover:bg-[radial-gradient(120%_90%_at_50%_0%,var(--color-sand),rgb(239_232_220/0.5))]">
+        <BookCover title={book.title} author={book.author} src={book.coverImage} sizes={CARD_IMAGE_SIZES} preload={preload} className="transition-[transform,box-shadow] duration-300 ease-out-soft group-hover:scale-[1.03] group-hover:-rotate-1 motion-reduce:transform-none" />
+        {book.isNew && <Badge tone="accent" className="absolute left-2.5 top-2.5 uppercase tracking-wider shadow-sm">Novedad</Badge>}
       </Link>
-      <div className="flex flex-1 flex-col pt-3">
-        <Heading className="font-sans text-[0.9375rem] font-semibold leading-snug tracking-normal text-ink">
-          <Link href={href} className="line-clamp-2 hover:underline">{book.title}</Link>
+      <div className="flex flex-1 flex-col px-1 pt-3.5">
+        <Heading className="font-serif text-[1.0625rem] font-normal leading-snug tracking-normal text-ink">
+          <Link href={href} className="line-clamp-2 transition-colors after:absolute after:inset-x-0 after:top-0 after:h-[calc(100%-6.5rem)] hover:text-accent">{book.title}</Link>
         </Heading>
-        <p className="mt-0.5 line-clamp-1 text-sm text-muted">{book.author}</p>
-        <div className="mt-auto grid gap-2.5 pt-3">
+        <p className="mt-1 line-clamp-1 text-sm text-muted">{book.author}</p>
+        <div className="relative z-10 mt-auto grid gap-2.5 pt-3.5">
           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <Price amount={book.price} className="text-base" />
             <StockBadge stock={book.stock} />
@@ -39,7 +39,7 @@ export default function ProductCard({ book, preload = false, headingLevel = 3 }:
 export function ProductCardSkeleton() {
   return (
     <div aria-hidden="true" className="flex flex-col">
-      <div className="aspect-[2/3] w-full animate-pulse rounded-[3px] bg-paper-2" />
+      <div className="aspect-[2/3] w-full animate-pulse rounded-card bg-paper-2" />
       <div className="mt-3 h-4 w-4/5 animate-pulse rounded bg-paper-2" />
       <div className="mt-2 h-3.5 w-1/2 animate-pulse rounded bg-paper-2" />
       <div className="mt-4 h-5 w-2/5 animate-pulse rounded bg-paper-2" />

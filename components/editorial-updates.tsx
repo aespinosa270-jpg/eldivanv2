@@ -7,7 +7,7 @@ const labels = { articulo: "Artículo", noticia: "Noticia", instagram: "Desde In
 export default function EditorialUpdates({ posts }: { posts: ContentPost[] }) {
   if (!posts.length) return null;
   return (
-    <section aria-labelledby="lecturas" className="border-t border-line py-12 md:py-16">
+    <section aria-labelledby="lecturas" className="reveal py-14 md:py-20">
       <div className="container-page">
         <div className="flex items-end justify-between gap-6">
           <div>
@@ -18,8 +18,8 @@ export default function EditorialUpdates({ posts }: { posts: ContentPost[] }) {
         </div>
         <ul className="mt-8 grid gap-6 md:grid-cols-3">
           {posts.slice(0, 3).map((post) => (
-            <li key={post.id} className="group relative flex flex-col border-t-2 border-ink pt-4">
-              <p className="eyebrow">{labels[post.kind]}</p>
+            <li key={post.id} className="group relative flex flex-col rounded-card border border-line bg-surface p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-lift">
+              <p className="eyebrow !text-accent">{labels[post.kind]}</p>
               <h3 className="mt-2 text-2xl leading-tight"><Link href={`/noticias/${post.slug}`} className="after:absolute after:inset-0 group-hover:underline">{post.title}</Link></h3>
               <p className="mt-2 line-clamp-3 text-muted">{post.excerpt}</p>
             </li>

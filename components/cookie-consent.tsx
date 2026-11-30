@@ -29,7 +29,7 @@ export default function CookieConsent() {
   }
   if (!visible || pathname.startsWith("/administracion")) return null;
   return (
-    <aside aria-labelledby="cookie-consent-title" className="fixed inset-x-3 bottom-3 z-[80] mx-auto max-w-3xl rounded-card border border-line bg-surface p-5 text-text shadow-raised sm:inset-x-6 sm:bottom-6 sm:flex sm:items-center sm:gap-6">
+    <aside aria-labelledby="cookie-consent-title" className="fixed inset-x-3 bottom-3 z-[80] mx-auto max-w-3xl rounded-card border border-line bg-surface/95 p-5 text-text shadow-raised backdrop-blur-md sm:inset-x-6 sm:bottom-6 sm:flex sm:items-center sm:gap-6">
       <div className="grid gap-1.5">
         <h2 id="cookie-consent-title" className="text-xl">Usamos almacenamiento necesario</h2>
         <p className="text-sm text-muted">Las cookies esenciales mantienen tu sesión y el carrito se guarda en este dispositivo. No usamos cookies de analítica ni de publicidad. <Link href="/politica-de-cookies" className="text-accent underline">Política de cookies</Link></p>

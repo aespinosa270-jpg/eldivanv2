@@ -22,9 +22,9 @@ function SearchForm({ compact, defaultValue = "" }: { compact?: boolean; default
         enterKeyHint="search"
         autoComplete="off"
         placeholder={compact ? "Buscar título, autor o tema" : "Busca por título, autor, editorial o tema clínico"}
-        className="h-11 w-full rounded-control border border-transparent bg-surface pl-4 pr-12 text-base text-text placeholder:text-muted focus:border-sand focus:outline-none"
+        className="h-11 w-full rounded-full border border-transparent bg-surface/95 pl-5 pr-12 text-base text-text shadow-[0_1px_0_rgb(255_255_255/0.5)_inset] transition-shadow placeholder:text-muted focus:border-sand focus:shadow-[0_0_0_4px_rgb(216_201_179/0.25)] focus:outline-none"
       />
-      <button type="submit" aria-label="Buscar" className="absolute inset-y-0 right-0 grid w-12 place-items-center rounded-r-control text-ink hover:bg-paper-2">
+      <button type="submit" aria-label="Buscar" className="absolute inset-y-0 right-0 grid w-12 place-items-center rounded-r-full text-ink transition-colors hover:text-accent">
         <Search size={19} aria-hidden="true" />
       </button>
     </form>

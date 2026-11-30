@@ -39,13 +39,14 @@ export default async function CatalogoPage({ searchParams }: Props) {
 
   return (
     <StoreShell>
-      <header className="container-page pb-6 pt-8 md:pt-12">
+      <header className="relative mb-8 overflow-hidden border-b border-line bg-gradient-to-b from-paper-2/70 to-paper"><div className="container-page pb-8 pt-6 md:pb-10 md:pt-8">
         <nav aria-label="Ruta de navegación" className="text-sm text-muted">
           <ol className="flex flex-wrap items-center gap-x-1.5"><li><Link href="/" className="inline-flex min-h-11 items-center hover:text-ink hover:underline">Inicio</Link></li><li aria-hidden="true">/</li><li aria-current="page" className="py-3">Catálogo</li></ol>
         </nav>
-        <p className="eyebrow mt-6">{eyebrow}</p>
-        <h1 className="mt-1 text-title">{title}</h1>
-      </header>
+        <p className="eyebrow mt-6 !text-accent">{eyebrow}</p>
+        <h1 className="mt-2 text-display">{title}</h1>
+        <div className="ornament mt-6 max-w-xs"><span /></div>
+      </div></header>
 
       <CatalogView params={params} facets={catalogFacets(books)} total={result.total}>
         {books.length === 0 ? (

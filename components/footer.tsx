@@ -11,13 +11,14 @@ export default function Footer() {
   const contact = contactInfo();
   return (
     <footer className="mt-auto">
-      <div className="border-t border-line bg-paper-2/70">
-        <div className="container-page py-8">
+      <div className="border-t border-line bg-gradient-to-b from-paper-2/80 to-paper">
+        <div className="container-page py-10">
           <TrustStrip />
         </div>
       </div>
-      <div data-on-ink className="bg-ink text-on-ink">
-        <div className="container-page grid gap-10 py-12 md:grid-cols-[1.3fr_repeat(3,1fr)]">
+      <div data-on-ink className="grain relative bg-ink text-on-ink">
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sand/60 to-transparent" />
+        <div className="container-page grid gap-10 py-14 md:grid-cols-[1.3fr_repeat(3,1fr)]">
           <div className="grid content-start gap-4">
             <Image src="/logo-el-divan.png" alt="El Diván, Mundo Psicoanalítico" width={2172} height={724} sizes="180px" className="h-14 w-auto" />
             <p className="max-w-xs text-[0.9375rem] leading-relaxed text-on-ink-muted">Librería especializada en psicoanálisis, clínica y pensamiento contemporáneo. Enviamos a todo México.</p>

@@ -10,8 +10,9 @@ export default function LegalPage({ title, intro, sections, updated = "2 de octu
     <StoreShell>
       <article className="container-page max-w-3xl py-10 md:py-14">
         <header className="border-b border-line pb-8">
-          <p className="eyebrow">Información legal</p>
-          <h1 className="mt-2 text-title">{title}</h1>
+          <p className="eyebrow !text-accent">Información legal</p>
+          <h1 className="mt-2 text-display">{title}</h1>
+          <div className="ornament mt-6 max-w-xs"><span /></div>
           <p className="mt-4 text-lg leading-relaxed text-text">{intro}</p>
           <p className="mt-3 text-sm text-muted">Última actualización: {updated}</p>
         </header>

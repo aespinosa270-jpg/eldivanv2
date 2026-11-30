@@ -16,7 +16,7 @@ export default function TrustStrip({ compact = false, className }: { compact?: b
       {items.map(({ icon: Icon, title, text, href }) => (
         <li key={title}>
           <Link href={href} className="group flex items-start gap-3 rounded-control">
-            <Icon size={compact ? 18 : 22} aria-hidden="true" className="mt-0.5 shrink-0 text-accent" />
+            <span aria-hidden="true" className={cn("grid shrink-0 place-items-center rounded-full bg-accent-soft text-accent-strong transition-colors group-hover:bg-accent group-hover:text-white", compact ? "size-8" : "size-11")}><Icon size={compact ? 16 : 20} /></span>
             <span className="grid gap-0.5">
               <span className={cn("font-semibold text-ink group-hover:underline", compact ? "text-sm" : "text-[0.9375rem]")}>{title}</span>
               <span className="text-sm text-muted">{text}</span>

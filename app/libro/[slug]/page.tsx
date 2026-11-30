@@ -66,33 +66,35 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
 
         <article className="container-page grid gap-8 py-6 md:py-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
           <div className="lg:sticky lg:top-32 lg:self-start">
-            <BookGallery book={book} />
+            <div className="rounded-[1.25rem] bg-[radial-gradient(110%_80%_at_50%_0%,var(--color-sand),var(--color-paper-2)_70%)] px-6 py-10 sm:px-10 sm:py-14">
+              <BookGallery book={book} />
+            </div>
           </div>
 
           <div className="grid content-start gap-8">
             <header className="grid gap-3">
               {book.isNew && <Badge tone="accent">Novedad</Badge>}
-              <h1 className="text-title">{book.title}</h1>
+              <h1 className="text-display">{book.title}</h1>
               <p className="text-lg text-muted">
                 <Link href={catalogHref({ autor: book.author })} className="inline-flex min-h-11 items-center text-ink underline-offset-2 hover:underline">{book.author}</Link>
                 <span aria-hidden="true"> · </span>{book.publisher}, {book.year}
               </p>
             </header>
 
-            <div className="rounded-card border border-line bg-surface p-5 sm:p-6">
+            <div className="rounded-card border border-line bg-surface p-5 shadow-lift sm:p-7">
               <BookPurchase book={{ id: book.id, title: book.title, price: book.price, stock: book.stock }} />
               <div className="mt-6 border-t border-line pt-5"><TrustStrip compact /></div>
             </div>
 
             <section aria-labelledby="sinopsis">
-              <h2 id="sinopsis" className="text-heading">Sinopsis</h2>
+              <h2 id="sinopsis" className="text-heading flex items-center gap-3"><span aria-hidden="true" className="size-1.5 rotate-45 bg-accent" />Sinopsis</h2>
               <div className="mt-3 grid max-w-prose gap-4 text-[1.0625rem] leading-relaxed text-text">
                 {book.description.split(/\n{2,}/).map((paragraph, index) => <p key={index} className="whitespace-pre-line">{paragraph}</p>)}
               </div>
             </section>
 
             <section aria-labelledby="ficha">
-              <h2 id="ficha" className="text-heading">Ficha técnica</h2>
+              <h2 id="ficha" className="text-heading flex items-center gap-3"><span aria-hidden="true" className="size-1.5 rotate-45 bg-accent" />Ficha técnica</h2>
               <dl className="mt-3 grid max-w-xl divide-y divide-line border-y border-line">
                 {specs.map((spec) => (
                   <div key={spec.label} className="grid grid-cols-[8rem_1fr] gap-4 py-3 text-[0.9375rem]">
@@ -105,9 +107,9 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
 
             {tags.length > 0 && (
               <section aria-labelledby="temas">
-                <h2 id="temas" className="text-heading">Temas</h2>
+                <h2 id="temas" className="text-heading flex items-center gap-3"><span aria-hidden="true" className="size-1.5 rotate-45 bg-accent" />Temas</h2>
                 <ul className="mt-3 flex flex-wrap gap-2">
-                  {tags.map((tag) => <li key={tag.href}><Link href={tag.href} className="inline-flex min-h-10 items-center rounded-full border border-line-strong/60 bg-surface px-4 text-[0.9375rem] text-ink hover:border-ink">{tag.name}</Link></li>)}
+                  {tags.map((tag) => <li key={tag.href}><Link href={tag.href} className="inline-flex min-h-10 items-center rounded-full border border-line-strong/60 bg-surface px-4 text-[0.9375rem] text-ink transition-all hover:-translate-y-px hover:border-ink hover:shadow-card">{tag.name}</Link></li>)}
                 </ul>
               </section>
             )}
@@ -115,9 +117,9 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
         </article>
 
         {related.length > 0 && (
-          <section aria-labelledby="relacionados" className="border-t border-line py-12 md:py-16">
+          <section aria-labelledby="relacionados" className="border-t border-line bg-gradient-to-b from-paper-2/50 to-paper py-14 md:py-20">
             <div className="container-page">
-              <h2 id="relacionados" className="text-heading">También te puede interesar</h2>
+              <h2 id="relacionados" className="text-title">También te puede interesar</h2>
               <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-4 lg:grid-cols-5">
                 {related.map((item) => <li key={item.id}><ProductCard book={item} /></li>)}
               </ul>

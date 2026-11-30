@@ -5,7 +5,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 export const controlClass =
-  "w-full min-h-11 rounded-control border border-line-strong bg-surface px-3 text-base text-text placeholder:text-muted/80 transition-colors focus:border-ink focus:outline-2 focus:outline-offset-0 focus:outline-ink/25 aria-invalid:border-danger disabled:bg-paper-2 disabled:text-muted read-only:bg-paper";
+  "w-full min-h-11 rounded-control border border-line-strong/70 bg-surface px-3.5 text-base text-text placeholder:text-muted/80 transition-[border-color,box-shadow] hover:border-line-strong focus:border-ink focus:shadow-[0_0_0_4px_rgb(29_45_76/0.12)] focus:outline-none aria-invalid:border-danger disabled:bg-paper-2 disabled:text-muted read-only:bg-paper";
 
 type FieldProps = { label: ReactNode; hint?: ReactNode; error?: string; optional?: boolean; className?: string };
 
@@ -63,7 +63,7 @@ export function Textarea({ label, hint, error, optional, className, id: idProp, 
 export function Checkbox({ label, className, ...props }: { label: ReactNode; className?: string } & Omit<ComponentProps<"input">, "type">) {
   return (
     <label className={cn("flex min-h-11 cursor-pointer items-center gap-3 text-[0.9375rem] text-text", className)}>
-      <input type="checkbox" className="size-5 shrink-0 accent-ink" {...props} />
+      <input type="checkbox" className="size-5 shrink-0 rounded accent-accent" {...props} />
       <span>{label}</span>
     </label>
   );

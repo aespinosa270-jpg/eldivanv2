@@ -48,7 +48,7 @@ export function Drawer({ open, onClose, title, side = "right", footer, children,
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[70]">
-      <div aria-hidden="true" onClick={onClose} className="absolute inset-0 bg-ink-3/55 [animation:fade-in_.2s_ease-out]" />
+      <div aria-hidden="true" onClick={onClose} className="absolute inset-0 bg-ink-3/55 backdrop-blur-[2px] [animation:fade-in_.2s_ease-out]" />
       <div
         ref={panel}
         role="dialog"
@@ -62,8 +62,8 @@ export function Drawer({ open, onClose, title, side = "right", footer, children,
         )}
       >
         <div className="flex min-h-16 items-center justify-between gap-4 border-b border-line px-5">
-          <h2 id={titleId} className="text-xl">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Cerrar" className="-mr-2 grid size-11 place-items-center rounded-control text-ink hover:bg-paper-2">
+          <h2 id={titleId} className="text-2xl">{title}</h2>
+          <button type="button" onClick={onClose} aria-label="Cerrar" className="-mr-2 grid size-11 place-items-center rounded-full text-ink transition-colors hover:bg-paper-2">
             <X size={20} aria-hidden="true" />
           </button>
         </div>

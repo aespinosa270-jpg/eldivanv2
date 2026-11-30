@@ -28,12 +28,12 @@ export default function NavMenu({ label, groups, allHref }: { label: string; gro
         <ChevronDown size={15} aria-hidden="true" className={open ? "rotate-180 transition-transform" : "transition-transform"} />
       </button>
       {open && (
-        <div id={panelId} className="absolute left-0 top-full z-10 mt-1 w-[min(22rem,90vw)] rounded-card border border-line bg-surface p-2 text-text shadow-raised [animation:rise-in_.16s_ease-out]">
+        <div id={panelId} className="absolute left-0 top-full z-10 mt-1 w-[min(22rem,90vw)] rounded-card border border-line bg-surface p-2 text-text shadow-lift ring-1 ring-ink/5 [animation:rise-in_.16s_ease-out]">
           {groups.map((group, index) => (
             <ul key={index} className="grid">
               {group.links.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} onClick={() => setOpen(false)} className="flex min-h-11 items-center rounded-control px-3 text-[0.9375rem] hover:bg-paper-2">
+                  <Link href={link.href} onClick={() => setOpen(false)} className="flex min-h-11 items-center rounded-control px-3 text-[0.9375rem] transition-colors hover:bg-paper-2 hover:text-accent">
                     {link.label}
                   </Link>
                 </li>

@@ -22,15 +22,16 @@ export default function HelpPage() {
     <StoreShell>
       <div className="container-page grid gap-10 py-10 md:grid-cols-[14rem_1fr] md:py-14">
         <div>
-          <p className="eyebrow">Ayuda</p>
+          <p className="eyebrow !text-accent">Ayuda</p>
           <h1 className="mt-2 text-title">Comprar en El Diván</h1>
+          <div className="ornament mt-4"><span /></div>
           <nav aria-label="En esta página" className="mt-6 hidden md:block">
             <ul className="grid border-l border-line">
               {sections.map((section) => <li key={section.id}><a href={`#${section.id}`} className="-ml-px flex min-h-10 items-center border-l-2 border-transparent pl-4 text-[0.9375rem] text-muted hover:border-accent hover:text-ink">{section.title}</a></li>)}
             </ul>
           </nav>
         </div>
-        <div className="grid max-w-2xl gap-10 text-[1.0625rem] leading-relaxed text-text [&_h2]:scroll-mt-32 [&_h2]:text-heading [&_p]:mt-3 [&_li]:mt-2 [&_ul]:list-disc [&_ul]:pl-5">
+        <div className="grid max-w-2xl gap-10 text-[1.0625rem] leading-relaxed text-text [&_h2]:scroll-mt-32 [&_h2]:text-heading [&_section]:rounded-card [&_section]:border [&_section]:border-line [&_section]:bg-surface [&_section]:p-6 sm:[&_section]:p-8 [&_p]:mt-3 [&_li]:mt-2 [&_ul]:list-disc [&_ul]:pl-5">
           <section aria-labelledby="pagos">
             <h2 id="pagos">Pagos</h2>
             {online ? (
