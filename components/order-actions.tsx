@@ -1,23 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 
-/** "Pagar ahora" button for an order that still waits for payment. */
+/** "Pagar ahora": takes the customer to the order page, where the Mercado Pago form lives. */
 export function PayOrderButton({ orderId, label = "Pagar ahora", size = "md", full = false }: { orderId: string; label?: string; size?: "md" | "lg"; full?: boolean }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  async function pay() {
-    setBusy(true); setError("");
-    let response: Response;
-    try { response = await fetch("/api/account/orders/pay", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orderId }) }); }
-    catch { setBusy(false); setError("Sin conexión. Revisa tu internet e inténtalo de nuevo."); return; }
-    const result = await response.json().catch(() => ({}));
-    if (response.ok && result.paymentUrl) { window.location.assign(result.paymentUrl); return; }
-    setBusy(false); setError(result.error || "No pudimos iniciar el pago.");
-  }
-  return <div className={full ? "grid gap-2" : "grid gap-2 justify-items-start"}><Button variant="accent" size={size} full={full} onClick={pay} disabled={busy}>{busy ? "Abriendo Mercado Pago…" : label}</Button>{error && <p className="text-sm font-medium text-danger" role="alert">{error}</p>}</div>;
+  return <ButtonLink variant="accent" size={size} full={full} href={`/pedido/${encodeURIComponent(orderId)}#pago`}>{label}</ButtonLink>;
 }
 
 /** Re-checks the order for a few seconds while the payment notification is still on its way. */

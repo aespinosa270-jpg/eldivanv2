@@ -3,7 +3,7 @@ import CustomerAccountPanel from "@/components/customer-account-panel";
 import StoreShell from "@/components/store-shell";
 import { getCustomerAccount } from "@/lib/admin-data";
 import { getSignedInCustomer } from "@/lib/customer-auth";
-import { mercadoPagoConfigured } from "@/lib/mercadopago";
+import { mercadoPagoBrickConfigured } from "@/lib/mercadopago";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Mi cuenta", robots: { index: false } };
@@ -18,7 +18,7 @@ export default async function CustomerAccountPage({ searchParams }: { searchPara
           account={account ? { name: account.name, email: account.email, orders: account.orders, completedBooks: account.completedBooks, nextRewardProgress: account.nextRewardProgress, coupons: account.coupons } : null}
           error={params.error}
           startInRegister={params.registro === "1" || params.error === "registro" || params.error === "datos"}
-          onlinePayment={mercadoPagoConfigured()}
+          onlinePayment={mercadoPagoBrickConfigured()}
         />
       </div>
     </StoreShell>

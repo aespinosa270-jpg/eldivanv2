@@ -31,7 +31,7 @@ export type AdminOrder = {
   shipTo?: ShippingAddress;
   shippingService?: { provider: string; service: string; days?: number };
   fiscal?: FiscalData;
-  payment?: { provider: "mercadopago"; preferenceId?: string; paymentId?: string; paidAt?: string; form?: string };
+  payment?: { provider: "mercadopago"; preferenceId?: string; paymentId?: string; paidAt?: string; form?: string; attempt?: PaymentAttempt };
   shipment?: { provider: "skydropx"; shipmentId: string; labelUrl?: string; trackingUrl?: string; createdAt: string };
   invoice?: { provider: "facturapi"; invoiceId: string; uuid?: string; createdAt: string };
   /** "mercadolibre" = venta hecha en Mercado Libre e importada aquí (sin correo del cliente ni cobro propio). */
@@ -39,6 +39,8 @@ export type AdminOrder = {
   marketplace?: { provider: "mercadolibre"; orderId: string; shippingId?: string; packId?: string };
   items: { bookId: string; title: string; quantity: number; unitPrice: number }[];
 };
+/** Último intento de pago con la Orders API. Para efectivo/SPEI guarda las instrucciones que se muestran al cliente. */
+export type PaymentAttempt = { mpOrderId: string; kind: string; methodId?: string; status: string; statusDetail?: string; ticketUrl?: string; reference?: string; barcode?: string; expiresAt?: string; at: string };
 export type ShippingAddress = { name: string; phone: string; street: string; neighborhood: string; city: string; state: string; postalCode: string; references?: string };
 export type FiscalData = { rfc: string; legalName: string; taxSystem: string; postalCode: string; cfdiUse: string };
 export type AdminCustomer = {
@@ -508,12 +510,12 @@ async function updateOrderImpl(id: string, changes: Pick<AdminOrder, "paymentSta
 }
 
 /** Idempotent: called by the payment webhook, which providers may deliver more than once. */
-async function markOrderPaidImpl(id: string, payment: { paymentId: string; form?: string }) {
+async function markOrderPaidImpl(id: string, payment: { paymentId: string; form?: string; attempt?: PaymentAttempt }) {
   const store = await readStore(await orderScope(id));
   const order = findOrder(store, id);
   if (order.paymentStatus === "Pagado") return { order, changed: false };
   const paidAt = new Date().toISOString();
-  order.payment = { ...order.payment, provider: "mercadopago", paymentId: payment.paymentId, paidAt, form: payment.form };
+  order.payment = { ...order.payment, provider: "mercadopago", paymentId: payment.paymentId, paidAt, form: payment.form, ...(payment.attempt ? { attempt: payment.attempt } : {}) };
   if (order.status === "Cancelado") {
     // The shop cancelled this order (unpaid timeout) but the customer paid anyway: take the stock back if it is still there.
     const enough = order.items.every((item) => (store.books.find((book) => book.id === item.bookId)?.stock ?? 0) >= item.quantity);
@@ -537,6 +539,13 @@ async function setOrderPaymentPreferenceImpl(id: string, preferenceId: string) {
   await save(store); return order;
 }
 
+async function recordPaymentAttemptImpl(id: string, attempt: PaymentAttempt) {
+  const store = await readStore({ orders: { ids: [id] } }); const order = findOrder(store, id);
+  if (order.paymentStatus === "Pagado") return order; // un aviso tardío no debe pisar el pago confirmado
+  order.payment = { ...order.payment, provider: "mercadopago", attempt };
+  await save(store); return order;
+}
+
 async function setOrderShipmentImpl(id: string, shipment: NonNullable<AdminOrder["shipment"]>, carrier: string, tracking: string) {
   const store = await readStore({ orders: { ids: [id] } }); const order = findOrder(store, id);
   order.shipment = shipment; if (carrier) order.carrier = carrier; if (tracking) order.tracking = tracking;
@@ -557,6 +566,9 @@ function expireStaleOrdersInStore(store: Store, hours: number) {
   for (const order of store.orders) {
     if (order.paymentStatus !== "Pendiente" || order.status !== "Pendiente" || !order.createdAt) continue;
     if (Date.parse(order.createdAt) > cutoff) continue;
+    // Una ficha de OXXO/banco o una CLABE vigente todavía puede pagarse: no se cancela hasta que venza.
+    const attempt = order.payment?.attempt;
+    if (attempt?.status === "action_required" && attempt.expiresAt && Date.parse(attempt.expiresAt) > Date.now()) continue;
     applyOrderChanges(store, order, { status: "Cancelado", note: "Cancelado automáticamente por falta de pago." });
     expired.push(order.id);
   }
@@ -851,6 +863,7 @@ export const createCustomerAccount = writer(createCustomerAccountImpl);
 export const updateOrder = writer(updateOrderImpl);
 export const markOrderPaid = writer(markOrderPaidImpl);
 export const setOrderPaymentPreference = writer(setOrderPaymentPreferenceImpl);
+export const recordPaymentAttempt = writer(recordPaymentAttemptImpl);
 export const setOrderShipment = writer(setOrderShipmentImpl);
 export const setOrderInvoice = writer(setOrderInvoiceImpl);
 export const expireStaleOrders = writer(expireStaleOrdersImpl);

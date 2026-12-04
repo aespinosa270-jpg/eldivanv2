@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import StoreShell from "@/components/store-shell";
-import { mercadoPagoConfigured } from "@/lib/mercadopago";
+import { mercadoPagoBrickConfigured } from "@/lib/mercadopago";
 import { contactInfo } from "@/lib/store-info";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +17,7 @@ const sections = [
 
 export default function HelpPage() {
   const contact = contactInfo();
-  const online = mercadoPagoConfigured();
+  const online = mercadoPagoBrickConfigured();
   return (
     <StoreShell>
       <div className="container-page grid gap-10 py-10 md:grid-cols-[14rem_1fr] md:py-14">

@@ -1,9 +1,9 @@
 import { after, NextResponse } from "next/server";
-import { createCheckoutOrder, setOrderPaymentPreference, type ShippingAddress } from "@/lib/admin-data";
+import { createCheckoutOrder, type ShippingAddress } from "@/lib/admin-data";
 import { getSignedInCustomer } from "@/lib/customer-auth";
 import { sendMail, templates } from "@/lib/email";
 import { validateFiscal } from "@/lib/fiscal";
-import { createPreference, mercadoPagoConfigured } from "@/lib/mercadopago";
+import { mercadoPagoBrickConfigured } from "@/lib/mercadopago";
 import { isRateLimited } from "@/lib/security";
 import { verifyRate } from "@/lib/shipping";
 import { scheduleMlSync } from "@/lib/mercadolibre";
@@ -51,16 +51,8 @@ export async function POST(request: Request) {
     scheduleMlSync(); // el stock apartado también baja en Mercado Libre
 
     const summary = { id: order.id, total: order.total, discount: order.discount || 0, shippingCost: order.shippingCost || 0 };
-    if (!mercadoPagoConfigured()) return NextResponse.json({ order: summary, manualPayment: true }, { status: 201 });
-    try {
-      const preference = await createPreference(order);
-      await setOrderPaymentPreference(order.id, preference.id);
-      return NextResponse.json({ order: summary, paymentUrl: preference.url }, { status: 201 });
-    } catch (error) {
-      console.error("[pagos] no se pudo crear la preferencia:", error);
-      // The order exists and its stock is reserved; the customer can retry the payment from the order page.
-      return NextResponse.json({ order: summary, paymentError: true }, { status: 201 });
-    }
+    // El cobro ocurre en /pedido/[id] con el Payment Brick; el total ya quedó fijado aquí en el servidor.
+    return NextResponse.json({ order: summary, ...(mercadoPagoBrickConfigured() ? { payAt: `/pedido/${encodeURIComponent(order.id)}#pago` } : { manualPayment: true }) }, { status: 201 });
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "No pudimos crear tu pedido." }, { status: 400 });
   }

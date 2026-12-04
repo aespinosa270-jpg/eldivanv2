@@ -3,14 +3,16 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Check, FileDown, Truck } from "lucide-react";
 import StoreShell from "@/components/store-shell";
-import { PayOrderButton, RefreshWhilePending } from "@/components/order-actions";
+import { RefreshWhilePending } from "@/components/order-actions";
+import PaymentPanel from "@/components/payment-panel";
 import { Badge } from "@/components/ui/badge";
-import { getOrderById } from "@/lib/admin-data";
+import { getOrderById, setOrderPaymentPreference } from "@/lib/admin-data";
 import { cn } from "@/lib/cn";
 import { getSignedInCustomer } from "@/lib/customer-auth";
 import { formatDate, formatMXN } from "@/lib/format";
-import { mercadoPagoConfigured } from "@/lib/mercadopago";
-import { settleMercadoPagoPayment } from "@/lib/order-flow";
+import { createPreference, mercadoPagoBrickConfigured } from "@/lib/mercadopago";
+import { logEvent } from "@/lib/events";
+import { settleMercadoPagoOrder, settleMercadoPagoPayment } from "@/lib/order-flow";
 import { ORDER_STEPS, customerOrderStatus, orderProgress } from "@/lib/order-status";
 
 export const dynamic = "force-dynamic";
@@ -30,11 +32,23 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
     try { const settled = await settleMercadoPagoPayment(paymentId); if (settled.order?.id === order.id) order = settled.order; }
     catch (error) { console.error("[pagos] verificación al regresar falló:", error); }
   }
+  // Ficha de OXXO o CLABE pendiente: se consulta a Mercado Pago por si el aviso aún no llega.
+  const pendingMpOrder = order.payment?.attempt?.status === "action_required" ? order.payment.attempt.mpOrderId : "";
+  if (order.paymentStatus === "Pendiente" && pendingMpOrder) {
+    try { const settled = await settleMercadoPagoOrder(pendingMpOrder); if (settled.order?.id === order.id) order = settled.order; }
+    catch (error) { console.error("[pagos] verificación de la orden falló:", error); }
+  }
   const returning = Boolean(query.status || query.collection_status || paymentId);
   const paid = order.paymentStatus === "Pagado";
   const waiting = order.paymentStatus === "Pendiente" && order.status === "Pendiente";
   const cancelled = order.status === "Cancelado" && !paid;
-  const online = mercadoPagoConfigured();
+  const online = mercadoPagoBrickConfigured();
+  // La opción «cuenta de Mercado Pago» del Brick necesita una preferencia (vence junto con el apartado de 24 h).
+  let preferenceId = order.payment?.preferenceId;
+  if (waiting && online && !preferenceId) {
+    try { preferenceId = (await createPreference(order)).id; order = await setOrderPaymentPreference(order.id, preferenceId); }
+    catch (error) { preferenceId = undefined; await logEvent("pagos", "warn", `No se pudo crear la preferencia para pagar con cuenta de Mercado Pago (el resto de medios sigue disponible): ${error instanceof Error ? error.message : error}`, order.id); }
+  }
   const status = customerOrderStatus(order);
   const progress = orderProgress(status.key);
 
@@ -59,7 +73,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
           <div className="flex flex-wrap items-center gap-3"><p className="eyebrow">Pedido {order.id} · {formatDate(order.date)}</p><Badge tone={status.tone} dot>{status.label}</Badge></div>
           <h1 className="text-title">{headline}</h1>
           <p aria-live="polite" className="max-w-2xl text-lg text-text">{lead}</p>
-          {waiting && online && <div className="mt-2"><PayOrderButton orderId={order.id} label={`Pagar ${formatMXN(order.total)}`} size="lg" /></div>}
+          {waiting && online && <div id="pago" className="mt-4 max-w-2xl"><PaymentPanel orderId={order.id} amount={order.total} email={order.email} publicKey={process.env.MP_PUBLIC_KEY || ""} preferenceId={preferenceId} attempt={order.payment?.attempt} /></div>}
           <RefreshWhilePending active={waiting && returning} />
         </header>
 

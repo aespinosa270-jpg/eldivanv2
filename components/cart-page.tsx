@@ -162,8 +162,7 @@ export default function CartPage({ books, customer, onlinePayment }: { books: Bo
       const result = await response.json().catch(() => ({}));
       if (!response.ok) { setBusy(false); setStepError({ step: "review", message: result.error || "No se pudo confirmar el pedido." }); return; }
       cart.clear();
-      if (result.paymentUrl) { window.location.assign(result.paymentUrl); return; }
-      if (result.paymentError) { router.push(`/pedido/${encodeURIComponent(result.order.id)}`); return; }
+      if (result.payAt) { router.push(result.payAt); return; }
       setBusy(false); setComplete({ id: result.order.id, total: result.order.total });
     } catch {
       setBusy(false);

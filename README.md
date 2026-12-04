@@ -35,10 +35,16 @@ npm run build
 ## Cómo funciona una compra
 
 1. El cliente inicia sesión, captura dirección, **calcula el envío** (Skydropx) y, si quiere, sus datos fiscales.
-2. `POST /api/checkout` valida todo en el servidor (precios, existencias, cupón, **tarifa de envío re-consultada a Skydropx**), crea el pedido, reserva existencias 24 h y abre Mercado Pago.
-3. Mercado Pago avisa a `/api/webhooks/mercadopago`. Se valida la firma **y** se vuelve a consultar el pago a su API; solo si el monto coincide el pedido pasa a *Pagado*. Al regresar el cliente a `/pedido/[id]` se verifica igual, por si el webhook tarda.
-4. En **Administración → Pedidos**: *Generar guía* (Skydropx) y *Emitir factura* (Facturapi, se envía al cliente).
-5. Un cron diario (`vercel.json`) cancela pedidos sin pago tras 24 h (devuelve existencias), envía recordatorios de carrito abandonado y avisos de reposición.
+2. `POST /api/checkout` valida todo en el servidor (precios, existencias, cupón, **tarifa de envío re-consultada a Skydropx**), crea el pedido, reserva existencias 24 h y lleva al cliente a `/pedido/[id]#pago`.
+3. Ahí está el **Payment Brick** de Mercado Pago (tarjetas de crédito/débito, cuenta de Mercado Pago, OXXO/PayCash y ventanilla Banamex/BBVA) y un botón propio de **transferencia SPEI** (el Brick no ofrece SPEI en México). El Brick solo tokeniza la tarjeta; `POST /api/account/orders/pay` cobra con la **Orders API** usando el total guardado en el servidor.
+   - Tarjeta aprobada → el pedido queda *Pagado* al instante. Rechazada → el cliente ve el motivo y puede reintentar.
+   - OXXO / ventanilla / SPEI → se muestra la ficha o la CLABE (vigencia 24 h); el pedido no se cancela mientras la ficha esté vigente.
+   - Cuenta de Mercado Pago → usa una preferencia de Checkout Pro creada para el pedido.
+4. Mercado Pago avisa a `/api/webhooks/mercadopago` (tópicos `order` y `payment`). Se valida la firma, se vuelve a consultar la orden/pago a su API y solo si el monto coincide el pedido pasa a *Pagado*. Es idempotente: avisos repetidos, el regreso del cliente y el webhook al mismo tiempo pagan y envían correos una sola vez. Un segundo pago aprobado para un pedido ya pagado se marca como **PAGO DUPLICADO** (bitácora + correo a la tienda) para reembolsarlo.
+5. En **Administración → Pedidos**: *Generar guía* (Skydropx) y *Emitir factura* (Facturapi, se envía al cliente).
+6. Un cron diario (`vercel.json`) cancela pedidos sin pago tras 24 h (devuelve existencias), envía recordatorios de carrito abandonado y avisos de reposición.
+
+Configuración y paso de prueba a producción: **[docs/mercado-pago.md](docs/mercado-pago.md)**.
 
 ## Diagnóstico y correos que no llegan
 
@@ -48,7 +54,7 @@ Si una compra no envió correos, la bitácora dice en cuál de estos pasos se qu
 
 | Lo que ves en la bitácora | Causa | Qué hacer |
 |---|---|---|
-| Nada de «pagos» tras pagar | Mercado Pago no está llamando al webhook | Registrar `{SITE_URL}/api/webhooks/mercadopago` (evento *Pagos*) en el modo correcto (prueba/productivo); `SITE_URL` debe ser `https` |
+| Nada de «pagos» tras pagar | Mercado Pago no está llamando al webhook | Registrar `{SITE_URL}/api/webhooks/mercadopago` (eventos *Order (Mercado Pago)* y *Pagos*) en el modo correcto (prueba/productivo); `SITE_URL` debe ser `https` |
 | «Firma inválida» | `MP_WEBHOOK_SECRET` es de otro modo | La clave secreta de prueba y la productiva son distintas |
 | «falta MP_WEBHOOK_SECRET» | Variable vacía en producción | Copiarla de *Tus integraciones → Webhooks* |
 | «rechazó MP_ACCESS_TOKEN» | Token de otra cuenta o de otro modo | Revisar credenciales |
@@ -60,7 +66,7 @@ Si una compra no envió correos, la bitácora dice en cuál de estos pasos se qu
 
 1. Crea la base **Neon** y el **Blob** desde la pestaña *Storage* del proyecto (inyectan `DATABASE_URL` y `BLOB_READ_WRITE_TOKEN`).
 2. Carga las variables de `.env.example` en *Settings → Environment Variables*. `SITE_URL` debe ser tu dominio final con `https`.
-3. **Mercado Pago**: registra `{SITE_URL}/api/webhooks/mercadopago` (evento *Pagos*) y copia la clave secreta a `MP_WEBHOOK_SECRET`. En producción el webhook **rechaza** avisos si falta esta clave. Prueba primero con credenciales de prueba.
+3. **Mercado Pago**: sigue [docs/mercado-pago.md](docs/mercado-pago.md). En producción el webhook **rechaza** avisos si falta `MP_WEBHOOK_SECRET`.
 4. **Resend**: verifica el dominio del remitente (`EMAIL_FROM`).
 5. **Skydropx**: crea credenciales API en *Conexiones → API* y llena la dirección de origen.
 6. **Facturapi**: sube tu CSD en el panel y usa `sk_test_…` hasta validar una factura de prueba.
