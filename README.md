@@ -71,7 +71,7 @@ Si una compra no envió correos, la bitácora dice en cuál de estos pasos se qu
 - **Claves SAT** (`FACTURAPI_*_PRODUCT_KEY`, `SKYDROPX_CONSIGNMENT_NOTE`): están en valores razonables pero **confírmalas con tu contador**. Los libros se facturan a IVA tasa 0 % y el envío a 16 %.
 - **Peso y medidas**: los libros no tienen dimensiones; el paquete se estima (`BOOK_WEIGHT_KG`). Ajusta si las tarifas no cuadran.
 - **Avisos legales** (privacidad, términos, cookies): revísalos con quien lleve lo legal; ahora incluyen pagos, envíos y datos fiscales.
-- Los datos viven en un solo documento JSON en Postgres con control de versiones: sobra para una librería pequeña. Si el volumen crece mucho, conviene migrar pedidos y clientes a tablas propias.
+- **Almacenamiento:** libros (`eldivan_books`) y pedidos (`eldivan_orders`) viven en tablas propias, una fila por registro con su versión; cupones, cuentas, ajustes y campañas siguen en un documento JSON (`eldivan_app_store`). Cada operación lee solo las filas que necesita y guarda solo las que cambiaron, en una transacción con control de versión por fila. La primera vez que arranca con una base anterior, mueve sola los libros y pedidos del documento a sus tablas (idempotente).
 
 
 ## Mercado Libre

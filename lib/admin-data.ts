@@ -82,44 +82,133 @@ function createInitialStore(includeDemoOrders: boolean): Store {
 // ---------------------------------------------------------------------------
 // Storage layer
 //
-// The whole shop lives in one JSON document. To keep concurrent requests (two checkouts,
-// a payment webhook, an admin edit) from overwriting each other we use optimistic
-// concurrency: every read remembers the row `version`, every write only succeeds if the
-// version is unchanged, and writers are retried against fresh data on conflict.
+// Libros y pedidos viven en tablas propias (una fila por registro, cada una con su `version`);
+// el resto de la tienda (cupones, cuentas, ajustes, campañas…) sigue en un documento JSON pequeño.
+//
+// Cada operación declara qué filas necesita (`Scope`) y solo esas se leen. Al guardar se escriben
+// únicamente las filas que cambiaron, en una sola transacción, y cada UPDATE exige que la versión
+// no haya cambiado desde la lectura (concurrencia optimista por fila). Si otra petición se adelantó,
+// la transacción completa se revierte y la operación se repite con datos frescos. Así dos ventas de
+// libros distintos ya no chocan entre sí, y la portada no descarga los pedidos.
 // ---------------------------------------------------------------------------
 class ConflictError extends Error { constructor() { super("Conflicto de escritura en el almacenamiento."); } }
-const versions = new WeakMap<Store, number>();
-let schemaReady: Promise<void> | null = null;
+export class StoreConstraintError extends Error {}
 
-function sqlClient() { return neon(process.env.DATABASE_URL!); }
+type RowMeta = { version: number; json: string };
+type Snapshot = { mainVersion: number; mainJson: string; books: Map<string, RowMeta>; orders: Map<string, RowMeta> };
+const snapshots = new WeakMap<Store, Snapshot>();
+
+/** Qué libros y pedidos cargar. `undefined` = ninguno, "all" = todos. */
+export type Scope = {
+  books?: "all" | { ids?: string[]; mlItemIds?: string[] };
+  orders?: "all" | { ids?: string[]; emails?: string[]; pending?: boolean; bookIds?: string[] };
+};
+const ALL: Scope = { books: "all", orders: "all" };
+const MAIN: Scope = {};
+
+type Query = { text: string; params: unknown[] };
+type Sql = {
+  query: (text: string, params?: unknown[]) => Promise<Record<string, unknown>[]>;
+  transaction: (queries: Promise<Record<string, unknown>[]>[]) => Promise<unknown>;
+};
+function sqlClient(): Sql { return neon(process.env.DATABASE_URL!) as unknown as Sql; }
+const q = (text: string, params: unknown[] = []): Query => ({ text, params });
+const run = (sql: Sql, query: Query) => sql.query(query.text, query.params);
+
+let schemaReady: Promise<void> | null = null;
 function ensureSchema() {
   schemaReady ||= (async () => {
     const sql = sqlClient();
-    await sql`CREATE TABLE IF NOT EXISTS eldivan_app_store (id text PRIMARY KEY, payload jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now())`;
-    await sql`ALTER TABLE eldivan_app_store ADD COLUMN IF NOT EXISTS version integer NOT NULL DEFAULT 0`;
-    await sql`CREATE TABLE IF NOT EXISTS eldivan_rate_limits (key text PRIMARY KEY, count integer NOT NULL, window_start timestamptz NOT NULL)`;
+    for (const statement of [
+      "CREATE TABLE IF NOT EXISTS eldivan_app_store (id text PRIMARY KEY, payload jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now())",
+      "ALTER TABLE eldivan_app_store ADD COLUMN IF NOT EXISTS version integer NOT NULL DEFAULT 0",
+      "CREATE TABLE IF NOT EXISTS eldivan_rate_limits (key text PRIMARY KEY, count integer NOT NULL, window_start timestamptz NOT NULL)",
+      "CREATE TABLE IF NOT EXISTS eldivan_books (id text PRIMARY KEY, seq bigserial, slug text NOT NULL UNIQUE, ml_item_id text UNIQUE, payload jsonb NOT NULL, version integer NOT NULL DEFAULT 0, updated_at timestamptz NOT NULL DEFAULT now())",
+      "CREATE TABLE IF NOT EXISTS eldivan_orders (id text PRIMARY KEY, email text NOT NULL DEFAULT '', status text NOT NULL, payment_status text NOT NULL, sort_at timestamptz NOT NULL, payload jsonb NOT NULL, version integer NOT NULL DEFAULT 0, updated_at timestamptz NOT NULL DEFAULT now())",
+      "CREATE INDEX IF NOT EXISTS eldivan_orders_email ON eldivan_orders (lower(email))",
+      "CREATE INDEX IF NOT EXISTS eldivan_orders_pending ON eldivan_orders (sort_at) WHERE payment_status = 'Pendiente' AND status = 'Pendiente'",
+      // Aborta la transacción completa cuando una fila cambió desde que se leyó.
+      "CREATE OR REPLACE FUNCTION eldivan_check(ok boolean) RETURNS integer LANGUAGE plpgsql AS $$ BEGIN IF NOT ok THEN RAISE EXCEPTION 'eldivan_conflict'; END IF; RETURN 1; END $$",
+    ]) await sql.query(statement);
+    await migrateEmbeddedRows(sql);
   })().catch((error) => { schemaReady = null; throw error; });
   return schemaReady;
 }
-function parsePayload(payload: unknown) { return (typeof payload === "string" ? JSON.parse(payload) : payload) as Store; }
 
-async function ensureDatabaseStore(): Promise<Store> {
-  await ensureSchema();
-  const sql = sqlClient();
-  let rows = await sql`SELECT payload, version FROM eldivan_app_store WHERE id = 'main' LIMIT 1`;
-  if (!rows[0]) {
-    // Production starts with an empty catalog and never copies demo orders/customers into the live shop.
-    await sql`INSERT INTO eldivan_app_store (id, payload) VALUES ('main', ${JSON.stringify(createInitialStore(false))}::jsonb) ON CONFLICT (id) DO NOTHING`;
-    rows = await sql`SELECT payload, version FROM eldivan_app_store WHERE id = 'main' LIMIT 1`;
+const bookParams = (book: Book) => [book.id, book.slug, book.mlItemId || null, JSON.stringify(book)];
+const orderSortAt = (order: AdminOrder) => order.createdAt || `${order.date}T12:00:00.000Z`;
+const orderParams = (order: AdminOrder) => [order.id, order.email || "", order.status, order.paymentStatus, orderSortAt(order), JSON.stringify(order)];
+
+/** Una sola vez: mueve los libros y pedidos que vivían dentro del documento JSON a sus tablas. */
+async function migrateEmbeddedRows(sql: Sql) {
+  const rows = await sql.query("SELECT payload, version FROM eldivan_app_store WHERE id = 'main' LIMIT 1");
+  if (!rows[0]) return;
+  const payload = parsePayload(rows[0].payload) as Store & { storageVersion?: number };
+  if (payload.storageVersion === 2) return;
+  const books = payload.books || []; const orders = payload.orders || [];
+  const { books: _b, orders: _o, ...rest } = payload; void _b; void _o;
+  // Se insertan al revés para que el primer libro del arreglo quede con el `seq` más alto (orden "más nuevo primero").
+  const reversedBooks = [...books].reverse();
+  try {
+    await sql.transaction([
+      sql.query("INSERT INTO eldivan_books (id, slug, ml_item_id, payload) SELECT e->>'id', e->>'slug', NULLIF(e->>'mlItemId', ''), e FROM jsonb_array_elements($1::jsonb) WITH ORDINALITY AS t(e, n) ORDER BY n ON CONFLICT (id) DO NOTHING", [JSON.stringify(reversedBooks)]),
+      sql.query("INSERT INTO eldivan_orders (id, email, status, payment_status, sort_at, payload) SELECT e->>'id', COALESCE(e->>'email', ''), e->>'status', e->>'paymentStatus', COALESCE((e->>'createdAt')::timestamptz, ((e->>'date') || 'T12:00:00Z')::timestamptz), e FROM jsonb_array_elements($1::jsonb) AS e ON CONFLICT (id) DO NOTHING", [JSON.stringify(orders)]),
+      sql.query("WITH u AS (UPDATE eldivan_app_store SET payload = $1::jsonb, version = version + 1, updated_at = now() WHERE id = 'main' AND version = $2 RETURNING 1) SELECT eldivan_check(count(*) = 1) FROM u", [JSON.stringify({ ...rest, storageVersion: 2 }), Number(rows[0].version) || 0]),
+    ]);
+    console.info(`[almacenamiento] Migrados ${books.length} libros y ${orders.length} pedidos a tablas propias.`);
+  } catch (error) {
+    if (!isConflict(error)) throw error; // otra instancia migró al mismo tiempo
   }
-  if (!rows[0]) throw new Error("No se pudo inicializar el almacenamiento de la tienda.");
-  const store = parsePayload(rows[0].payload);
-  versions.set(store, Number(rows[0].version) || 0);
-  return store;
 }
 
-async function ensureStore(): Promise<Store> {
-  if (process.env.DATABASE_URL) return ensureDatabaseStore();
+function parsePayload(payload: unknown) { return (typeof payload === "string" ? JSON.parse(payload) : payload) as Store; }
+const isConflict = (error: unknown) => String((error as { message?: string })?.message || error).includes("eldivan_conflict");
+const isUniqueViolation = (error: unknown) => (error as { code?: string })?.code === "23505" || /duplicate key|unique constraint/i.test(String((error as { message?: string })?.message || ""));
+
+async function loadMain(sql: Sql): Promise<{ store: Store; version: number }> {
+  let rows = await sql.query("SELECT payload, version FROM eldivan_app_store WHERE id = 'main' LIMIT 1");
+  if (!rows[0]) {
+    // Production starts with an empty catalog and never copies demo orders/customers into the live shop.
+    const initial = { ...createInitialStore(false), storageVersion: 2 } as Store;
+    await sql.query("INSERT INTO eldivan_app_store (id, payload) VALUES ('main', $1::jsonb) ON CONFLICT (id) DO NOTHING", [JSON.stringify(initial)]);
+    rows = await sql.query("SELECT payload, version FROM eldivan_app_store WHERE id = 'main' LIMIT 1");
+  }
+  if (!rows[0]) throw new Error("No se pudo inicializar el almacenamiento de la tienda.");
+  return { store: parsePayload(rows[0].payload), version: Number(rows[0].version) || 0 };
+}
+const jsonList = (values: string[] | undefined) => JSON.stringify([...new Set(values || [])]);
+async function loadBooks(sql: Sql, scope: Scope["books"]) {
+  if (!scope) return [];
+  if (scope === "all") return sql.query("SELECT payload, version FROM eldivan_books ORDER BY seq DESC");
+  if (!scope.ids?.length && !scope.mlItemIds?.length) return [];
+  return sql.query("SELECT payload, version FROM eldivan_books WHERE id IN (SELECT jsonb_array_elements_text($1::jsonb)) OR ml_item_id IN (SELECT jsonb_array_elements_text($2::jsonb)) ORDER BY seq DESC", [jsonList(scope.ids), jsonList(scope.mlItemIds)]);
+}
+async function loadOrders(sql: Sql, scope: Scope["orders"]) {
+  if (!scope) return [];
+  if (scope === "all") return sql.query("SELECT payload, version FROM eldivan_orders ORDER BY sort_at DESC, id DESC");
+  if (!scope.ids?.length && !scope.emails?.length && !scope.pending && !scope.bookIds?.length) return [];
+  return sql.query(`SELECT payload, version FROM eldivan_orders WHERE id IN (SELECT jsonb_array_elements_text($1::jsonb))
+    OR lower(email) IN (SELECT lower(jsonb_array_elements_text($2::jsonb)))
+    OR ($3::boolean AND payment_status = 'Pendiente' AND status = 'Pendiente')
+    OR EXISTS (SELECT 1 FROM jsonb_array_elements_text($4::jsonb) AS b(id) WHERE payload->'items' @> jsonb_build_array(jsonb_build_object('bookId', b.id)))
+    ORDER BY sort_at DESC, id DESC`, [jsonList(scope.ids), jsonList(scope.emails?.filter(Boolean)), Boolean(scope.pending), jsonList(scope.bookIds)]);
+}
+
+async function ensureDatabaseStore(scope: Scope): Promise<Store> {
+  await ensureSchema();
+  const sql = sqlClient();
+  const [{ store, version }, bookRows, orderRows] = await Promise.all([loadMain(sql), loadBooks(sql, scope.books), loadOrders(sql, scope.orders)]);
+  const snapshot: Snapshot = { mainVersion: version, mainJson: "", books: new Map(), orders: new Map() };
+  store.books = bookRows.map((row) => { const book = parsePayload(row.payload) as unknown as Book; snapshot.books.set(book.id, { version: Number(row.version), json: JSON.stringify(book) }); return book; });
+  store.orders = orderRows.map((row) => { const order = parsePayload(row.payload) as unknown as AdminOrder; snapshot.orders.set(order.id, { version: Number(row.version), json: JSON.stringify(order) }); return order; });
+  snapshot.mainJson = JSON.stringify(mainPart(store));
+  snapshots.set(store, snapshot);
+  return store;
+}
+function mainPart(store: Store) { const { books: _b, orders: _o, ...rest } = store; void _b; void _o; return { ...rest, storageVersion: 2 }; }
+
+async function ensureStore(scope: Scope = ALL): Promise<Store> {
+  if (process.env.DATABASE_URL) return ensureDatabaseStore(scope);
   // Vercel Functions do not provide a persistent writable project filesystem.
   // Keep the storefront renderable while storage is being connected, but never pretend writes succeeded.
   if (process.env.VERCEL) return createInitialStore(false);
@@ -133,17 +222,77 @@ async function ensureStore(): Promise<Store> {
   }
 }
 
+/** Builds the statements for every row that changed since the read. Each one aborts the transaction on a version conflict. */
+function diffStatements(store: Store, snapshot: Snapshot): Query[] {
+  const statements: Query[] = [];
+  const check = (inner: string) => `WITH w AS (${inner} RETURNING 1) SELECT eldivan_check(count(*) = 1) FROM w`;
+  const mainJson = JSON.stringify(mainPart(store));
+  if (mainJson !== snapshot.mainJson) statements.push(q(check("UPDATE eldivan_app_store SET payload = $1::jsonb, version = version + 1, updated_at = now() WHERE id = 'main' AND version = $2"), [mainJson, snapshot.mainVersion]));
+  const seenBooks = new Set<string>();
+  for (const book of store.books) {
+    seenBooks.add(book.id);
+    const before = snapshot.books.get(book.id); const json = JSON.stringify(book);
+    if (!before) statements.push(q(check("INSERT INTO eldivan_books (id, slug, ml_item_id, payload) VALUES ($1, $2, $3, $4::jsonb) ON CONFLICT (id) DO NOTHING"), bookParams(book)));
+    else if (before.json !== json) statements.push(q(check("UPDATE eldivan_books SET slug = $2, ml_item_id = $3, payload = $4::jsonb, version = version + 1, updated_at = now() WHERE id = $1 AND version = $5"), [...bookParams(book), before.version]));
+  }
+  for (const [id, before] of snapshot.books) if (!seenBooks.has(id)) statements.push(q(check("DELETE FROM eldivan_books WHERE id = $1 AND version = $2"), [id, before.version]));
+  const seenOrders = new Set<string>();
+  for (const order of store.orders) {
+    seenOrders.add(order.id);
+    const before = snapshot.orders.get(order.id); const json = JSON.stringify(order);
+    if (!before) statements.push(q(check("INSERT INTO eldivan_orders (id, email, status, payment_status, sort_at, payload) VALUES ($1, $2, $3, $4, $5::timestamptz, $6::jsonb) ON CONFLICT (id) DO NOTHING"), orderParams(order)));
+    else if (before.json !== json) statements.push(q(check("UPDATE eldivan_orders SET email = $2, status = $3, payment_status = $4, sort_at = $5::timestamptz, payload = $6::jsonb, version = version + 1, updated_at = now() WHERE id = $1 AND version = $7"), [...orderParams(order), before.version]));
+  }
+  for (const [id, before] of snapshot.orders) if (!seenOrders.has(id)) statements.push(q(check("DELETE FROM eldivan_orders WHERE id = $1 AND version = $2"), [id, before.version]));
+  return statements;
+}
+
 async function save(store: Store) {
   if (process.env.DATABASE_URL) {
     await ensureSchema();
-    const expected = versions.get(store) ?? 0;
-    const rows = await sqlClient()`UPDATE eldivan_app_store SET payload = ${JSON.stringify(store)}::jsonb, version = version + 1, updated_at = now() WHERE id = 'main' AND version = ${expected} RETURNING version`;
-    if (!rows[0]) throw new ConflictError();
-    versions.set(store, Number(rows[0].version));
+    const snapshot = snapshots.get(store);
+    if (!snapshot) throw new Error("save() recibió una tienda que no se leyó de la base de datos.");
+    const statements = diffStatements(store, snapshot);
+    if (!statements.length) return;
+    const sql = sqlClient();
+    try {
+      if (statements.length === 1) await run(sql, statements[0]);
+      else await sql.transaction(statements.map((statement) => run(sql, statement)));
+    } catch (error) {
+      if (isConflict(error)) throw new ConflictError();
+      if (isUniqueViolation(error)) throw new StoreConstraintError("Ya existe un libro con ese enlace (slug) o esa publicación de Mercado Libre ya está vinculada a otro libro.");
+      throw error;
+    }
+    // La misma instancia puede volver a guardarse: refresca la instantánea.
+    const fresh: Snapshot = { mainVersion: snapshot.mainVersion, mainJson: JSON.stringify(mainPart(store)), books: new Map(), orders: new Map() };
+    if (fresh.mainJson !== snapshot.mainJson) fresh.mainVersion += 1;
+    for (const book of store.books) { const before = snapshot.books.get(book.id); const json = JSON.stringify(book); fresh.books.set(book.id, { version: before ? before.version + (before.json !== json ? 1 : 0) : 0, json }); }
+    for (const order of store.orders) { const before = snapshot.orders.get(order.id); const json = JSON.stringify(order); fresh.orders.set(order.id, { version: before ? before.version + (before.json !== json ? 1 : 0) : 0, json }); }
+    snapshots.set(store, fresh);
     return;
   }
   if (process.env.VERCEL) throw new Error("Conecta Postgres a Vercel para guardar cambios de la tienda.");
   await writeFile(storePath, JSON.stringify(store, null, 2), "utf8");
+}
+
+/** Light read of one order row, used to work out which other rows an order operation needs. */
+async function peekOrder(id: string): Promise<AdminOrder | null> {
+  if (!process.env.DATABASE_URL) return (await ensureStore()).orders.find((order) => order.id === id) || null;
+  await ensureSchema();
+  const rows = await sqlClient().query("SELECT payload FROM eldivan_orders WHERE id = $1", [id]);
+  return rows[0] ? parsePayload(rows[0].payload) as unknown as AdminOrder : null;
+}
+/** Rows needed to change an order: the order, the customer's other orders (loyalty rewards) and the books it holds (stock). */
+async function orderScope(id: string): Promise<Scope> {
+  const order = await peekOrder(id);
+  if (!order) return { orders: { ids: [id] } };
+  return { orders: { ids: [id], emails: order.email ? [order.email] : [] }, books: { ids: order.items.map((item) => item.bookId).filter(Boolean) } };
+}
+async function pendingOrderBookIds(): Promise<string[]> {
+  if (!process.env.DATABASE_URL) return [];
+  await ensureSchema();
+  const rows = await sqlClient().query("SELECT DISTINCT item->>'bookId' AS id FROM eldivan_orders, jsonb_array_elements(payload->'items') AS item WHERE payment_status = 'Pendiente' AND status = 'Pendiente'");
+  return rows.map((row) => String(row.id)).filter(Boolean);
 }
 
 // Local-file mode has no row versions, so writers are simply serialized inside the process.
@@ -157,7 +306,7 @@ async function retryOnConflict<R>(operation: () => Promise<R>): Promise<R> {
   for (let attempt = 0; ; attempt++) {
     try { return await operation(); }
     catch (error) {
-      if (!(error instanceof ConflictError) || attempt >= 7) throw error;
+      if (!(error instanceof ConflictError) || attempt >= 9) throw error;
       await new Promise((resolve) => setTimeout(resolve, 15 + Math.random() * 60 * (attempt + 1)));
     }
   }
@@ -176,6 +325,8 @@ function migrateStore(store: Store): Store {
   store.campaigns ||= [];
   store.carts ||= [];
   store.passwordResets ||= [];
+  store.books ||= [];
+  store.orders ||= [];
   store.books = store.books.map((book) => {
     const initialStock = initialBooks.find((initial) => initial.id === book.id)?.stock;
     const stock = Number.isFinite(book.stock) ? Math.max(0, book.stock) : initialStock ?? (book.available ? 8 : 0);
@@ -183,7 +334,17 @@ function migrateStore(store: Store): Store {
   });
   return store;
 }
-async function readStore() { return migrateStore(await ensureStore()); }
+async function readStore(scope: Scope = ALL) {
+  const store = migrateStore(await ensureStore(scope));
+  // Defaults filled in by migrateStore are re-applied on every read, so they must not count as changes to write.
+  const snapshot = snapshots.get(store);
+  if (snapshot) {
+    snapshot.mainJson = JSON.stringify(mainPart(store));
+    for (const book of store.books) { const meta = snapshot.books.get(book.id); if (meta) meta.json = JSON.stringify(book); }
+    for (const order of store.orders) { const meta = snapshot.orders.get(order.id); if (meta) meta.json = JSON.stringify(order); }
+  }
+  return store;
+}
 function customerRows(store: Store): AdminCustomer[] {
   const emails = new Map<string, AdminOrder[]>();
   for (const order of store.orders) {
@@ -207,40 +368,40 @@ function customerRows(store: Store): AdminCustomer[] {
 export async function getAdminSnapshot() { const { mercadolibre: _tokens, ...store } = await readStore(); void _tokens; return { ...store, customers: customerRows(store as Store) }; }
 
 async function subscribeNewsletterImpl(email: string, name: string) {
-  const store = await readStore(); const normalized = email.trim().toLowerCase();
+  const store = await readStore(MAIN); const normalized = email.trim().toLowerCase();
   const existing = store.subscribers.find((item) => item.email === normalized);
   if (existing) { existing.name = name.trim().slice(0, 100); existing.active = true; existing.consentedAt = new Date().toISOString(); await save(store); return existing; }
   const subscriber: NewsletterSubscriber = { id: randomUUID(), email: normalized, name: name.trim().slice(0, 100), consentedAt: new Date().toISOString(), active: true };
   store.subscribers.unshift(subscriber); await save(store); return subscriber;
 }
 async function saveCampaignImpl(input: Omit<CampaignDraft, "id" | "createdAt" | "status">) {
-  const store = await readStore(); const campaign: CampaignDraft = { ...input, id: randomUUID(), createdAt: new Date().toISOString(), status: "borrador" };
+  const store = await readStore(MAIN); const campaign: CampaignDraft = { ...input, id: randomUUID(), createdAt: new Date().toISOString(), status: "borrador" };
   store.campaigns.unshift(campaign); await save(store); return campaign;
 }
 async function setSubscriberActiveImpl(id: string, active: boolean) {
-  const store = await readStore(); const subscriber = store.subscribers.find((item) => item.id === id);
+  const store = await readStore(MAIN); const subscriber = store.subscribers.find((item) => item.id === id);
   if (!subscriber) throw new Error("No se encontró el suscriptor.");
   subscriber.active = active; await save(store); return subscriber;
 }
 async function recordAbandonedCartImpl(input: Omit<AbandonedCart, "id" | "updatedAt" | "status">) {
-  const store = await readStore(); const existing = store.carts.find((item) => item.email === input.email && item.status === "abierto");
+  const store = await readStore(MAIN); const existing = store.carts.find((item) => item.email === input.email && item.status === "abierto");
   if (existing) { Object.assign(existing, input, { updatedAt: new Date().toISOString() }); await save(store); return existing; }
   const cart: AbandonedCart = { ...input, id: randomUUID(), updatedAt: new Date().toISOString(), status: "abierto" };
   store.carts.unshift(cart); await save(store); return cart;
 }
 export async function recordCustomerCart(items: { bookId: string; quantity: number }[], email: string, customer: string) {
-  const store = await readStore();
+  const store = await readStore({ books: { ids: items.map((item) => item.bookId) } });
   const hydrated = items.flatMap((item) => { const book = store.books.find((entry) => entry.id === item.bookId); return book ? [{ bookId: book.id, title: book.title, quantity: item.quantity, unitPrice: book.price }] : []; });
   if (!hydrated.length) return null;
   return recordAbandonedCart({ email: email.trim().toLowerCase(), customer, items: hydrated, total: hydrated.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0) });
 }
-export async function getCatalogBooks() { return (await readStore()).books; }
-export async function getSiteSettings() { return (await readStore()).siteSettings; }
-export async function getPublishedPosts() { return (await readStore()).posts.filter((post) => post.status === "publicado").sort((a,b) => b.updatedAt.localeCompare(a.updatedAt)); }
-async function saveSiteSettingsImpl(settings: SiteSettings) { const store = await readStore(); store.siteSettings = settings; await save(store); return store.siteSettings; }
+export async function getCatalogBooks() { return (await readStore({ books: "all" })).books; }
+export async function getSiteSettings() { return (await readStore(MAIN)).siteSettings; }
+export async function getPublishedPosts() { return (await readStore(MAIN)).posts.filter((post) => post.status === "publicado").sort((a,b) => b.updatedAt.localeCompare(a.updatedAt)); }
+async function saveSiteSettingsImpl(settings: SiteSettings) { const store = await readStore(MAIN); store.siteSettings = settings; await save(store); return store.siteSettings; }
 
 async function createPromotionCouponImpl(input: Omit<PromotionCoupon, "id" | "uses" | "reservedOrderIds" | "createdAt">) {
-  const store = await readStore();
+  const store = await readStore(MAIN);
   const code = input.code.trim().toUpperCase();
   if (store.coupons.some((coupon) => coupon.code.toUpperCase() === code) || store.promotionCoupons.some((coupon) => coupon.code.toUpperCase() === code)) throw new Error("Ya existe un cupón con ese código.");
   const coupon: PromotionCoupon = { ...input, code, id: randomUUID(), uses: 0, reservedOrderIds: [], createdAt: new Date().toISOString() };
@@ -248,13 +409,13 @@ async function createPromotionCouponImpl(input: Omit<PromotionCoupon, "id" | "us
 }
 
 async function togglePromotionCouponImpl(id: string, active: boolean) {
-  const store = await readStore(); const coupon = store.promotionCoupons.find((item) => item.id === id);
+  const store = await readStore(MAIN); const coupon = store.promotionCoupons.find((item) => item.id === id);
   if (!coupon) throw new Error("No se encontró el cupón.");
   coupon.active = active; await save(store); return coupon;
 }
 
 async function saveContentPostImpl(input: Omit<ContentPost, "id" | "createdAt" | "updatedAt"> & { id?: string }) {
-  const store = await readStore();
+  const store = await readStore(MAIN);
   const slug = input.slug.trim().toLowerCase();
   if (store.posts.some((post) => post.slug === slug && post.id !== input.id)) throw new Error("Ya existe una publicación con ese enlace.");
   const existing = store.posts.find((post) => post.id === input.id);
@@ -264,14 +425,14 @@ async function saveContentPostImpl(input: Omit<ContentPost, "id" | "createdAt" |
 }
 
 async function deleteContentPostImpl(id: string) {
-  const store = await readStore(); store.posts = store.posts.filter((post) => post.id !== id); await save(store);
+  const store = await readStore(MAIN); store.posts = store.posts.filter((post) => post.id !== id); await save(store);
 }
 
 export async function getPublishedPost(slug: string) {
-  return (await readStore()).posts.find((post) => post.slug === slug && post.status === "publicado") || null;
+  return (await readStore(MAIN)).posts.find((post) => post.slug === slug && post.status === "publicado") || null;
 }
 async function saveBookImpl(input: Omit<Book, "id"> & { id?: string }) {
-  const store = await readStore();
+  const store = await readStore({ books: "all" });
   const id = input.id || randomUUID();
   const stock = Math.max(0, Math.floor(Number(input.stock) || 0));
   if (store.books.some((item) => item.slug === input.slug && item.id !== id)) throw new Error("Ya existe un libro con ese enlace (slug). Cámbialo para evitar duplicados.");
@@ -289,7 +450,7 @@ async function saveBookImpl(input: Omit<Book, "id"> & { id?: string }) {
   return book;
 }
 async function deleteBookImpl(id: string) {
-  const store = await readStore();
+  const store = await readStore({ books: { ids: [id] }, orders: { bookIds: [id] } });
   if (store.orders.some((order) => order.items.some((item) => item.bookId === id))) throw new Error("Este libro aparece en pedidos y no se puede eliminar.");
   store.books = store.books.filter((book) => book.id !== id);
   await save(store);
@@ -339,7 +500,7 @@ function findOrder(store: Store, id: string) {
 }
 
 async function updateOrderImpl(id: string, changes: Pick<AdminOrder, "paymentStatus" | "status" | "tracking" | "carrier">) {
-  const store = await readStore();
+  const store = await readStore(await orderScope(id));
   const order = findOrder(store, id);
   applyOrderChanges(store, order, changes);
   await save(store);
@@ -348,7 +509,7 @@ async function updateOrderImpl(id: string, changes: Pick<AdminOrder, "paymentSta
 
 /** Idempotent: called by the payment webhook, which providers may deliver more than once. */
 async function markOrderPaidImpl(id: string, payment: { paymentId: string; form?: string }) {
-  const store = await readStore();
+  const store = await readStore(await orderScope(id));
   const order = findOrder(store, id);
   if (order.paymentStatus === "Pagado") return { order, changed: false };
   const paidAt = new Date().toISOString();
@@ -371,24 +532,24 @@ async function markOrderPaidImpl(id: string, payment: { paymentId: string; form?
 }
 
 async function setOrderPaymentPreferenceImpl(id: string, preferenceId: string) {
-  const store = await readStore(); const order = findOrder(store, id);
+  const store = await readStore({ orders: { ids: [id] } }); const order = findOrder(store, id);
   order.payment = { ...order.payment, provider: "mercadopago", preferenceId };
   await save(store); return order;
 }
 
 async function setOrderShipmentImpl(id: string, shipment: NonNullable<AdminOrder["shipment"]>, carrier: string, tracking: string) {
-  const store = await readStore(); const order = findOrder(store, id);
+  const store = await readStore({ orders: { ids: [id] } }); const order = findOrder(store, id);
   order.shipment = shipment; if (carrier) order.carrier = carrier; if (tracking) order.tracking = tracking;
   await save(store); return order;
 }
 
 async function setOrderInvoiceImpl(id: string, invoice: NonNullable<AdminOrder["invoice"]>) {
-  const store = await readStore(); const order = findOrder(store, id);
+  const store = await readStore({ orders: { ids: [id] } }); const order = findOrder(store, id);
   order.invoice = invoice;
   await save(store); return order;
 }
 
-export async function getOrderById(id: string) { return (await readStore()).orders.find((order) => order.id === id) || null; }
+export async function getOrderById(id: string) { return (await readStore({ orders: { ids: [id] } })).orders.find((order) => order.id === id) || null; }
 
 function expireStaleOrdersInStore(store: Store, hours: number) {
   const cutoff = Date.now() - hours * 3600_000;
@@ -403,7 +564,7 @@ function expireStaleOrdersInStore(store: Store, hours: number) {
 }
 /** Releases the stock held by orders that were never paid. */
 async function expireStaleOrdersImpl(hours: number) {
-  const store = await readStore(); const expired = expireStaleOrdersInStore(store, hours);
+  const store = await readStore({ orders: { pending: true }, books: { ids: await pendingOrderBookIds() } }); const expired = expireStaleOrdersInStore(store, hours);
   if (expired.length) await save(store);
   return expired;
 }
@@ -411,7 +572,7 @@ async function expireStaleOrdersImpl(hours: number) {
 // ---- Password recovery ----
 const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
 async function createPasswordResetImpl(email: string, token: string) {
-  const store = await readStore(); const normalized = email.trim().toLowerCase();
+  const store = await readStore(MAIN); const normalized = email.trim().toLowerCase();
   if (!store.accounts.some((account) => account.email === normalized)) return false;
   const now = Date.now();
   store.passwordResets = store.passwordResets.filter((item) => item.expiresAt > now && item.email !== normalized);
@@ -419,7 +580,7 @@ async function createPasswordResetImpl(email: string, token: string) {
   await save(store); return true;
 }
 async function consumePasswordResetImpl(token: string, passwordHash: string) {
-  const store = await readStore(); const hash = sha256(token);
+  const store = await readStore(MAIN); const hash = sha256(token);
   const reset = store.passwordResets.find((item) => item.tokenHash === hash && item.expiresAt > Date.now());
   if (!reset) return null;
   const account = store.accounts.find((item) => item.email === reset.email);
@@ -430,12 +591,12 @@ async function consumePasswordResetImpl(token: string, passwordHash: string) {
 }
 export async function peekPasswordReset(token: string) {
   const hash = sha256(token);
-  return (await readStore()).passwordResets.some((item) => item.tokenHash === hash && item.expiresAt > Date.now());
+  return (await readStore(MAIN)).passwordResets.some((item) => item.tokenHash === hash && item.expiresAt > Date.now());
 }
 
 // ---- Email automation. "Claim" operations mark work as done before it is sent so overlapping runs never send twice. ----
 async function claimAbandonedCartRemindersImpl(afterHours: number, maxDays = 7) {
-  const store = await readStore(); const now = Date.now(); const claimed: AbandonedCart[] = [];
+  const store = await readStore(MAIN); const now = Date.now(); const claimed: AbandonedCart[] = [];
   for (const cart of store.carts) {
     const age = now - Date.parse(cart.updatedAt);
     if (cart.status !== "abierto" || cart.reminderSentAt || age < afterHours * 3600_000 || age > maxDays * 86400_000) continue;
@@ -445,7 +606,7 @@ async function claimAbandonedCartRemindersImpl(afterHours: number, maxDays = 7) 
   return claimed;
 }
 async function claimRestockNotificationsImpl() {
-  const store = await readStore(); const claimed: { request: RestockRequest; book: Book }[] = [];
+  const store = await readStore({ books: "all" }); const claimed: { request: RestockRequest; book: Book }[] = [];
   for (const request of store.restockRequests) {
     const book = store.books.find((item) => item.id === request.bookId);
     if (request.notifiedAt || !book || book.stock < 1) continue;
@@ -454,30 +615,30 @@ async function claimRestockNotificationsImpl() {
   if (claimed.length) await save(store);
   return claimed;
 }
-export async function getCampaign(id: string) { return (await readStore()).campaigns.find((campaign) => campaign.id === id) || null; }
-export async function listActiveSubscribers() { return (await readStore()).subscribers.filter((subscriber) => subscriber.active); }
+export async function getCampaign(id: string) { return (await readStore(MAIN)).campaigns.find((campaign) => campaign.id === id) || null; }
+export async function listActiveSubscribers() { return (await readStore(MAIN)).subscribers.filter((subscriber) => subscriber.active); }
 async function markCampaignSentImpl(id: string, recipients: number) {
-  const store = await readStore(); const campaign = store.campaigns.find((item) => item.id === id);
+  const store = await readStore(MAIN); const campaign = store.campaigns.find((item) => item.id === id);
   if (!campaign) throw new Error("No se encontró la campaña.");
   campaign.status = "enviada"; campaign.sentAt = new Date().toISOString(); campaign.recipients = recipients;
   await save(store); return campaign;
 }
 async function claimCampaignImpl(id: string) {
   // Moves a draft to "enviada" before sending so a double click cannot send the same campaign twice.
-  const store = await readStore(); const campaign = store.campaigns.find((item) => item.id === id);
+  const store = await readStore(MAIN); const campaign = store.campaigns.find((item) => item.id === id);
   if (!campaign) throw new Error("No se encontró la campaña.");
   if (campaign.status === "enviada") throw new Error("Esta campaña ya se envió.");
   campaign.status = "enviada"; campaign.sentAt = new Date().toISOString();
   await save(store); return { ...campaign };
 }
 async function unsubscribeByEmailImpl(email: string) {
-  const store = await readStore(); const subscriber = store.subscribers.find((item) => item.email === email.trim().toLowerCase());
+  const store = await readStore(MAIN); const subscriber = store.subscribers.find((item) => item.email === email.trim().toLowerCase());
   if (!subscriber || !subscriber.active) return false;
   subscriber.active = false; await save(store); return true;
 }
 
 async function addRestockRequestImpl(input: Omit<RestockRequest, "id" | "createdAt">) {
-  const store = await readStore();
+  const store = await readStore({ books: { ids: [input.bookId] } });
   if (!store.books.some((book) => book.id === input.bookId)) throw new Error("No se encontró ese título.");
   const duplicate = store.restockRequests.some((item) => item.bookId === input.bookId && item.email.toLowerCase() === input.email.toLowerCase());
   if (!duplicate) store.restockRequests.unshift({ ...input, id: randomUUID(), createdAt: new Date().toISOString() });
@@ -487,13 +648,13 @@ async function addRestockRequestImpl(input: Omit<RestockRequest, "id" | "created
 
 /** Adds (or removes, if negative) copies atomically, so two people restocking at once don't overwrite each other. */
 async function adjustBookStockImpl(id: string, delta: number) {
-  const store = await readStore(); const book = store.books.find((item) => item.id === id);
+  const store = await readStore({ books: { ids: [id] } }); const book = store.books.find((item) => item.id === id);
   if (!book) throw new Error("No se encontró el libro.");
   book.stock = Math.max(0, book.stock + Math.floor(delta)); book.available = book.stock > 0;
   await save(store); return book;
 }
 async function updateBookStockImpl(id: string, quantity: number) {
-  const store = await readStore();
+  const store = await readStore({ books: { ids: [id] } });
   const book = store.books.find((item) => item.id === id);
   if (!book) throw new Error("No se encontró el libro.");
   book.stock = Math.max(0, Math.floor(quantity));
@@ -503,7 +664,7 @@ async function updateBookStockImpl(id: string, quantity: number) {
 }
 
 async function createCustomerAccountImpl(input: Omit<CustomerAccount, "id" | "createdAt">) {
-  const store = await readStore();
+  const store = await readStore(MAIN);
   if (store.accounts.some((account) => account.email === input.email)) throw new Error("Ya existe una cuenta con ese correo.");
   const account = { ...input, id: randomUUID(), createdAt: new Date().toISOString() };
   store.accounts.push(account);
@@ -512,7 +673,7 @@ async function createCustomerAccountImpl(input: Omit<CustomerAccount, "id" | "cr
 }
 
 export async function getCustomerAccount(email: string) {
-  const store = await readStore();
+  const store = await readStore({ orders: { emails: [email] } });
   const account = store.accounts.find((item) => item.email === email.toLowerCase());
   if (!account) return null;
   const customer = customerRows(store).find((item) => item.email === account.email);
@@ -520,12 +681,12 @@ export async function getCustomerAccount(email: string) {
 }
 
 export async function getCustomerAuth(email: string) {
-  const store = await readStore();
+  const store = await readStore(MAIN);
   return store.accounts.find((item) => item.email === email.toLowerCase()) || null;
 }
 
 export async function validateRewardCoupon(email: string, code: string) {
-  const store = await readStore();
+  const store = await readStore(MAIN);
   const coupon = store.coupons.find((item) => item.code.toUpperCase() === code.trim().toUpperCase() && item.email.toLowerCase() === email.toLowerCase() && !item.used && !item.reservedOrderId);
   if (coupon) return { code: coupon.code, percent: coupon.percent, type: "reward" as const };
   const today = new Date().toISOString().slice(0, 10);
@@ -544,7 +705,7 @@ const addressLine = (a: ShippingAddress) => `${a.street}, ${a.neighborhood}, ${a
 
 /** Resolves cart lines against the live catalog. Prices always come from the server. */
 export async function priceCartLines(items: { bookId: string; quantity: number }[]) {
-  const store = await readStore();
+  const store = await readStore({ books: { ids: items.map((item) => item.bookId) } });
   if (!items.length || items.length > 30) throw new Error("Tu carrito está vacío o es demasiado grande.");
   const quantities = new Map<string, number>();
   for (const line of items) quantities.set(line.bookId, (quantities.get(line.bookId) || 0) + line.quantity);
@@ -559,7 +720,7 @@ export async function priceCartLines(items: { bookId: string; quantity: number }
 }
 
 async function createCheckoutOrderImpl(input: CheckoutInput) {
-  const store = await readStore();
+  const store = await readStore({ books: { ids: [...input.items.map((item) => item.bookId), ...(await pendingOrderBookIds())] }, orders: { pending: true } });
   expireStaleOrdersInStore(store, 24); // frees stock held by abandoned, unpaid orders
   if (!input.items.length || input.items.length > 30) throw new Error("Tu carrito está vacío o es demasiado grande.");
   const quantities = new Map<string, number>();
@@ -611,24 +772,24 @@ async function createCheckoutOrderImpl(input: CheckoutInput) {
 
 
 // ---- Mercado Libre ----
-export async function getMlConnection() { return (await readStore()).mercadolibre || null; }
+export async function getMlConnection() { return (await readStore(MAIN)).mercadolibre || null; }
 async function saveMlConnectionImpl(connection: MlConnection | null) {
-  const store = await readStore();
+  const store = await readStore(connection ? MAIN : { books: "all" });
   if (connection) store.mercadolibre = connection; else delete store.mercadolibre;
   if (!connection) for (const book of store.books) delete book.mlSynced;
   await save(store);
 }
 /** Stores refreshed tokens only if nobody else rotated them first (refresh tokens are single-use). */
 async function rotateMlTokensImpl(previousRefreshToken: string, tokens: { accessToken: string; refreshToken: string; expiresAt: number }) {
-  const store = await readStore();
+  const store = await readStore(MAIN);
   if (!store.mercadolibre || store.mercadolibre.refreshToken !== previousRefreshToken) return false;
   Object.assign(store.mercadolibre, tokens);
   await save(store);
   return true;
 }
-async function touchMlPollImpl(iso: string) { const store = await readStore(); if (!store.mercadolibre) return; store.mercadolibre.lastOrderPollAt = iso; await save(store); }
+async function touchMlPollImpl(iso: string) { const store = await readStore(MAIN); if (!store.mercadolibre) return; store.mercadolibre.lastOrderPollAt = iso; await save(store); }
 async function linkBooksToMlImpl(links: { bookId: string; itemId: string; isbn?: string; stock?: number }[]) {
-  const store = await readStore(); let linked = 0;
+  const store = await readStore({ books: { ids: links.map((link) => link.bookId), mlItemIds: links.map((link) => link.itemId) } }); let linked = 0;
   for (const link of links) {
     const book = store.books.find((item) => item.id === link.bookId);
     if (!book) continue;
@@ -642,14 +803,14 @@ async function linkBooksToMlImpl(links: { bookId: string; itemId: string; isbn?:
   return linked;
 }
 async function markMlSyncedImpl(bookId: string, synced: { stock: number; price?: number }) {
-  const store = await readStore(); const book = store.books.find((item) => item.id === bookId);
+  const store = await readStore({ books: { ids: [bookId] } }); const book = store.books.find((item) => item.id === bookId);
   if (!book) return;
   book.mlSynced = { stock: synced.stock, ...(synced.price !== undefined ? { price: synced.price } : {}), at: new Date().toISOString() };
   await save(store);
 }
 /** Records a Mercado Libre sale (once) and takes its copies out of the shared stock. Cancelling it on ML puts them back. */
 async function upsertMarketplaceOrderImpl(input: MarketplaceOrderInput) {
-  const store = await readStore(); const id = `ML-${input.orderId}`;
+  const store = await readStore({ orders: { ids: [`ML-${input.orderId}`] }, books: { ids: (await peekOrder(`ML-${input.orderId}`))?.items.map((item) => item.bookId).filter(Boolean) || [], mlItemIds: input.items.map((line) => line.itemId) } }); const id = `ML-${input.orderId}`;
   const existing = store.orders.find((order) => order.id === id);
   if (existing) {
     if (input.status === "cancelled" && existing.status !== "Cancelado") { applyOrderChanges(store, existing, { status: "Cancelado", note: "Cancelada en Mercado Libre." }); await save(store); return { order: existing, created: false, changed: true }; }
@@ -708,11 +869,11 @@ const memoryHits = new Map<string, { count: number; start: number }>();
 export async function hitRateLimit(key: string, windowSeconds: number): Promise<number> {
   if (process.env.DATABASE_URL) {
     await ensureSchema();
-    const rows = await sqlClient()`INSERT INTO eldivan_rate_limits (key, count, window_start) VALUES (${key}, 1, now())
+    const rows = await sqlClient().query(`INSERT INTO eldivan_rate_limits (key, count, window_start) VALUES ($1, 1, now())
       ON CONFLICT (key) DO UPDATE SET
-        count = CASE WHEN eldivan_rate_limits.window_start < now() - make_interval(secs => ${windowSeconds}::double precision) THEN 1 ELSE eldivan_rate_limits.count + 1 END,
-        window_start = CASE WHEN eldivan_rate_limits.window_start < now() - make_interval(secs => ${windowSeconds}::double precision) THEN now() ELSE eldivan_rate_limits.window_start END
-      RETURNING count`;
+        count = CASE WHEN eldivan_rate_limits.window_start < now() - make_interval(secs => $2::double precision) THEN 1 ELSE eldivan_rate_limits.count + 1 END,
+        window_start = CASE WHEN eldivan_rate_limits.window_start < now() - make_interval(secs => $2::double precision) THEN now() ELSE eldivan_rate_limits.window_start END
+      RETURNING count`, [key, windowSeconds]);
     return Number(rows[0]?.count) || 1;
   }
   const now = Date.now(); const entry = memoryHits.get(key);
@@ -721,7 +882,7 @@ export async function hitRateLimit(key: string, windowSeconds: number): Promise<
 }
 export async function purgeRateLimits() {
   if (!process.env.DATABASE_URL) return;
-  await ensureSchema(); await sqlClient()`DELETE FROM eldivan_rate_limits WHERE window_start < now() - interval '1 day'`;
+  await ensureSchema(); await sqlClient().query("DELETE FROM eldivan_rate_limits WHERE window_start < now() - interval '1 day'");
 }
 export const saveMlConnection = writer(saveMlConnectionImpl);
 export const rotateMlTokens = writer(rotateMlTokensImpl);
