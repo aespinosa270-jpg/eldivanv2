@@ -2,6 +2,7 @@ import "server-only";
 import type { AdminOrder } from "@/lib/admin-data";
 import { money, siteUrl } from "@/lib/site";
 import { signToken } from "@/lib/security";
+import { logEvent } from "@/lib/events";
 
 const API = "https://api.resend.com";
 export type Mail = { to: string; subject: string; html: string; text?: string; unsubscribeUrl?: string };
@@ -16,25 +17,57 @@ function payload(mail: Mail) {
     headers: mail.unsubscribeUrl ? { "List-Unsubscribe": `<${mail.unsubscribeUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } : undefined,
   };
 }
+export class ResendError extends Error {
+  constructor(public status: number, body: string) { super(explainResendError(status, body)); }
+}
+/** Translates Resend's answers into what the shop owner has to fix. Never includes the API key. */
+export function explainResendError(status: number, body: string) {
+  const text = body.toLowerCase();
+  if (status === 401 || text.includes("api key is invalid") || text.includes("missing api key")) return "RESEND_API_KEY no es válida o fue revocada. Genera otra en Resend y actualízala en Vercel.";
+  if (text.includes("only send testing emails")) return "Resend está en modo prueba: con el remitente onboarding@resend.dev solo puede enviar al correo dueño de la cuenta. Verifica el dominio en Resend y usa un EMAIL_FROM de ese dominio.";
+  if (text.includes("not verified") || text.includes("domain")) return `El dominio de EMAIL_FROM no está verificado en Resend (Domains → registros DNS en Hostinger). Respuesta: ${body.slice(0, 200)}`;
+  if (status === 422) return `Resend rechazó el mensaje por datos inválidos (revisa el formato de EMAIL_FROM: "El Diván <pedidos@dominio>"). Respuesta: ${body.slice(0, 200)}`;
+  if (status === 429) return "Resend limitó el envío por exceso de solicitudes; se reintentará en el siguiente aviso.";
+  return `Resend respondió ${status}: ${body.slice(0, 200)}`;
+}
 async function call(path: string, body: unknown) {
-  const response = await fetch(`${API}${path}`, { method: "POST", headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify(body), cache: "no-store" });
-  if (!response.ok) throw new Error(`Resend respondió ${response.status}: ${(await response.text()).slice(0, 300)}`);
+  const response = await fetch(`${API}${path}`, { method: "POST", headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify(body), cache: "no-store", signal: AbortSignal.timeout(15000) });
+  if (!response.ok) throw new ResendError(response.status, await response.text().catch(() => ""));
+}
+const maskEmail = (email: string) => email.replace(/^(.{2}).*(@.*)$/, "$1…$2");
+export function missingEmailConfig() {
+  return ["RESEND_API_KEY", "EMAIL_FROM"].filter((name) => !process.env[name]);
 }
 
-/** Sends one email. Never throws: email problems must not break checkout or webhooks. */
-export async function sendMail(mail: Mail): Promise<boolean> {
-  if (!emailConfigured()) { console.warn(`[email] Resend no está configurado; no se envió «${mail.subject}».`); return false; }
-  try { await call("/emails", payload(mail)); return true; }
-  catch (error) { console.error("[email]", error); return false; }
+/** Sends one email and reports why it failed. Never throws: email problems must not break checkout or webhooks. */
+export async function sendMailDetailed(mail: Mail, ref?: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  const missing = missingEmailConfig();
+  if (missing.length) {
+    const error = `No se envió «${mail.subject}»: faltan ${missing.join(" y ")} en las variables de entorno.`;
+    await logEvent("correo", "error", error, ref);
+    return { ok: false, error };
+  }
+  try {
+    await call("/emails", payload(mail));
+    await logEvent("correo", "info", `Enviado «${mail.subject}» a ${maskEmail(mail.to)}.`, ref);
+    return { ok: true };
+  } catch (cause) {
+    const error = cause instanceof Error ? cause.message : String(cause);
+    await logEvent("correo", "error", `Falló «${mail.subject}» a ${maskEmail(mail.to)}: ${error}`, ref);
+    return { ok: false, error };
+  }
+}
+export async function sendMail(mail: Mail, ref?: string): Promise<boolean> {
+  return (await sendMailDetailed(mail, ref)).ok;
 }
 /** Sends many emails using Resend's batch endpoint (100 per request). Returns how many were accepted. */
 export async function sendMailBatch(mails: Mail[]): Promise<number> {
-  if (!emailConfigured()) { console.warn("[email] Resend no está configurado; campaña no enviada."); return 0; }
+  if (!emailConfigured()) { await logEvent("correo", "error", "Campaña no enviada: faltan RESEND_API_KEY o EMAIL_FROM."); return 0; }
   let sent = 0;
   for (let i = 0; i < mails.length; i += 100) {
     const chunk = mails.slice(i, i + 100);
     try { await call("/emails/batch", chunk.map(payload)); sent += chunk.length; }
-    catch (error) { console.error("[email:batch]", error); }
+    catch (error) { await logEvent("correo", "error", `Lote de campaña falló: ${error instanceof Error ? error.message : error}`); }
   }
   return sent;
 }
@@ -76,6 +109,9 @@ export const templates = {
   },
   restock(email: string, name: string, title: string, slug: string): Mail {
     return { to: email, subject: `Ya hay existencias de «${title}»`, html: layout("Volvió a estar disponible", `<p>Hola ${esc(name.split(" ")[0] || "")}, pediste que te avisáramos: <b>${esc(title)}</b> ya tiene existencias.</p>${button(`${siteUrl()}/libro/${encodeURIComponent(slug)}`, "Ver el libro")}`) };
+  },
+  diagnosticTest(to: string): Mail {
+    return { to, subject: "Prueba de correo · El Diván", html: layout("El correo de la tienda funciona", `<p>Si lees esto, los avisos de compra llegarán a esta dirección.</p><p style="font-size:13px;color:#6b6558">Si no lo ves en la bandeja principal, revisa Spam y Promociones en Gmail y marca el remitente como «No es spam».</p>`) };
   },
   passwordReset(email: string, link: string): Mail {
     return { to: email, subject: "Restablece tu contraseña de El Diván", html: layout("Restablecer contraseña", `<p>Recibimos una solicitud para restablecer tu contraseña. El enlace funciona durante 1 hora.</p>${button(link, "Crear nueva contraseña")}<p style="font-size:13px;color:#6b6558">Si no fuiste tú, ignora este mensaje: tu contraseña no cambiará.</p>`) };

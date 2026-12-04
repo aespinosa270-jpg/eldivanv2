@@ -3,6 +3,7 @@ import { after } from "next/server";
 import { getCatalogBooks, getMlConnection, markMlSynced, rotateMlTokens, saveMlConnection, touchMlPoll, upsertMarketplaceOrder, type MlConnection } from "@/lib/admin-data";
 import { siteUrl } from "@/lib/site";
 import type { Book } from "@/lib/types";
+import { logEvent } from "@/lib/events";
 
 const API = "https://api.mercadolibre.com";
 
@@ -177,7 +178,7 @@ export async function reconcileMl(): Promise<{ skipped: boolean; pushed: number;
       await mlFetch(`/items/${book.mlItemId}`, { method: "PUT", body: JSON.stringify({ ...(stockDrift ? { available_quantity: book.stock } : {}), ...(priceDrift ? { price } : {}) }) });
       await markMlSynced(book.id, { stock: book.stock, price: price ?? book.mlSynced?.price });
       pushed += 1;
-    } catch (error) { failed += 1; console.error(`[mercadolibre] No se pudo actualizar ${book.mlItemId}:`, error); }
+    } catch (error) { failed += 1; await logEvent("mercadolibre", "error", `No se pudo actualizar el stock en ${book.mlItemId}: ${error instanceof Error ? error.message : error}`, book.id); }
   }
   return { skipped: false, pushed, failed };
 }

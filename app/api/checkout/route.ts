@@ -47,7 +47,7 @@ export async function POST(request: Request) {
       shipping: { cost: rate.price, provider: rate.provider, service: rate.service, days: rate.days },
       items, couponCode: clean(body.couponCode, 40) || undefined, fiscal,
     });
-    after(() => sendMail(templates.orderCreated(order)));
+    after(() => sendMail(templates.orderCreated(order), order.id));
     scheduleMlSync(); // el stock apartado también baja en Mercado Libre
 
     const summary = { id: order.id, total: order.total, discount: order.discount || 0, shippingCost: order.shippingCost || 0 };

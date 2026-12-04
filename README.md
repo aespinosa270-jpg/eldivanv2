@@ -40,11 +40,27 @@ npm run build
 4. En **Administración → Pedidos**: *Generar guía* (Skydropx) y *Emitir factura* (Facturapi, se envía al cliente).
 5. Un cron diario (`vercel.json`) cancela pedidos sin pago tras 24 h (devuelve existencias), envía recordatorios de carrito abandonado y avisos de reposición.
 
+## Diagnóstico y correos que no llegan
+
+**Administración → Diagnóstico** muestra qué variables de cada integración tienen valor (solo el nombre, nunca el valor), el modo prueba/producción de Mercado Pago y Facturapi, y una **bitácora** con cada aviso de pago, correo, factura, guía y sincronización con Mercado Libre. El botón *Enviar correo de prueba* manda un mensaje a `ADMIN_NOTIFY_EMAIL` y muestra la respuesta de Resend en lenguaje claro.
+
+Si una compra no envió correos, la bitácora dice en cuál de estos pasos se quedó:
+
+| Lo que ves en la bitácora | Causa | Qué hacer |
+|---|---|---|
+| Nada de «pagos» tras pagar | Mercado Pago no está llamando al webhook | Registrar `{SITE_URL}/api/webhooks/mercadopago` (evento *Pagos*) en el modo correcto (prueba/productivo); `SITE_URL` debe ser `https` |
+| «Firma inválida» | `MP_WEBHOOK_SECRET` es de otro modo | La clave secreta de prueba y la productiva son distintas |
+| «falta MP_WEBHOOK_SECRET» | Variable vacía en producción | Copiarla de *Tus integraciones → Webhooks* |
+| «rechazó MP_ACCESS_TOKEN» | Token de otra cuenta o de otro modo | Revisar credenciales |
+| «faltan RESEND_API_KEY…» / «ADMIN_NOTIFY_EMAIL está vacía» | Correo sin configurar | Agregar las variables en Vercel |
+| «dominio … no está verificado» / «modo prueba» | Resend no puede enviar desde ese remitente | Verificar el dominio en Resend (registros DNS en Hostinger) |
+| «Enviado …» pero no llegó | Filtro de Gmail | Revisar Spam/Promociones y marcar «No es spam» |
+
 ## Despliegue en Vercel
 
 1. Crea la base **Neon** y el **Blob** desde la pestaña *Storage* del proyecto (inyectan `DATABASE_URL` y `BLOB_READ_WRITE_TOKEN`).
 2. Carga las variables de `.env.example` en *Settings → Environment Variables*. `SITE_URL` debe ser tu dominio final con `https`.
-3. **Mercado Pago**: registra `{SITE_URL}/api/webhooks/mercadopago` (evento *Pagos*) y copia la clave secreta a `MP_WEBHOOK_SECRET`. Prueba primero con credenciales de prueba.
+3. **Mercado Pago**: registra `{SITE_URL}/api/webhooks/mercadopago` (evento *Pagos*) y copia la clave secreta a `MP_WEBHOOK_SECRET`. En producción el webhook **rechaza** avisos si falta esta clave. Prueba primero con credenciales de prueba.
 4. **Resend**: verifica el dominio del remitente (`EMAIL_FROM`).
 5. **Skydropx**: crea credenciales API en *Conexiones → API* y llena la dirección de origen.
 6. **Facturapi**: sube tu CSD en el panel y usa `sk_test_…` hasta validar una factura de prueba.

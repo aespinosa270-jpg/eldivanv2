@@ -4,6 +4,7 @@ import { claimAbandonedCartReminders, expireStaleOrders, purgeRateLimits } from 
 import { sendMail, templates } from "@/lib/email";
 import { notifyRestocks } from "@/lib/order-flow";
 import { mlConfigured, pollRecentMlOrders, reconcileMl } from "@/lib/mercadolibre";
+import { logEvent, purgeOldEvents } from "@/lib/events";
 
 // Called once a day by Vercel Cron (see vercel.json). Vercel sends `Authorization: Bearer $CRON_SECRET`.
 export async function GET(request: Request) {
@@ -17,16 +18,17 @@ export async function GET(request: Request) {
     result.expiredOrders = (await expireStaleOrders(24)).length;
     if (mlConfigured()) {
       try { result.mercadoLibre = { orders: await pollRecentMlOrders(3), stock: await reconcileMl() }; } // un fallo de ML no debe frenar el resto
-      catch (error) { console.error("[cron] Mercado Libre:", error); result.mercadoLibre = { error: true }; }
+      catch (error) { await logEvent("mercadolibre", "error", `Sincronización diaria falló: ${error instanceof Error ? error.message : error}`); result.mercadoLibre = { error: true }; }
     }
     for (const cart of await claimAbandonedCartReminders(24)) {
       if (await sendMail(templates.abandonedCart(cart.email, cart.customer || cart.email, cart.items))) result.cartReminders += 1;
     }
     result.restockNotices = await notifyRestocks();
     await purgeRateLimits();
+    await purgeOldEvents();
     return NextResponse.json({ ok: true, ...result });
   } catch (error) {
-    console.error("[cron]", error);
+    await logEvent("cron", "error", `Mantenimiento diario falló: ${error instanceof Error ? error.message : error}`);
     return NextResponse.json({ error: "Falló el mantenimiento.", ...result }, { status: 500 });
   }
 }

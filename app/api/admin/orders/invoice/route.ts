@@ -2,20 +2,22 @@ import { NextResponse } from "next/server";
 import { hasAdminSession } from "@/lib/admin-auth";
 import { getOrderById, setOrderInvoice } from "@/lib/admin-data";
 import { downloadInvoice, emailInvoice, issueInvoice } from "@/lib/invoicing";
+import { logEvent } from "@/lib/events";
 
 export async function POST(request: Request) {
   if (!(await hasAdminSession())) return NextResponse.json({ error: "No autorizado." }, { status: 401 });
+  let id = "";
   try {
-    const { id } = await request.json();
-    const order = await getOrderById(String(id || ""));
+    id = String((await request.json()).id || "");
+    const order = await getOrderById(id);
     if (!order) return NextResponse.json({ error: "No se encontró el pedido." }, { status: 404 });
     const invoice = await issueInvoice(order);
     const updated = await setOrderInvoice(order.id, { provider: "facturapi", invoiceId: invoice.invoiceId, uuid: invoice.uuid, createdAt: new Date().toISOString() });
     let emailed = true;
-    try { await emailInvoice(invoice.invoiceId, order.email); } catch (error) { emailed = false; console.error("[facturas] correo falló:", error); }
+    try { await emailInvoice(invoice.invoiceId, order.email); } catch (error) { emailed = false; await logEvent("facturas", "error", `Factura emitida pero Facturapi no pudo enviarla por correo: ${error instanceof Error ? error.message : error}`, order.id); }
     return NextResponse.json({ order: updated, emailed });
   } catch (error) {
-    console.error("[facturas] emisión falló:", error);
+    await logEvent("facturas", "error", `No se pudo emitir la factura: ${error instanceof Error ? error.message : error}`, id);
     return NextResponse.json({ error: error instanceof Error ? error.message : "No se pudo emitir la factura." }, { status: 502 });
   }
 }

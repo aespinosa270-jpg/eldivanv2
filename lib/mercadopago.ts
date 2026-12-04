@@ -30,10 +30,21 @@ export async function createPreference(order: AdminOrder) {
 
 export type MpPayment = { id: number; status: string; status_detail?: string; external_reference?: string; transaction_amount: number; currency_id: string; payment_type_id?: string };
 /** The payment fetched from Mercado Pago's API is the source of truth, never the webhook body. */
+export class MpApiError extends Error {
+  constructor(public status: number, message: string) { super(message); }
+}
 export async function getPayment(id: string): Promise<MpPayment> {
-  const response = await fetch(`${API}/v1/payments/${encodeURIComponent(id)}`, { headers: headers(), cache: "no-store" });
-  if (!response.ok) throw new Error(`Mercado Pago respondió ${response.status} al consultar el pago ${id}.`);
+  const response = await fetch(`${API}/v1/payments/${encodeURIComponent(id)}`, { headers: headers(), cache: "no-store", signal: AbortSignal.timeout(15000) });
+  if (response.status === 401 || response.status === 403) throw new MpApiError(response.status, `Mercado Pago rechazó MP_ACCESS_TOKEN (${response.status}) al consultar el pago ${id}. ¿La clave es de otra cuenta, o es de prueba y el pago es real (o al revés)?`);
+  if (response.status === 404) throw new MpApiError(404, `El pago ${id} no existe para esta cuenta de Mercado Pago (puede venir de otra integración o de otro modo prueba/producción).`);
+  if (!response.ok) throw new MpApiError(response.status, `Mercado Pago respondió ${response.status} al consultar el pago ${id}.`);
   return response.json();
+}
+/** "test" / "production" according to the access token prefix (never exposes the token itself). */
+export function mercadoPagoMode(): "test" | "production" | "unset" {
+  const token = process.env.MP_ACCESS_TOKEN || "";
+  if (!token) return "unset";
+  return token.startsWith("TEST-") ? "test" : "production";
 }
 
 /** Maps Mercado Pago's payment type to the SAT "forma de pago" catalog used on the CFDI. */
