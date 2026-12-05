@@ -4,6 +4,7 @@ import { claimAbandonedCartReminders, expireStaleOrders, purgeRateLimits } from 
 import { sendMail, templates } from "@/lib/email";
 import { notifyRestocks } from "@/lib/order-flow";
 import { retryPendingInvoices } from "@/lib/invoice-flow";
+import { refreshAllTracking, retryPendingShipments } from "@/lib/shipment-flow";
 import { mlConfigured, pollRecentMlOrders, reconcileMl } from "@/lib/mercadolibre";
 import { logEvent, purgeOldEvents } from "@/lib/events";
 
@@ -14,7 +15,7 @@ export async function GET(request: Request) {
   const expected = `Bearer ${secret}`;
   if (!secret || given.length !== expected.length || !timingSafeEqual(Buffer.from(given), Buffer.from(expected))) return NextResponse.json({ error: "No autorizado." }, { status: 401 });
 
-  const result = { expiredOrders: 0, cartReminders: 0, restockNotices: 0, invoices: undefined as unknown, mercadoLibre: undefined as unknown };
+  const result = { expiredOrders: 0, cartReminders: 0, restockNotices: 0, invoices: undefined as unknown, shipments: undefined as unknown, tracking: undefined as unknown, mercadoLibre: undefined as unknown };
   try {
     result.expiredOrders = (await expireStaleOrders(24)).length;
     if (mlConfigured()) {
@@ -27,6 +28,8 @@ export async function GET(request: Request) {
     result.restockNotices = await notifyRestocks();
     try { result.invoices = await retryPendingInvoices(25); } // una falla de Facturapi no debe frenar el resto
     catch (error) { await logEvent("facturas", "error", `Reintento diario de facturas falló: ${error instanceof Error ? error.message : error}`); result.invoices = { error: true }; }
+    try { result.shipments = await retryPendingShipments(25); result.tracking = await refreshAllTracking(60); }
+    catch (error) { await logEvent("envios", "error", `Revisión diaria de guías/rastreo falló: ${error instanceof Error ? error.message : error}`); result.shipments = { error: true }; }
     await purgeRateLimits();
     await purgeOldEvents();
     return NextResponse.json({ ok: true, ...result });

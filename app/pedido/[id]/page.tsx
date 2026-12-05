@@ -13,6 +13,7 @@ import { formatDate, formatMXN } from "@/lib/format";
 import { createPreference, mercadoPagoBrickConfigured } from "@/lib/mercadopago";
 import { logEvent } from "@/lib/events";
 import { settleMercadoPagoOrder, settleMercadoPagoPayment } from "@/lib/order-flow";
+import { refreshTrackingIfStale } from "@/lib/shipment-flow";
 import { ORDER_STEPS, customerOrderStatus, orderProgress } from "@/lib/order-status";
 
 export const dynamic = "force-dynamic";
@@ -38,6 +39,8 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
     try { const settled = await settleMercadoPagoOrder(pendingMpOrder); if (settled.order?.id === order.id) order = settled.order; }
     catch (error) { console.error("[pagos] verificación de la orden falló:", error); }
   }
+  // Rastreo: se consulta a Skydropx como máximo una vez por hora por pedido.
+  try { order = await refreshTrackingIfStale(order); } catch (error) { console.error("[envios] rastreo falló:", error); }
   const returning = Boolean(query.status || query.collection_status || paymentId);
   const paid = order.paymentStatus === "Pagado";
   const waiting = order.paymentStatus === "Pendiente" && order.status === "Pendiente";
@@ -119,10 +122,11 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
               {order.shipTo ? (
                 <address className="mt-2 text-sm not-italic leading-relaxed text-text">{order.shipTo.name}<br />{order.shipTo.street}, {order.shipTo.neighborhood}<br />{order.shipTo.city}, {order.shipTo.state}, C.P. {order.shipTo.postalCode}</address>
               ) : <p className="mt-2 text-sm text-text">{order.address}</p>}
-              {order.shippingService && <p className="mt-2 text-sm text-muted">{order.shippingService.provider} · {order.shippingService.service}</p>}
+              {order.shippingService && <p className="mt-2 text-sm text-muted">{order.shippingService.provider} · {order.shippingService.service}{order.shippingService.free ? " · envío gratis" : ""}</p>}
               {order.tracking ? (
                 <div className="mt-3 grid gap-2">
                   <p className="text-sm text-text">Guía: <b className="font-mono">{order.tracking}</b>{order.carrier ? ` · ${order.carrier}` : ""}</p>
+                  {order.shipment?.trackingStatus && <p className="text-sm text-text">Estado: <b>{{ creada: "Guía generada, por recolectar", en_camino: "En camino", entregado: "Entregado", incidencia: "Con incidencia (te contactaremos)" }[order.shipment.trackingStatus]}</b></p>}
                   {order.shipment?.trackingUrl && <a href={order.shipment.trackingUrl} target="_blank" rel="noopener noreferrer" className={linkButton}><Truck size={16} aria-hidden="true" /> Rastrear envío<span className="sr-only"> (se abre en otra pestaña)</span></a>}
                 </div>
               ) : !cancelled && <p className="mt-3 text-sm text-muted">{paid ? "Te enviaremos la guía en cuanto despachemos tu paquete." : "La guía aparecerá aquí cuando enviemos tu pedido."}</p>}

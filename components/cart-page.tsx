@@ -1,5 +1,7 @@
 "use client";
 
+import FreeShippingProgress from "@/components/free-shipping-progress";
+import { freeShippingStatus, type FreeShippingRule } from "@/lib/free-shipping";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -30,7 +32,7 @@ const emptyFiscal: FiscalFields = { rfc: "", legalName: "", taxSystem: "", posta
  * Carrito y checkout por pasos: dirección → envío → factura (opcional) → pago.
  * Las llamadas a la API (cotización, cupón, actividad del carrito y checkout) son las mismas de antes.
  */
-export default function CartPage({ books, customer, onlinePayment }: { books: Book[]; customer: { name: string; email: string } | null; onlinePayment: boolean }) {
+export default function CartPage({ books, customer, onlinePayment, freeShipping }: { books: Book[]; customer: { name: string; email: string } | null; onlinePayment: boolean; freeShipping?: FreeShippingRule }) {
   const cart = useCart();
   const router = useRouter();
   const [couponCode, setCouponCode] = useState("");
@@ -72,7 +74,10 @@ export default function CartPage({ books, customer, onlinePayment }: { books: Bo
   const currentKey = `${address.postalCode}|${address.state}|${address.city}|${address.neighborhood}|${cartKey}`;
   const quoteIsStale = rates.length > 0 && quotedFor !== currentKey;
   const shippingKnown = Boolean(rate) && !quoteIsStale;
-  const total = subtotal - discount + (shippingKnown && rate ? rate.price : 0);
+  // Misma regla que aplica el servidor: envío gratis sobre el monto de libros ya con descuento.
+  const freeShip = freeShippingStatus(freeShipping, subtotal - discount).applies;
+  const shippingPrice = (price: number) => (freeShip ? 0 : price);
+  const total = subtotal - discount + (shippingKnown && rate ? shippingPrice(rate.price) : 0);
 
   function goTo(next: Step) {
     setStep(next);
@@ -129,7 +134,7 @@ export default function CartPage({ books, customer, onlinePayment }: { books: Bo
     if (rates.length && !quoteIsStale) { goTo("shipping"); return; }
     setStepError(null); setRates([]); setRateId(""); setQuoting(true);
     try {
-      const response = await fetch("/api/shipping/quote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ postalCode: address.postalCode, state: address.state, city: address.city, neighborhood: address.neighborhood, items: lines.map(({ quantity }) => ({ quantity })) }) });
+      const response = await fetch("/api/shipping/quote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ postalCode: address.postalCode, state: address.state, city: address.city, neighborhood: address.neighborhood, items: lines.map(({ bookId, quantity }) => ({ bookId, quantity })) }) });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) { setStepError({ step: "address", message: result.error || "No se pudo calcular el envío. Revisa el código postal e inténtalo de nuevo." }); return; }
       setRates(result.rates); setRateId(result.rates[0]?.rateId || ""); setQuotedFor(currentKey); setQuoteFallback(Boolean(result.fallback));
@@ -246,7 +251,7 @@ export default function CartPage({ books, customer, onlinePayment }: { books: Bo
               </StepCard>
 
               <StepCard number={3} title="Envío" state={stepState("shipping")} headingRef={(el) => { headings.current.shipping = el; }} onEdit={() => goTo("shipping")}
-                summary={rate ? <>{rate.provider} · {rate.service}{rate.days ? ` · ${rate.days} día${rate.days === 1 ? "" : "s"} hábiles aprox.` : ""} · {formatMXN(rate.price)}</> : null}>
+                summary={rate ? <>{rate.provider} · {rate.service}{rate.days ? ` · ${rate.days} día${rate.days === 1 ? "" : "s"} hábiles aprox.` : ""} · {freeShip ? "Gratis" : formatMXN(rate.price)}</> : null}>
                 <form noValidate onSubmit={(event) => { event.preventDefault(); if (!rate) { setStepError({ step: "shipping", message: "Elige una opción de envío." }); return; } goTo("invoice"); }} className="grid gap-4">
                   {quoteIsStale && <p role="alert" className="text-sm font-medium text-warning">Cambiaste la dirección o el carrito. <button type="button" className="underline" onClick={() => goTo("address")}>Vuelve a calcular el envío</button>.</p>}
                   {quoteFallback && <p className="text-sm text-muted">No pudimos consultar las paqueterías en este momento, así que aplicamos nuestra tarifa estándar.</p>}
@@ -256,7 +261,7 @@ export default function CartPage({ books, customer, onlinePayment }: { books: Bo
                       <label key={item.rateId} className={cn("flex min-h-14 cursor-pointer items-center gap-3 rounded-control border p-3 transition-colors", item.rateId === rateId ? "border-ink bg-paper" : "border-line-strong/60 hover:border-ink")}>
                         <input type="radio" name="rate" className="size-5 accent-ink" checked={item.rateId === rateId} onChange={() => setRateId(item.rateId)} />
                         <span className="grid flex-1 gap-0.5"><span className="font-medium text-ink">{item.provider}</span><span className="text-sm text-muted">{item.service}{item.days ? ` · llega en ${item.days} día${item.days === 1 ? "" : "s"} hábiles aprox.` : ""}</span></span>
-                        <span className="font-semibold tabular-nums text-ink">{formatMXN(item.price)}</span>
+                        <span className="font-semibold tabular-nums text-ink">{freeShip ? <><s className="mr-1.5 font-normal text-muted">{formatMXN(item.price)}</s>Gratis</> : formatMXN(item.price)}</span>
                       </label>
                     ))}
                   </fieldset>
@@ -341,7 +346,8 @@ export default function CartPage({ books, customer, onlinePayment }: { books: Bo
             <dl className="mt-4 grid gap-2 border-t border-line pt-4 text-[0.9375rem]">
               <div className="flex justify-between"><dt className="text-muted">Subtotal</dt><dd className="tabular-nums">{formatMXN(subtotal)}</dd></div>
               {coupon && <div className="flex justify-between text-success"><dt>Descuento</dt><dd className="tabular-nums">−{formatMXN(discount)}</dd></div>}
-              <div className="flex justify-between gap-4"><dt className="text-muted">Envío</dt><dd className="text-right tabular-nums">{shippingKnown && rate ? formatMXN(rate.price) : "Se calcula con tu dirección"}</dd></div>
+              <div className="flex justify-between gap-4"><dt className="text-muted">Envío</dt><dd className="text-right tabular-nums">{shippingKnown && rate ? (freeShip ? "Gratis" : formatMXN(rate.price)) : freeShip ? "Gratis" : "Se calcula con tu dirección"}</dd></div>
+              <div className="pt-2"><FreeShippingProgress rule={freeShipping} amount={subtotal - discount} /></div>
               <div className="mt-2 flex items-baseline justify-between border-t border-line pt-3"><dt className="font-semibold text-ink">Total</dt><dd><Price amount={total} className="text-2xl" /></dd></div>
             </dl>
           </div>

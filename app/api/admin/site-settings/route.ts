@@ -1,13 +1,16 @@
 import { NextResponse } from "next/server";
 import { hasAdminSession } from "@/lib/admin-auth";
-import { saveSiteSettings, type SiteSettings } from "@/lib/admin-data";
+import { defaultShippingSettings, getSiteSettings, saveSiteSettings, type SiteSettings } from "@/lib/admin-data";
 
 const palettes = ["navy", "beige", "olive"] as const;
 const accents = ["beige", "olive", "rose"] as const;
 export async function PUT(request: Request) {
   if (!(await hasAdminSession())) return NextResponse.json({ error: "No autorizado." }, { status: 401 });
   const body = await request.json();
+  const threshold = Math.round(Number(body.shipping?.freeThreshold) * 100) / 100;
+  if (body.shipping && (!Number.isFinite(threshold) || threshold < 1 || threshold > 100000)) return NextResponse.json({ error: "El monto para envío gratis debe estar entre $1 y $100,000." }, { status: 400 });
   const settings: SiteSettings = {
+    shipping: body.shipping ? { freeEnabled: Boolean(body.shipping.freeEnabled), freeThreshold: threshold } : { ...defaultShippingSettings, ...(await getSiteSettings()).shipping },
     promotion: {
       enabled: Boolean(body.promotion?.enabled),
       eyebrow: String(body.promotion?.eyebrow || "").trim().slice(0, 45),

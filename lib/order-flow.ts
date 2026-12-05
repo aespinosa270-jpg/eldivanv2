@@ -19,11 +19,17 @@ async function afterOrderPaid(order: AdminOrder) {
   const notify = process.env.ADMIN_NOTIFY_EMAIL;
   if (notify) await sendMail(templates.adminNewPaidOrder(order, notify), order.id);
   else await logEvent("correo", "warn", "ADMIN_NOTIFY_EMAIL está vacía: la tienda no recibió aviso de este pedido pagado.", order.id);
-  // CFDI automático (y, de paso, reintenta facturas atrasadas de otros pedidos).
+  // CFDI y guía automáticos (y, de paso, reintenta los atrasados de otros pedidos).
   await runInBackground(async () => {
     const { invoiceOrder, retryPendingInvoices } = await import("@/lib/invoice-flow");
     await invoiceOrder(order.id);
     await retryPendingInvoices(3);
+  });
+  await runInBackground(async () => {
+    const { autoLabelsEnabled, retryPendingShipments, shipOrder } = await import("@/lib/shipment-flow");
+    if (!autoLabelsEnabled()) return;
+    await shipOrder(order.id);
+    await retryPendingShipments(3);
   });
 }
 

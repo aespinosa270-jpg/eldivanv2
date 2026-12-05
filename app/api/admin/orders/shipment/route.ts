@@ -1,23 +1,19 @@
 import { NextResponse } from "next/server";
 import { hasAdminSession } from "@/lib/admin-auth";
-import { getOrderById, setOrderShipment } from "@/lib/admin-data";
-import { createShipmentForOrder } from "@/lib/shipping";
-import { logEvent } from "@/lib/events";
+import { getOrderById } from "@/lib/admin-data";
+import { shipOrder } from "@/lib/shipment-flow";
 
+/** Botón «Generar / Reintentar guía» del panel: mismo flujo que el automático, sin esperar el siguiente reintento. */
 export async function POST(request: Request) {
   if (!(await hasAdminSession())) return NextResponse.json({ error: "No autorizado." }, { status: 401 });
-  let id = "";
-  try {
-    id = String((await request.json()).id || "");
-    const order = await getOrderById(id);
-    if (!order) return NextResponse.json({ error: "No se encontró el pedido." }, { status: 404 });
-    if (order.paymentStatus !== "Pagado" || order.status === "Cancelado") return NextResponse.json({ error: "Solo se genera guía para pedidos pagados y no cancelados." }, { status: 409 });
-    if (order.shipment) return NextResponse.json({ error: "Este pedido ya tiene una guía generada." }, { status: 409 });
-    const shipment = await createShipmentForOrder(order);
-    const updated = await setOrderShipment(order.id, { provider: "skydropx", shipmentId: shipment.shipmentId, labelUrl: shipment.labelUrl, trackingUrl: shipment.trackingUrl, createdAt: new Date().toISOString() }, shipment.carrier, shipment.tracking);
-    return NextResponse.json({ order: updated });
-  } catch (error) {
-    await logEvent("envios", "error", `No se pudo generar la guía: ${error instanceof Error ? error.message : error}`, id);
-    return NextResponse.json({ error: error instanceof Error ? error.message : "No se pudo generar la guía." }, { status: 502 });
-  }
+  const id = String((await request.json().catch(() => ({}))).id || "");
+  const order = await getOrderById(id);
+  if (!order) return NextResponse.json({ error: "No se encontró el pedido." }, { status: 404 });
+  if (order.paymentStatus !== "Pagado" || order.status === "Cancelado") return NextResponse.json({ error: "Solo se genera guía para pedidos pagados y no cancelados." }, { status: 409 });
+  if (order.shipment) return NextResponse.json({ error: "Este pedido ya tiene una guía generada." }, { status: 409 });
+  const result = await shipOrder(order.id, { force: true });
+  const fresh = await getOrderById(order.id);
+  if (result.status === "generada") return NextResponse.json({ order: fresh });
+  if (result.status === "omitida") return NextResponse.json({ error: result.error || "Otra solicitud está generando esta guía; espera un momento y actualiza." }, { status: 409 });
+  return NextResponse.json({ error: result.error || "No se pudo generar la guía.", order: fresh }, { status: 502 });
 }

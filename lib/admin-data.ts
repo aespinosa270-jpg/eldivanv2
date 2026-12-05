@@ -6,6 +6,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
 import { books as initialBooks } from "@/data/books";
 import type { Book } from "@/lib/types";
+import { freeShippingStatus } from "@/lib/free-shipping";
 
 export type OrderStatus = "Pendiente" | "Procesando" | "Enviado" | "Entregado" | "Cancelado";
 export type PaymentStatus = "Pendiente" | "Pagado" | "Reembolsado";
@@ -29,10 +30,12 @@ export type AdminOrder = {
   note?: string;
   shippingCost?: number;
   shipTo?: ShippingAddress;
-  shippingService?: { provider: string; service: string; days?: number };
+  shippingService?: { provider: string; service: string; days?: number; free?: boolean };
   fiscal?: FiscalData;
   payment?: { provider: "mercadopago"; preferenceId?: string; paymentId?: string; paidAt?: string; form?: string; attempt?: PaymentAttempt };
-  shipment?: { provider: "skydropx"; shipmentId: string; labelUrl?: string; trackingUrl?: string; createdAt: string };
+  shipment?: { provider: "skydropx"; shipmentId: string; labelUrl?: string; trackingUrl?: string; createdAt: string; trackingStatus?: TrackingStatus; trackingCheckedAt?: string };
+  /** Generación automática de la guía de Skydropx: mismo mecanismo de reintentos que la factura. */
+  shipmentJob?: InvoiceJob;
   invoice?: { provider: "facturapi"; invoiceId: string; uuid?: string; createdAt: string; kind?: "cliente" | "publico"; total?: number; series?: string; folio?: number; verificationUrl?: string; emailedAt?: string };
   /** Emisión automática del CFDI: estado, intentos y último error (se reintenta con espera creciente). */
   invoiceJob?: InvoiceJob;
@@ -42,6 +45,7 @@ export type AdminOrder = {
   items: { bookId: string; title: string; quantity: number; unitPrice: number }[];
 };
 /** Último intento de pago con la Orders API. Para efectivo/SPEI guarda las instrucciones que se muestran al cliente. */
+export type TrackingStatus = "creada" | "en_camino" | "entregado" | "incidencia";
 export type InvoiceJob = { status: "emitiendo" | "error" | "requiere_atencion"; attempts: number; lastError?: string; nextAttemptAt?: string; startedAt?: string; updatedAt: string };
 export type PaymentAttempt = { mpOrderId: string; kind: string; methodId?: string; status: string; statusDetail?: string; ticketUrl?: string; reference?: string; barcode?: string; expiresAt?: string; at: string };
 export type ShippingAddress = { name: string; phone: string; street: string; neighborhood: string; city: string; state: string; postalCode: string; references?: string };
@@ -58,7 +62,8 @@ export type AdminCustomer = {
 export type RestockRequest = { id: string; bookId: string; name: string; email: string; createdAt: string; notifiedAt?: string };
 export type RewardCoupon = { id: string; code: string; email: string; percent: number; milestone: number; createdAt: string; used: boolean; reservedOrderId?: string };
 export type PromotionCoupon = { id: string; code: string; percent: number; startsAt: string; expiresAt: string; usageLimit: number; uses: number; reservedOrderIds: string[]; active: boolean; createdAt: string };
-export type SiteSettings = { promotion: { enabled: boolean; eyebrow: string; title: string; description: string; buttonLabel: string; href: string; palette: "navy" | "beige" | "olive" }; hero: { title: string; description: string; accent: "beige" | "olive" | "rose" } };
+export type ShippingSettings = { freeEnabled: boolean; freeThreshold: number };
+export type SiteSettings = { shipping?: ShippingSettings; promotion: { enabled: boolean; eyebrow: string; title: string; description: string; buttonLabel: string; href: string; palette: "navy" | "beige" | "olive" }; hero: { title: string; description: string; accent: "beige" | "olive" | "rose" } };
 export type CustomerAccount = { id: string; name: string; email: string; passwordHash: string; createdAt: string };
 export type ContentPost = { id: string; kind: "articulo" | "noticia" | "instagram"; title: string; slug: string; excerpt: string; content: string; sourceUrl: string; status: "borrador" | "publicado"; createdAt: string; updatedAt: string };
 export type NewsletterSubscriber = { id: string; email: string; name: string; consentedAt: string; active: boolean };
@@ -69,7 +74,8 @@ export type MlConnection = { userId: number; nickname: string; accessToken: stri
 export type MarketplaceOrderInput = { orderId: string; status: string; createdAt: string; customer: string; total: number; shippingId?: string; packId?: string; items: { itemId: string; title: string; quantity: number; unitPrice: number }[] };
 type Store = { mercadolibre?: MlConnection; books: Book[]; orders: AdminOrder[]; restockRequests: RestockRequest[]; coupons: RewardCoupon[]; promotionCoupons: PromotionCoupon[]; accounts: CustomerAccount[]; siteSettings: SiteSettings; posts: ContentPost[]; subscribers: NewsletterSubscriber[]; campaigns: CampaignDraft[]; carts: AbandonedCart[]; passwordResets: PasswordReset[] };
 
-const defaultSiteSettings: SiteSettings = { promotion: { enabled: false, eyebrow: "PROMOCIÓN", title: "Una buena lectura te espera", description: "Explora novedades y títulos seleccionados por El Diván.", buttonLabel: "Ver catálogo", href: "/catalogo", palette: "navy" }, hero: { title: "El psicoanálisis tiene una biblioteca.", description: "Encuentra libros por etapa del desarrollo, tema clínico, orientación teórica, autor o editorial.", accent: "beige" } };
+export const defaultShippingSettings: ShippingSettings = { freeEnabled: false, freeThreshold: 500 };
+const defaultSiteSettings: SiteSettings = { shipping: defaultShippingSettings, promotion: { enabled: false, eyebrow: "PROMOCIÓN", title: "Una buena lectura te espera", description: "Explora novedades y títulos seleccionados por El Diván.", buttonLabel: "Ver catálogo", href: "/catalogo", palette: "navy" }, hero: { title: "El psicoanálisis tiene una biblioteca.", description: "Encuentra libros por etapa del desarrollo, tema clínico, orientación teórica, autor o editorial.", accent: "beige" } };
 
 const storePath = path.join(process.cwd(), "data", "admin-store.json");
 const demoOrders: AdminOrder[] = [
@@ -325,6 +331,7 @@ function migrateStore(store: Store): Store {
   store.promotionCoupons ||= [];
   store.accounts ||= [];
   store.siteSettings ||= defaultSiteSettings;
+  store.siteSettings.shipping ||= defaultShippingSettings;
   store.posts ||= [];
   store.subscribers ||= [];
   store.campaigns ||= [];
@@ -400,6 +407,8 @@ export async function recordCustomerCart(items: { bookId: string; quantity: numb
   if (!hydrated.length) return null;
   return recordAbandonedCart({ email: email.trim().toLowerCase(), customer, items: hydrated, total: hydrated.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0) });
 }
+/** Only the requested books (shipping sizes, cart pricing) — never the whole catalog. */
+export async function getBooksByIds(ids: string[]) { return ids.length ? (await readStore({ books: { ids } })).books : []; }
 export async function getCatalogBooks() { return (await readStore({ books: "all" })).books; }
 export async function getSiteSettings() { return (await readStore(MAIN)).siteSettings; }
 export async function getPublishedPosts() { return (await readStore(MAIN)).posts.filter((post) => post.status === "publicado").sort((a,b) => b.updatedAt.localeCompare(a.updatedAt)); }
@@ -551,7 +560,7 @@ async function recordPaymentAttemptImpl(id: string, attempt: PaymentAttempt) {
 
 async function setOrderShipmentImpl(id: string, shipment: NonNullable<AdminOrder["shipment"]>, carrier: string, tracking: string) {
   const store = await readStore({ orders: { ids: [id] } }); const order = findOrder(store, id);
-  order.shipment = shipment; if (carrier) order.carrier = carrier; if (tracking) order.tracking = tracking;
+  order.shipment = shipment; delete order.shipmentJob; if (carrier) order.carrier = carrier; if (tracking) order.tracking = tracking;
   await save(store); return order;
 }
 
@@ -563,28 +572,44 @@ async function setOrderInvoiceImpl(id: string, invoice: NonNullable<AdminOrder["
 
 /** Orders that should have a CFDI: paid in the web shop, not refunded/cancelled, no invoice yet. */
 const needsInvoice = (order: AdminOrder) => order.channel !== "mercadolibre" && order.paymentStatus === "Pagado" && order.status !== "Cancelado" && !order.invoice;
-const INVOICE_LOCK_MS = 3 * 60_000;
+/** Orders that should get a Skydropx label: paid web orders with a structured address and no label yet. */
+const needsShipment = (order: AdminOrder) => order.channel !== "mercadolibre" && order.paymentStatus === "Pagado" && order.status !== "Cancelado" && Boolean(order.shipTo) && !order.shipment;
+type JobKind = "invoice" | "shipment";
+const jobField = (kind: JobKind) => kind === "invoice" ? "invoiceJob" as const : "shipmentJob" as const;
+const jobNeeded = (kind: JobKind, order: AdminOrder) => kind === "invoice" ? needsInvoice(order) : needsShipment(order);
+const JOB_LOCK_MS = 3 * 60_000;
 
 /**
- * Marks an order's invoice as "being issued" so two workers (webhook, cron, admin button) never stamp at the same time.
- * Returns null when there is nothing to do: already invoiced, someone else is issuing, or not due yet (unless forced).
+ * Marks an order's background job (CFDI or label) as running so two workers (webhook, cron, admin button) never do it twice.
+ * Returns null when there is nothing to do: already done, someone else is on it, or not due yet (unless forced).
  */
-async function claimInvoiceJobImpl(id: string, force = false) {
+async function claimJobImpl(kind: JobKind, id: string, force = false) {
   const store = await readStore({ orders: { ids: [id] } }); const order = findOrder(store, id);
-  if (!needsInvoice(order)) return null;
-  const job = order.invoiceJob; const now = Date.now();
-  if (job?.status === "emitiendo" && job.startedAt && now - Date.parse(job.startedAt) < INVOICE_LOCK_MS) return null;
+  if (!jobNeeded(kind, order)) return null;
+  const field = jobField(kind); const job = order[field]; const now = Date.now();
+  if (job?.status === "emitiendo" && job.startedAt && now - Date.parse(job.startedAt) < JOB_LOCK_MS) return null;
   if (!force && job?.status === "requiere_atencion") return null;
   if (!force && job?.status === "error" && job.nextAttemptAt && Date.parse(job.nextAttemptAt) > now) return null;
   const stamp = new Date(now).toISOString();
-  order.invoiceJob = { ...job, status: "emitiendo", attempts: (job?.attempts || 0) + 1, startedAt: stamp, updatedAt: stamp };
+  order[field] = { ...job, status: "emitiendo", attempts: (job?.attempts || 0) + 1, startedAt: stamp, updatedAt: stamp };
   await save(store); return { ...order };
 }
-async function failInvoiceJobImpl(id: string, error: string, permanent: boolean, retryInMs: number) {
+async function failJobImpl(kind: JobKind, id: string, error: string, permanent: boolean, retryInMs: number) {
   const store = await readStore({ orders: { ids: [id] } }); const order = findOrder(store, id);
-  if (order.invoice) return order;
-  const now = new Date();
-  order.invoiceJob = { attempts: order.invoiceJob?.attempts || 1, status: permanent ? "requiere_atencion" : "error", lastError: error.slice(0, 500), ...(permanent ? {} : { nextAttemptAt: new Date(now.getTime() + retryInMs).toISOString() }), updatedAt: now.toISOString() };
+  if (!jobNeeded(kind, order)) return order;
+  const field = jobField(kind); const now = new Date();
+  order[field] = { attempts: order[field]?.attempts || 1, status: permanent ? "requiere_atencion" : "error", lastError: error.slice(0, 500), ...(permanent ? {} : { nextAttemptAt: new Date(now.getTime() + retryInMs).toISOString() }), updatedAt: now.toISOString() };
+  await save(store); return order;
+}
+const claimInvoiceJobImpl = (id: string, force = false) => claimJobImpl("invoice", id, force);
+const failInvoiceJobImpl = (id: string, error: string, permanent: boolean, retryInMs: number) => failJobImpl("invoice", id, error, permanent, retryInMs);
+const claimShipmentJobImpl = (id: string, force = false) => claimJobImpl("shipment", id, force);
+const failShipmentJobImpl = (id: string, error: string, permanent: boolean, retryInMs: number) => failJobImpl("shipment", id, error, permanent, retryInMs);
+async function setTrackingStatusImpl(id: string, status: TrackingStatus | undefined) {
+  const store = await readStore({ orders: { ids: [id] } }); const order = findOrder(store, id);
+  if (!order.shipment) return order;
+  order.shipment.trackingCheckedAt = new Date().toISOString();
+  if (status) order.shipment.trackingStatus = status;
   await save(store); return order;
 }
 async function markInvoiceEmailedImpl(id: string) {
@@ -593,17 +618,25 @@ async function markInvoiceEmailedImpl(id: string) {
   return order;
 }
 /** Paid web orders still waiting for their CFDI whose retry is due (light query: no full catalog). */
-export async function listOrdersAwaitingInvoice(limit = 20) {
-  const store = await readStore(process.env.DATABASE_URL ? { orders: { ids: await paidWithoutInvoiceIds() } } : { orders: "all" });
-  const now = Date.now();
-  return store.orders.filter((order) => needsInvoice(order) && order.invoiceJob?.status !== "requiere_atencion" && (!order.invoiceJob?.nextAttemptAt || Date.parse(order.invoiceJob.nextAttemptAt) <= now)).slice(0, limit);
+export async function listOrdersAwaitingInvoice(limit = 20) { return listOrdersAwaiting("invoice", limit); }
+/** Paid web orders still waiting for their Skydropx label whose retry is due. */
+export async function listOrdersAwaitingShipment(limit = 20) { return listOrdersAwaiting("shipment", limit); }
+async function listOrdersAwaiting(kind: JobKind, limit: number) {
+  const store = await readStore(process.env.DATABASE_URL ? { orders: { ids: await paidOrderIdsMissing(kind === "invoice" ? "invoice" : "shipment") } } : { orders: "all" });
+  const now = Date.now(); const field = jobField(kind);
+  return store.orders.filter((order) => jobNeeded(kind, order) && order[field]?.status !== "requiere_atencion" && (!order[field]?.nextAttemptAt || Date.parse(order[field]!.nextAttemptAt!) <= now)).slice(0, limit);
 }
-async function paidWithoutInvoiceIds(): Promise<string[]> {
+async function paidOrderIdsMissing(key: "invoice" | "shipment"): Promise<string[]> {
   await ensureSchema();
-  const rows = await sqlClient().query("SELECT id FROM eldivan_orders WHERE payment_status = 'Pagado' AND status <> 'Cancelado' AND NOT (payload ? 'invoice') AND COALESCE(payload->>'channel', 'web') <> 'mercadolibre' ORDER BY sort_at LIMIT 200");
+  const rows = await sqlClient().query("SELECT id FROM eldivan_orders WHERE payment_status = 'Pagado' AND status <> 'Cancelado' AND NOT (payload ? $1) AND COALESCE(payload->>'channel', 'web') <> 'mercadolibre' ORDER BY sort_at LIMIT 200", [key]);
   return rows.map((row) => String(row.id));
 }
-
+/** Orders with a label whose delivery is not confirmed yet (for tracking refresh). */
+export async function listOrdersInTransit(limit = 50) {
+  const ids = process.env.DATABASE_URL ? (await (async () => { await ensureSchema(); return (await sqlClient().query("SELECT id FROM eldivan_orders WHERE payment_status = 'Pagado' AND status IN ('Procesando', 'Enviado') AND payload ? 'shipment' ORDER BY sort_at DESC LIMIT $1", [limit])).map((row) => String(row.id)); })()) : null;
+  const store = await readStore(ids ? { orders: { ids } } : { orders: "all" });
+  return store.orders.filter((order) => order.shipment && order.paymentStatus === "Pagado" && (order.status === "Procesando" || order.status === "Enviado")).slice(0, limit);
+}
 export async function getOrderById(id: string) { return (await readStore({ orders: { ids: [id] } })).orders.find((order) => order.id === id) || null; }
 
 function expireStaleOrdersInStore(store: Store, hours: number) {
@@ -803,7 +836,9 @@ async function createCheckoutOrderImpl(input: CheckoutInput) {
   }
   const percent = coupon?.percent ?? promotion?.percent ?? 0;
   const discount = Math.round(subtotal * percent) / 100;
-  const shippingCost = Math.max(0, Math.round(input.shipping.cost * 100) / 100);
+  // Envío gratis desde el monto configurado en Administración (sobre libros ya con descuento). Se decide aquí, en el servidor.
+  const free = freeShippingStatus(store.siteSettings.shipping, subtotal - discount).applies;
+  const shippingCost = free ? 0 : Math.max(0, Math.round(input.shipping.cost * 100) / 100);
   const id = `ED-${Date.now().toString().slice(-8)}-${randomUUID().slice(0, 4).toUpperCase()}`;
   for (const line of orderItems) {
     const book = store.books.find((item) => item.id === line.bookId)!;
@@ -819,7 +854,7 @@ async function createCheckoutOrderImpl(input: CheckoutInput) {
     couponCode: coupon?.code ?? promotion?.code, couponType: coupon ? "reward" : promotion ? "promotion" : undefined,
     stockReserved: true, paymentStatus: "Pendiente", status: "Pendiente", tracking: "", carrier: "",
     address: addressLine(input.shipTo), shipTo: input.shipTo,
-    shippingService: { provider: input.shipping.provider, service: input.shipping.service, days: input.shipping.days },
+    shippingService: { provider: input.shipping.provider, service: input.shipping.service, days: input.shipping.days, ...(free ? { free: true } : {}) },
     fiscal: input.fiscal, items: orderItems,
   };
   store.orders.unshift(order);
@@ -913,6 +948,9 @@ export const recordPaymentAttempt = writer(recordPaymentAttemptImpl);
 export const setOrderShipment = writer(setOrderShipmentImpl);
 export const setOrderInvoice = writer(setOrderInvoiceImpl);
 export const claimInvoiceJob = writer(claimInvoiceJobImpl);
+export const claimShipmentJob = writer(claimShipmentJobImpl);
+export const failShipmentJob = writer(failShipmentJobImpl);
+export const setTrackingStatus = writer(setTrackingStatusImpl);
 export const failInvoiceJob = writer(failInvoiceJobImpl);
 export const markInvoiceEmailed = writer(markInvoiceEmailedImpl);
 export const expireStaleOrders = writer(expireStaleOrdersImpl);

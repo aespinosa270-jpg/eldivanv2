@@ -32,7 +32,15 @@ export async function POST(request: Request) {
     if ((pages !== undefined && (!Number.isInteger(pages) || pages < 1 || pages > 10000)) || (isbn && !/^(?:[0-9][0-9 -]{8,15}[0-9Xx])$/.test(isbn)) || language.length > 40) {
       return NextResponse.json({ error: "Revisa la ficha técnica: páginas (1 a 10000), ISBN de 10 o 13 dígitos e idioma." }, { status: 400 });
     }
+    // Peso (kg) y medidas (cm) opcionales para cotizar el envío con datos reales.
+    const measure = (value: unknown) => value === undefined || value === null || value === "" ? undefined : Number(value);
+    const dims = { weightKg: measure(body.weightKg), lengthCm: measure(body.lengthCm), widthCm: measure(body.widthCm), heightCm: measure(body.heightCm) };
+    const limits = { weightKg: 20, lengthCm: 100, widthCm: 100, heightCm: 50 };
+    if (Object.entries(dims).some(([key, value]) => value !== undefined && (!Number.isFinite(value) || value <= 0 || value > limits[key as keyof typeof limits]))) {
+      return NextResponse.json({ error: "Revisa peso (hasta 20 kg) y medidas (cm) del libro." }, { status: 400 });
+    }
     const book = await saveBook({
+      ...Object.fromEntries(Object.entries(dims).filter(([, value]) => value !== undefined)),
       ...(body.id ? { id: String(body.id) } : {}), title: body.title.trim(), slug: body.slug.trim(), author: body.author.trim(), publisher: body.publisher.trim(), description: body.description.trim(),
       ...(typeof body.isbn === "string" ? { isbn: body.isbn.trim().slice(0, 20) } : {}), ...(typeof body.mlItemId === "string" ? { mlItemId: body.mlItemId.trim().slice(0, 30) } : {}),
       price: Number(body.price), year: Number(body.year), stock: Math.floor(Number(body.stock)), available: Number(body.stock) > 0, isNew: Boolean(body.isNew), featured: Boolean(body.featured),

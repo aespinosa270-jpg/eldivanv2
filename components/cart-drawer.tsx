@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ShieldCheck, ShoppingBag, Trash2, Truck } from "lucide-react";
 import { loadCartSummary, type CartSummaryData } from "@/app/actions/cart";
+import { freeShippingStatus } from "@/lib/free-shipping";
 import BookCover from "@/components/book-cover";
 import { useCart } from "@/components/cart-provider";
 import { ButtonLink, Button } from "@/components/ui/button";
 import { Drawer } from "@/components/ui/drawer";
 import { Price } from "@/components/ui/price";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
+import FreeShippingProgress from "@/components/free-shipping-progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatMXN } from "@/lib/format";
 
@@ -41,11 +43,12 @@ export default function CartDrawer() {
 
   const footer = cart.count > 0 && summary ? (
     <div className="grid gap-3">
+      <FreeShippingProgress rule={summary.freeShipping} amount={subtotal} />
       <dl className="grid gap-1.5 text-[0.9375rem]">
         <div className="flex justify-between"><dt className="text-muted">Subtotal</dt><dd><Price amount={subtotal} /></dd></div>
         <div className="flex justify-between gap-4">
           <dt className="text-muted">Envío</dt>
-          <dd className="text-right text-text">{summary.shipping.mode === "flat" ? formatMXN(summary.shipping.price) : "Se calcula con tu código postal"}</dd>
+          <dd className="text-right text-text">{freeShippingStatus(summary.freeShipping, subtotal).applies ? "Gratis" : summary.shipping.mode === "flat" ? formatMXN(summary.shipping.price) : "Se calcula con tu código postal"}</dd>
         </div>
       </dl>
       <ButtonLink href="/carrito" onClick={closeDrawer} variant="accent" size="lg" full>Ir a pagar</ButtonLink>

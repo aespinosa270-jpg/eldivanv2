@@ -58,6 +58,13 @@ export type Book = {
   coverImage?: string;
   productImages?: string[];
 
+  /** Peso y medidas del libro (opcionales). Si faltan, el envío usa valores estimados por libro. */
+  weightKg?: number;
+  lengthCm?: number;
+  widthCm?: number;
+  /** Grosor (lomo) en cm. */
+  heightCm?: number;
+
   /** ID de la publicación en Mercado Libre (MLM…). Cuando existe, el stock se sincroniza. */
   mlItemId?: string;
   /** Último stock/precio que sabemos que tiene Mercado Libre. Lo usa la sincronización para detectar diferencias. */

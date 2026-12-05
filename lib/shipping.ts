@@ -10,12 +10,22 @@ export const skydropxConfigured = () => Boolean(process.env.SKYDROPX_CLIENT_ID &
 
 export type ShippingRate = { quotationId: string; rateId: string; provider: string; service: string; price: number; days?: number };
 
-// ---- parcel estimation: books carry no dimensions, so these are shop-wide assumptions (override with env) ----
-const num = (value: string | undefined, fallback: number) => { const n = Number(value); return Number.isFinite(n) && n > 0 ? n : fallback; };
-export function estimateParcel(items: { quantity: number }[]) {
-  const books = items.reduce((sum, item) => sum + item.quantity, 0);
-  const weight = Math.max(0.3, Math.round(books * num(process.env.BOOK_WEIGHT_KG, 0.5) * 100) / 100 + 0.15); // + packaging
-  return { length: 30, width: 22, height: Math.min(40, 3 + books * 3), weight };
+// ---- parcel: real weight/size per book when the admin filled them in, otherwise shop-wide estimates (env) ----
+const num = (value: string | number | undefined, fallback: number) => { const n = Number(value); return Number.isFinite(n) && n > 0 ? n : fallback; };
+export type ParcelItem = { quantity: number; weightKg?: number; lengthCm?: number; widthCm?: number; heightCm?: number };
+/** One box for the whole order: books stacked flat, plus packaging. */
+export function estimateParcel(items: ParcelItem[]) {
+  const defaultWeight = num(process.env.BOOK_WEIGHT_KG, 0.5);
+  const weight = items.reduce((sum, item) => sum + item.quantity * num(item.weightKg, defaultWeight), 0) + 0.15;
+  const length = Math.max(30, ...items.map((item) => num(item.lengthCm, 23) + 4));
+  const width = Math.max(22, ...items.map((item) => num(item.widthCm, 16) + 4));
+  const height = Math.max(5, Math.round(items.reduce((sum, item) => sum + item.quantity * num(item.heightCm, 3), 0) + 2));
+  return { length: Math.ceil(length), width: Math.ceil(width), height, weight: Math.max(0.3, Math.round(weight * 100) / 100) };
+}
+
+/** No carrier delivers to that postal code (Skydropx answered, with no usable rate). */
+export class ShippingCoverageError extends Error {
+  constructor() { super("Las paqueterías no tienen cobertura para ese código postal. Revisa el C.P. o escríbenos para buscar otra opción de envío."); }
 }
 
 let tokenCache: { token: string; expiresAt: number } | null = null;
@@ -28,8 +38,13 @@ async function accessToken() {
   return tokenCache.token;
 }
 async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
-  const response = await fetch(`${BASE()}${path}`, { method: init.method || "GET", cache: "no-store", headers: { Authorization: `Bearer ${await accessToken()}`, "Content-Type": "application/json" }, body: init.body ? JSON.stringify(init.body) : undefined });
-  if (!response.ok) throw new Error(`Skydropx respondió ${response.status}: ${(await response.text()).slice(0, 400)}`);
+  const response = await fetch(`${BASE()}${path}`, { method: init.method || "GET", cache: "no-store", signal: AbortSignal.timeout(20000), headers: { Authorization: `Bearer ${await accessToken()}`, "Content-Type": "application/json" }, body: init.body ? JSON.stringify(init.body) : undefined });
+  if (!response.ok) {
+    const text = (await response.text()).slice(0, 400);
+    // 422: Skydropx rejected the data (address, carta porte…): retrying will not fix it.
+    if (response.status === 422) throw new ShippingDataError(`Skydropx rechazó los datos del envío: ${text}`);
+    throw new Error(`Skydropx respondió ${response.status}: ${text}`);
+  }
   return response.json() as Promise<T>;
 }
 
@@ -45,13 +60,16 @@ const shipArea = (a: ReturnType<typeof origin> | (ShippingAddress & { company?: 
   street1: a.street, name: a.name, company: ("company" in a && a.company) || a.name, phone: a.phone, email: ("email" in a && a.email) || "", reference: ("references" in a && a.references) || "",
 });
 
-type RawRate = { id: string; success?: boolean; status?: string; total?: number | string; days?: number | null; provider_name?: string; provider_display_name?: string; provider_service_name?: string };
+type RawRate = { id: string; success?: boolean; status?: string; requires_origin_verification?: boolean; total?: number | string; days?: number | null; provider_name?: string; provider_display_name?: string; provider_service_name?: string };
 type RawQuotation = { id: string; is_completed?: boolean; rates?: RawRate[] };
 function normalize(q: RawQuotation): ShippingRate[] {
   return (q.rates || []).filter((r) => r.success !== false && r.total != null && Number(r.total) > 0 && (!r.status || ["price_found_internal", "price_found_external", "success"].includes(r.status) || r.success === true))
     .map((r) => ({ quotationId: q.id, rateId: r.id, provider: r.provider_display_name || r.provider_name || "Paquetería", service: r.provider_service_name || "Estándar", price: Math.round(Number(r.total) * 100) / 100, days: r.days ?? undefined }))
     .sort((a, b) => a.price - b.price);
 }
+
+/** Errors a retry will not fix (bad address, missing data, rejected by Skydropx). */
+export class ShippingDataError extends Error {}
 
 export function flatRate(): ShippingRate {
   return { quotationId: "flat", rateId: "flat", provider: "Envío estándar", service: "Nacional", price: num(process.env.SHIPPING_FLAT_RATE, 99), days: undefined };
@@ -66,12 +84,16 @@ async function waitForQuotation(first: RawQuotation) {
   return quotation;
 }
 
-export async function quoteShipping(to: { postalCode: string; state: string; city: string; neighborhood: string }, items: { quantity: number }[]): Promise<ShippingRate[]> {
+export async function quoteShipping(to: { postalCode: string; state: string; city: string; neighborhood: string }, items: ParcelItem[]): Promise<ShippingRate[]> {
   if (!skydropxConfigured()) return [flatRate()];
   const o = origin();
   const created = await api<RawQuotation>("/quotations", { method: "POST", body: { quotation: { address_from: quoteArea(o), address_to: quoteArea(to), parcels: [estimateParcel(items)] } } });
-  const rates = normalize(await waitForQuotation(created));
-  return rates.length ? rates : [flatRate()];
+  const quotation = await waitForQuotation(created);
+  const rates = normalize(quotation);
+  if (rates.length) return rates;
+  // Completed quotation without a usable rate = no coverage. An unfinished one (slow carriers) falls back to the flat rate.
+  if (quotation.is_completed) throw new ShippingCoverageError();
+  return [flatRate()];
 }
 
 /** Re-reads a quotation from Skydropx so the price charged at checkout never depends on what the browser sent. */
@@ -93,10 +115,10 @@ function deepFind(node: unknown, keys: string[]): string | undefined {
 const idOf = (data: unknown) => { const d = data as { data?: { id?: string }; id?: string }; return d?.data?.id || d?.id || ""; };
 
 /** Buys the label for a paid order, re-quoting first because rate ids expire quickly. */
-export async function createShipmentForOrder(order: AdminOrder) {
+export async function createShipmentForOrder(order: AdminOrder, parcelItems: ParcelItem[] = order.items) {
   if (!skydropxConfigured()) throw new Error("Skydropx no está configurado.");
-  if (!order.shipTo) throw new Error("Este pedido no tiene dirección estructurada; captura la guía manualmente.");
-  const rates = await quoteShipping(order.shipTo, order.items);
+  if (!order.shipTo) throw new ShippingDataError("Este pedido no tiene dirección estructurada; captura la guía manualmente.");
+  const rates = await quoteShipping(order.shipTo, parcelItems);
   const chosen = rates.find((r) => r.rateId !== "flat" && r.provider === order.shippingService?.provider && r.service === order.shippingService?.service) || rates.find((r) => r.rateId !== "flat");
   if (!chosen) throw new Error("Skydropx no devolvió tarifas para esta dirección.");
   const created = await api<unknown>("/shipments", { method: "POST", body: { shipment: {
@@ -118,4 +140,26 @@ export async function createShipmentForOrder(order: AdminOrder) {
     tracking: deepFind(detail, ["master_tracking_number", "tracking_number"]) || "",
     labelUrl: deepFind(detail, ["label_url"]), trackingUrl: deepFind(detail, ["tracking_url_provider", "tracking_url"]),
   };
+}
+
+// ---- tracking ----
+/** Collects every string under the given keys anywhere in a JSON:API-ish payload. */
+function deepCollect(node: unknown, keys: string[], out: string[] = []): string[] {
+  if (!node || typeof node !== "object") return out;
+  for (const [key, value] of Object.entries(node as Record<string, unknown>)) {
+    if (keys.includes(key) && typeof value === "string" && value) out.push(value.toLowerCase());
+    else if (value && typeof value === "object") deepCollect(value, keys, out);
+  }
+  return out;
+}
+export type TrackingSnapshot = { status?: "creada" | "en_camino" | "entregado" | "incidencia"; tracking?: string; trackingUrl?: string; labelUrl?: string };
+/** Maps the carrier statuses Skydropx reports for a shipment to the four states the shop shows. */
+export function interpretTracking(detail: unknown): TrackingSnapshot {
+  const statuses = deepCollect(detail, ["status", "tracking_status", "workflow_status"]);
+  const has = (re: RegExp) => statuses.some((value) => re.test(value));
+  const status = has(/deliver(ed)?$|entregad/) ? "entregado" : has(/exception|incidenc|returned|devuelt|lost|extravi/) ? "incidencia" : has(/transit|picked|recolect|out_for_delivery|en_camino|in_route|shipped/) ? "en_camino" : statuses.length ? "creada" : undefined;
+  return { status, tracking: deepFind(detail, ["master_tracking_number", "tracking_number"]), trackingUrl: deepFind(detail, ["tracking_url_provider", "tracking_url"]), labelUrl: deepFind(detail, ["label_url"]) };
+}
+export async function getShipmentTracking(shipmentId: string): Promise<TrackingSnapshot> {
+  return interpretTracking(await api<unknown>(`/shipments/${encodeURIComponent(shipmentId)}`));
 }
