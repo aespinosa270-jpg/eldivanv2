@@ -38,7 +38,8 @@ describe("CFDI line items", () => {
     const items = buildInvoiceItems(order);
     expect(sum(items)).toBe(order.total);
     expect(items.at(-1)?.product.taxes[0].rate).toBe(0.16);          // shipping is a taxed service
-    expect(items[0].product.taxes[0].rate).toBe(0);                  // books are 0%
+    expect(items[0].product.taxes).toEqual([{ type: "IVA", factor: "Exento" }]); // books are VAT-exempt
+    expect(items[0].product.product_key).toBe("60102300");
   });
   it("works without discount or shipping", async () => {
     const { buildInvoiceItems } = await import("@/lib/invoicing");
@@ -51,7 +52,9 @@ describe("CFDI line items", () => {
     const fiscal = { rfc: "XAXX010101000", legalName: "X", taxSystem: "616", postalCode: "06000", cfdiUse: "S01" };
     await expect(issueInvoice(baseOrder({ fiscal, paymentStatus: "Pendiente" }))).rejects.toThrow(/pagado/);
     await expect(issueInvoice(baseOrder({ fiscal, invoice: { provider: "facturapi", invoiceId: "i", createdAt: "" } }))).rejects.toThrow(/ya tiene/);
-    await expect(issueInvoice(baseOrder())).rejects.toThrow(/datos fiscales/);
+    process.env.FACTURAPI_PUBLIC_INVOICE = "off";
+    await expect(issueInvoice(baseOrder())).rejects.toThrow(/público en general está desactivada/);
+    delete process.env.FACTURAPI_PUBLIC_INVOICE; delete process.env.FACTURAPI_KEY;
   });
 });
 

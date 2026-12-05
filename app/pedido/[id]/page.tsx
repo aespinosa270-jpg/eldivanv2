@@ -136,9 +136,9 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
                   <a href={`/api/account/orders/invoice?id=${encodeURIComponent(order.id)}&format=xml`} className={linkButton}>Descargar XML</a>
                 </div>
               ) : order.fiscal ? (
-                <p className="mt-2 text-sm text-text">Solicitaste factura para RFC {order.fiscal.rfc}. {paid ? "La emitiremos en breve y te la enviaremos por correo." : "La emitiremos cuando se confirme el pago."}</p>
+                <p className="mt-2 text-sm text-text">Solicitaste factura para RFC {order.fiscal.rfc}. {paid ? "La estamos emitiendo y te llegará por correo en unos minutos." : "La emitiremos cuando se confirme el pago."}</p>
               ) : (
-                <p className="mt-2 text-sm text-muted">No solicitaste factura en este pedido. Si la necesitas, <Link href="/ayuda#contacto" className="text-accent underline">escríbenos</Link>.</p>
+                <p className="mt-2 text-sm text-muted">No capturaste datos fiscales{paid ? ", así que emitiremos un comprobante a público en general" : ""}. Si necesitas factura a tu nombre, <Link href="/ayuda#contacto" className="text-accent underline">escríbenos</Link> antes de que termine el mes.</p>
               )}
             </section>
 

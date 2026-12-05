@@ -95,7 +95,7 @@ export const templates = {
     return { to: order.email, subject: `Recibimos tu pedido ${order.id}`, html: layout(`Gracias por tu pedido, ${order.customer.split(" ")[0]}`, `<p>Tu pedido <b>${esc(order.id)}</b> quedó registrado. Las existencias están reservadas por 24 horas mientras se confirma tu pago.</p>${itemsTable(order)}${button(pay, "Ver mi pedido y pagar")}`) };
   },
   orderPaid(order: AdminOrder): Mail {
-    return { to: order.email, subject: `Pago confirmado · pedido ${order.id}`, html: layout("¡Pago confirmado!", `<p>Recibimos tu pago del pedido <b>${esc(order.id)}</b>. Estamos preparando tu envío y te avisaremos en cuanto salga.</p>${itemsTable(order)}<p style="font-size:14px;color:#6b6558">Entrega: ${esc(order.address)}</p>${order.fiscal ? "<p style=\"font-size:14px\">Solicitaste factura: la recibirás por correo cuando la emitamos.</p>" : ""}`) };
+    return { to: order.email, subject: `Pago confirmado · pedido ${order.id}`, html: layout("¡Pago confirmado!", `<p>Recibimos tu pago del pedido <b>${esc(order.id)}</b>. Estamos preparando tu envío y te avisaremos en cuanto salga.</p>${itemsTable(order)}<p style="font-size:14px;color:#6b6558">Entrega: ${esc(order.address)}</p>${order.fiscal ? "<p style=\"font-size:14px\">Tu factura (CFDI) llegará en un correo aparte en unos minutos; también podrás descargarla desde tu pedido.</p>" : ""}`) };
   },
   orderShipped(order: AdminOrder): Mail {
     const link = order.shipment?.trackingUrl;

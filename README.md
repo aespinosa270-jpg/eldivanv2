@@ -41,7 +41,7 @@ npm run build
    - OXXO / ventanilla / SPEI → se muestra la ficha o la CLABE (vigencia 24 h); el pedido no se cancela mientras la ficha esté vigente.
    - Cuenta de Mercado Pago → usa una preferencia de Checkout Pro creada para el pedido.
 4. Mercado Pago avisa a `/api/webhooks/mercadopago` (tópicos `order` y `payment`). Se valida la firma, se vuelve a consultar la orden/pago a su API y solo si el monto coincide el pedido pasa a *Pagado*. Es idempotente: avisos repetidos, el regreso del cliente y el webhook al mismo tiempo pagan y envían correos una sola vez. Un segundo pago aprobado para un pedido ya pagado se marca como **PAGO DUPLICADO** (bitácora + correo a la tienda) para reembolsarlo.
-5. En **Administración → Pedidos**: *Generar guía* (Skydropx) y *Emitir factura* (Facturapi, se envía al cliente).
+5. **Factura automática**: al confirmarse el pago se timbra el CFDI 4.0 en Facturapi (al RFC del cliente o a público en general), se guarda en el pedido y Facturapi envía PDF y XML al cliente. Si falla se reintenta solo (5 min, 30 min, 2 h…); si el SAT rechaza los datos se detiene y avisa a la tienda. Detalles en **[docs/facturacion.md](docs/facturacion.md)**. En **Administración → Pedidos**: *Generar guía* (Skydropx) y *Reintentar factura*.
 6. Un cron diario (`vercel.json`) cancela pedidos sin pago tras 24 h (devuelve existencias), envía recordatorios de carrito abandonado y avisos de reposición.
 
 Configuración y paso de prueba a producción: **[docs/mercado-pago.md](docs/mercado-pago.md)**.
@@ -74,7 +74,7 @@ Si una compra no envió correos, la bitácora dice en cuál de estos pasos se qu
 
 ## Antes de vender (revisión humana necesaria)
 
-- **Claves SAT** (`FACTURAPI_*_PRODUCT_KEY`, `SKYDROPX_CONSIGNMENT_NOTE`): están en valores razonables pero **confírmalas con tu contador**. Los libros se facturan a IVA tasa 0 % y el envío a 16 %.
+- **Claves SAT** (`FACTURAPI_*_PRODUCT_KEY`, `SKYDROPX_CONSIGNMENT_NOTE`): los libros se facturan con clave **60102300** e **IVA exento**, el envío con IVA 16 %. Lo que debe confirmar el contador está en [docs/facturacion.md](docs/facturacion.md).
 - **Peso y medidas**: los libros no tienen dimensiones; el paquete se estima (`BOOK_WEIGHT_KG`). Ajusta si las tarifas no cuadran.
 - **Avisos legales** (privacidad, términos, cookies): revísalos con quien lleve lo legal; ahora incluyen pagos, envíos y datos fiscales.
 - **Almacenamiento:** libros (`eldivan_books`) y pedidos (`eldivan_orders`) viven en tablas propias, una fila por registro con su versión; cupones, cuentas, ajustes y campañas siguen en un documento JSON (`eldivan_app_store`). Cada operación lee solo las filas que necesita y guarda solo las que cambiaron, en una transacción con control de versión por fila. La primera vez que arranca con una base anterior, mueve sola los libros y pedidos del documento a sus tablas (idempotente).

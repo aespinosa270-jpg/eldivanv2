@@ -33,13 +33,16 @@ export type AdminOrder = {
   fiscal?: FiscalData;
   payment?: { provider: "mercadopago"; preferenceId?: string; paymentId?: string; paidAt?: string; form?: string; attempt?: PaymentAttempt };
   shipment?: { provider: "skydropx"; shipmentId: string; labelUrl?: string; trackingUrl?: string; createdAt: string };
-  invoice?: { provider: "facturapi"; invoiceId: string; uuid?: string; createdAt: string };
+  invoice?: { provider: "facturapi"; invoiceId: string; uuid?: string; createdAt: string; kind?: "cliente" | "publico"; total?: number; series?: string; folio?: number; verificationUrl?: string; emailedAt?: string };
+  /** Emisión automática del CFDI: estado, intentos y último error (se reintenta con espera creciente). */
+  invoiceJob?: InvoiceJob;
   /** "mercadolibre" = venta hecha en Mercado Libre e importada aquí (sin correo del cliente ni cobro propio). */
   channel?: "web" | "mercadolibre";
   marketplace?: { provider: "mercadolibre"; orderId: string; shippingId?: string; packId?: string };
   items: { bookId: string; title: string; quantity: number; unitPrice: number }[];
 };
 /** Último intento de pago con la Orders API. Para efectivo/SPEI guarda las instrucciones que se muestran al cliente. */
+export type InvoiceJob = { status: "emitiendo" | "error" | "requiere_atencion"; attempts: number; lastError?: string; nextAttemptAt?: string; startedAt?: string; updatedAt: string };
 export type PaymentAttempt = { mpOrderId: string; kind: string; methodId?: string; status: string; statusDetail?: string; ticketUrl?: string; reference?: string; barcode?: string; expiresAt?: string; at: string };
 export type ShippingAddress = { name: string; phone: string; street: string; neighborhood: string; city: string; state: string; postalCode: string; references?: string };
 export type FiscalData = { rfc: string; legalName: string; taxSystem: string; postalCode: string; cfdiUse: string };
@@ -554,8 +557,51 @@ async function setOrderShipmentImpl(id: string, shipment: NonNullable<AdminOrder
 
 async function setOrderInvoiceImpl(id: string, invoice: NonNullable<AdminOrder["invoice"]>) {
   const store = await readStore({ orders: { ids: [id] } }); const order = findOrder(store, id);
-  order.invoice = invoice;
+  order.invoice = invoice; delete order.invoiceJob;
   await save(store); return order;
+}
+
+/** Orders that should have a CFDI: paid in the web shop, not refunded/cancelled, no invoice yet. */
+const needsInvoice = (order: AdminOrder) => order.channel !== "mercadolibre" && order.paymentStatus === "Pagado" && order.status !== "Cancelado" && !order.invoice;
+const INVOICE_LOCK_MS = 3 * 60_000;
+
+/**
+ * Marks an order's invoice as "being issued" so two workers (webhook, cron, admin button) never stamp at the same time.
+ * Returns null when there is nothing to do: already invoiced, someone else is issuing, or not due yet (unless forced).
+ */
+async function claimInvoiceJobImpl(id: string, force = false) {
+  const store = await readStore({ orders: { ids: [id] } }); const order = findOrder(store, id);
+  if (!needsInvoice(order)) return null;
+  const job = order.invoiceJob; const now = Date.now();
+  if (job?.status === "emitiendo" && job.startedAt && now - Date.parse(job.startedAt) < INVOICE_LOCK_MS) return null;
+  if (!force && job?.status === "requiere_atencion") return null;
+  if (!force && job?.status === "error" && job.nextAttemptAt && Date.parse(job.nextAttemptAt) > now) return null;
+  const stamp = new Date(now).toISOString();
+  order.invoiceJob = { ...job, status: "emitiendo", attempts: (job?.attempts || 0) + 1, startedAt: stamp, updatedAt: stamp };
+  await save(store); return { ...order };
+}
+async function failInvoiceJobImpl(id: string, error: string, permanent: boolean, retryInMs: number) {
+  const store = await readStore({ orders: { ids: [id] } }); const order = findOrder(store, id);
+  if (order.invoice) return order;
+  const now = new Date();
+  order.invoiceJob = { attempts: order.invoiceJob?.attempts || 1, status: permanent ? "requiere_atencion" : "error", lastError: error.slice(0, 500), ...(permanent ? {} : { nextAttemptAt: new Date(now.getTime() + retryInMs).toISOString() }), updatedAt: now.toISOString() };
+  await save(store); return order;
+}
+async function markInvoiceEmailedImpl(id: string) {
+  const store = await readStore({ orders: { ids: [id] } }); const order = findOrder(store, id);
+  if (order.invoice) { order.invoice.emailedAt = new Date().toISOString(); await save(store); }
+  return order;
+}
+/** Paid web orders still waiting for their CFDI whose retry is due (light query: no full catalog). */
+export async function listOrdersAwaitingInvoice(limit = 20) {
+  const store = await readStore(process.env.DATABASE_URL ? { orders: { ids: await paidWithoutInvoiceIds() } } : { orders: "all" });
+  const now = Date.now();
+  return store.orders.filter((order) => needsInvoice(order) && order.invoiceJob?.status !== "requiere_atencion" && (!order.invoiceJob?.nextAttemptAt || Date.parse(order.invoiceJob.nextAttemptAt) <= now)).slice(0, limit);
+}
+async function paidWithoutInvoiceIds(): Promise<string[]> {
+  await ensureSchema();
+  const rows = await sqlClient().query("SELECT id FROM eldivan_orders WHERE payment_status = 'Pagado' AND status <> 'Cancelado' AND NOT (payload ? 'invoice') AND COALESCE(payload->>'channel', 'web') <> 'mercadolibre' ORDER BY sort_at LIMIT 200");
+  return rows.map((row) => String(row.id));
 }
 
 export async function getOrderById(id: string) { return (await readStore({ orders: { ids: [id] } })).orders.find((order) => order.id === id) || null; }
@@ -866,6 +912,9 @@ export const setOrderPaymentPreference = writer(setOrderPaymentPreferenceImpl);
 export const recordPaymentAttempt = writer(recordPaymentAttemptImpl);
 export const setOrderShipment = writer(setOrderShipmentImpl);
 export const setOrderInvoice = writer(setOrderInvoiceImpl);
+export const claimInvoiceJob = writer(claimInvoiceJobImpl);
+export const failInvoiceJob = writer(failInvoiceJobImpl);
+export const markInvoiceEmailed = writer(markInvoiceEmailedImpl);
 export const expireStaleOrders = writer(expireStaleOrdersImpl);
 export const createPasswordReset = writer(createPasswordResetImpl);
 export const consumePasswordReset = writer(consumePasswordResetImpl);

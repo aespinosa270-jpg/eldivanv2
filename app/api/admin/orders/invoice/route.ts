@@ -1,25 +1,22 @@
 import { NextResponse } from "next/server";
 import { hasAdminSession } from "@/lib/admin-auth";
-import { getOrderById, setOrderInvoice } from "@/lib/admin-data";
-import { downloadInvoice, emailInvoice, issueInvoice } from "@/lib/invoicing";
-import { logEvent } from "@/lib/events";
+import { getOrderById } from "@/lib/admin-data";
+import { downloadInvoice } from "@/lib/invoicing";
+import { invoiceOrder } from "@/lib/invoice-flow";
 
+/** Botón «Emitir / Reintentar factura» del panel: mismo flujo que el automático, sin esperar el siguiente reintento. */
 export async function POST(request: Request) {
   if (!(await hasAdminSession())) return NextResponse.json({ error: "No autorizado." }, { status: 401 });
-  let id = "";
-  try {
-    id = String((await request.json()).id || "");
-    const order = await getOrderById(id);
-    if (!order) return NextResponse.json({ error: "No se encontró el pedido." }, { status: 404 });
-    const invoice = await issueInvoice(order);
-    const updated = await setOrderInvoice(order.id, { provider: "facturapi", invoiceId: invoice.invoiceId, uuid: invoice.uuid, createdAt: new Date().toISOString() });
-    let emailed = true;
-    try { await emailInvoice(invoice.invoiceId, order.email); } catch (error) { emailed = false; await logEvent("facturas", "error", `Factura emitida pero Facturapi no pudo enviarla por correo: ${error instanceof Error ? error.message : error}`, order.id); }
-    return NextResponse.json({ order: updated, emailed });
-  } catch (error) {
-    await logEvent("facturas", "error", `No se pudo emitir la factura: ${error instanceof Error ? error.message : error}`, id);
-    return NextResponse.json({ error: error instanceof Error ? error.message : "No se pudo emitir la factura." }, { status: 502 });
-  }
+  const id = String((await request.json().catch(() => ({}))).id || "");
+  const order = await getOrderById(id);
+  if (!order) return NextResponse.json({ error: "No se encontró el pedido." }, { status: 404 });
+  if (order.invoice) return NextResponse.json({ error: "Este pedido ya tiene factura." }, { status: 409 });
+  if (order.paymentStatus !== "Pagado" || order.status === "Cancelado") return NextResponse.json({ error: "Solo se factura un pedido pagado y no cancelado." }, { status: 409 });
+  const result = await invoiceOrder(order.id, { force: true });
+  const fresh = await getOrderById(order.id);
+  if (result.status === "emitida") return NextResponse.json({ order: fresh, emailed: Boolean(fresh?.invoice?.emailedAt) });
+  if (result.status === "omitida") return NextResponse.json({ error: result.error || "Otra solicitud está emitiendo esta factura; espera un momento y actualiza." }, { status: 409 });
+  return NextResponse.json({ error: result.error || "No se pudo emitir la factura.", order: fresh }, { status: 502 });
 }
 
 export async function GET(request: Request) {

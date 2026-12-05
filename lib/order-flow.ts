@@ -6,6 +6,7 @@ import {
 } from "@/lib/mercadopago";
 import { sendMail, templates } from "@/lib/email";
 import { logEvent } from "@/lib/events";
+import { runInBackground } from "@/lib/background";
 
 type SettleResult = { order: AdminOrder | null; changed: boolean; reason?: string };
 
@@ -18,6 +19,20 @@ async function afterOrderPaid(order: AdminOrder) {
   const notify = process.env.ADMIN_NOTIFY_EMAIL;
   if (notify) await sendMail(templates.adminNewPaidOrder(order, notify), order.id);
   else await logEvent("correo", "warn", "ADMIN_NOTIFY_EMAIL está vacía: la tienda no recibió aviso de este pedido pagado.", order.id);
+  // CFDI automático (y, de paso, reintenta facturas atrasadas de otros pedidos).
+  await runInBackground(async () => {
+    const { invoiceOrder, retryPendingInvoices } = await import("@/lib/invoice-flow");
+    await invoiceOrder(order.id);
+    await retryPendingInvoices(3);
+  });
+}
+
+/** A refunded order that already had a CFDI needs it cancelled (or a credit note) in Facturapi: that is a fiscal decision, so the shop is told. */
+async function warnInvoiceOnRefund(order: AdminOrder) {
+  if (!order.invoice) return;
+  await logEvent("facturas", "warn", `Pedido reembolsado con factura emitida (UUID ${order.invoice.uuid || order.invoice.invoiceId}): cancélala o emite nota de crédito en Facturapi.`, order.id);
+  const notify = process.env.ADMIN_NOTIFY_EMAIL;
+  if (notify) await sendMail({ to: notify, subject: `Reembolso con factura · ${order.id}`, html: `<p>El pedido <b>${order.id}</b> se reembolsó y ya tenía factura (UUID ${order.invoice.uuid || order.invoice.invoiceId}). Cancélala o emite una nota de crédito desde Facturapi.</p>` }, order.id);
 }
 
 /** A second, different payment for an order that is already paid: money that must be returned. */
@@ -64,6 +79,7 @@ export async function settleMercadoPagoPayment(paymentId: string): Promise<Settl
   if (payment.status === "refunded" && order.paymentStatus === "Pagado" && order.payment?.paymentId === String(payment.id)) {
     const updated = await updateOrder(order.id, { paymentStatus: "Reembolsado", status: order.status, tracking: order.tracking, carrier: order.carrier });
     await logEvent("pagos", "warn", `Pago ${payment.id} reembolsado; el pedido pasó a «Reembolsado».`, order.id);
+    await warnInvoiceOnRefund(updated);
     return { order: updated, changed: true };
   }
   if (["rejected", "cancelled", "pending", "in_process"].includes(payment.status)) await logEvent("pagos", payment.status === "rejected" ? "warn" : "info", `Pago ${payment.id} en estado «${payment.status}»${payment.status_detail ? ` (${payment.status_detail})` : ""}.`, order.id);
@@ -98,6 +114,7 @@ export async function settleMercadoPagoOrder(mpOrderId: string, known?: MpOrder)
   if (mp.status === "refunded" && order.paymentStatus === "Pagado" && order.payment?.attempt?.mpOrderId === mp.id) {
     const updated = await updateOrder(order.id, { paymentStatus: "Reembolsado", status: order.status, tracking: order.tracking, carrier: order.carrier });
     await logEvent("pagos", "warn", `Orden ${mp.id} reembolsada; el pedido pasó a «Reembolsado».`, order.id);
+    await warnInvoiceOnRefund(updated);
     return { order: updated, changed: true };
   }
   if (order.paymentStatus !== "Pagado") {

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { hasAdminSession } from "@/lib/admin-auth";
-import { integrationStatus } from "@/lib/diagnostics";
+import { integrationStatus, withLiveChecks } from "@/lib/diagnostics";
 import { logEvent, recentEvents } from "@/lib/events";
 import { sendMailDetailed, templates } from "@/lib/email";
 
@@ -9,7 +9,7 @@ export async function GET() {
   let events: Awaited<ReturnType<typeof recentEvents>> = [];
   let eventsError = "";
   try { events = await recentEvents(150); } catch (error) { eventsError = error instanceof Error ? error.message : "No se pudo leer la bitácora."; }
-  return NextResponse.json({ integrations: integrationStatus(), events, eventsError }, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ integrations: await withLiveChecks(integrationStatus()), events, eventsError }, { headers: { "Cache-Control": "no-store" } });
 }
 
 /** Sends a test email to ADMIN_NOTIFY_EMAIL and returns Resend's verdict in plain words. */
