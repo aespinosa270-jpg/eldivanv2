@@ -69,7 +69,11 @@ export type ShippingSettings = { freeEnabled: boolean; freeThreshold: number };
 export type SiteSettings = { shipping?: ShippingSettings; promotion: { enabled: boolean; eyebrow: string; title: string; description: string; buttonLabel: string; href: string; palette: "navy" | "beige" | "olive" }; hero: { title: string; description: string; accent: "beige" | "olive" | "rose" } };
 export type CustomerAccount = { id: string; name: string; email: string; passwordHash: string; createdAt: string };
 export type ContentPost = { id: string; kind: "articulo" | "noticia" | "instagram"; title: string; slug: string; excerpt: string; content: string; sourceUrl: string; status: "borrador" | "publicado"; createdAt: string; updatedAt: string };
-export type NewsletterSubscriber = { id: string; email: string; name: string; consentedAt: string; active: boolean };
+/**
+ * Suscriptor del boletín con doble confirmación: al suscribirse queda «pendiente» (inactivo) hasta abrir el enlace del correo.
+ * Los registros anteriores a la doble confirmación no tienen pendingSince ni confirmedAt y conservan su estado.
+ */
+export type NewsletterSubscriber = { id: string; email: string; name: string; consentedAt: string; active: boolean; pendingSince?: string; confirmedAt?: string };
 export type CampaignDraft = { id: string; name: string; kind: "novedades" | "promocion" | "carrito"; subject: string; preheader: string; body: string; status: "borrador" | "enviada"; createdAt: string; sentAt?: string; recipients?: number };
 export type AbandonedCart = { id: string; email: string; customer: string; items: { bookId: string; title: string; quantity: number; unitPrice: number }[]; total: number; updatedAt: string; status: "abierto" | "convertido" | "descartado"; reminderSentAt?: string };
 export type PasswordReset = { tokenHash: string; email: string; expiresAt: number };
@@ -402,12 +406,23 @@ function customerRows(store: Store): AdminCustomer[] {
 }
 export async function getAdminSnapshot() { const { mercadolibre: _tokens, ...store } = await readStore(); void _tokens; return { ...store, customers: customerRows(store as Store) }; }
 
+/** Registra la solicitud. Devuelve needsConfirmation=false si ya estaba activo (no se le vuelve a escribir). */
 async function subscribeNewsletterImpl(email: string, name: string) {
-  const store = await readStore(MAIN); const normalized = email.trim().toLowerCase();
+  const store = await readStore(MAIN); const normalized = email.trim().toLowerCase(); const now = new Date().toISOString();
   const existing = store.subscribers.find((item) => item.email === normalized);
-  if (existing) { existing.name = name.trim().slice(0, 100); existing.active = true; existing.consentedAt = new Date().toISOString(); await save(store); return existing; }
-  const subscriber: NewsletterSubscriber = { id: randomUUID(), email: normalized, name: name.trim().slice(0, 100), consentedAt: new Date().toISOString(), active: true };
-  store.subscribers.unshift(subscriber); await save(store); return subscriber;
+  if (existing?.active) return { subscriber: existing, needsConfirmation: false };
+  if (existing) { existing.name = name.trim().slice(0, 100) || existing.name; existing.consentedAt = now; existing.pendingSince = now; await save(store); return { subscriber: existing, needsConfirmation: true }; }
+  const subscriber: NewsletterSubscriber = { id: randomUUID(), email: normalized, name: name.trim().slice(0, 100), consentedAt: now, active: false, pendingSince: now };
+  store.subscribers.unshift(subscriber); await save(store); return { subscriber, needsConfirmation: true };
+}
+/** Activa la suscripción desde el enlace del correo de confirmación. */
+async function confirmSubscriberImpl(email: string) {
+  const store = await readStore(MAIN); const subscriber = store.subscribers.find((item) => item.email === email.trim().toLowerCase());
+  if (!subscriber) return false;
+  if (subscriber.active) return true;
+  if (!subscriber.pendingSince) return false; // se dio de baja después: hay que volver a suscribirse
+  subscriber.active = true; subscriber.confirmedAt = new Date().toISOString(); delete subscriber.pendingSince;
+  await save(store); return true;
 }
 async function saveCampaignImpl(input: Omit<CampaignDraft, "id" | "createdAt" | "status">) {
   const store = await readStore(MAIN); const campaign: CampaignDraft = { ...input, id: randomUUID(), createdAt: new Date().toISOString(), status: "borrador" };
@@ -416,6 +431,8 @@ async function saveCampaignImpl(input: Omit<CampaignDraft, "id" | "createdAt" | 
 async function setSubscriberActiveImpl(id: string, active: boolean) {
   const store = await readStore(MAIN); const subscriber = store.subscribers.find((item) => item.id === id);
   if (!subscriber) throw new Error("No se encontró el suscriptor.");
+  // La administración puede dar de baja, pero no activar a alguien que no confirmó su correo.
+  if (active && subscriber.pendingSince) throw new Error("Esta persona aún no confirma su correo; no se puede activar a mano.");
   subscriber.active = active; await save(store); return subscriber;
 }
 async function recordAbandonedCartImpl(input: Omit<AbandonedCart, "id" | "updatedAt" | "status">) {
@@ -753,8 +770,8 @@ async function claimCampaignImpl(id: string) {
 }
 async function unsubscribeByEmailImpl(email: string) {
   const store = await readStore(MAIN); const subscriber = store.subscribers.find((item) => item.email === email.trim().toLowerCase());
-  if (!subscriber || !subscriber.active) return false;
-  subscriber.active = false; await save(store); return true;
+  if (!subscriber || (!subscriber.active && !subscriber.pendingSince)) return false;
+  subscriber.active = false; delete subscriber.pendingSince; await save(store); return true;
 }
 
 async function addRestockRequestImpl(input: Omit<RestockRequest, "id" | "createdAt">) {
@@ -1034,6 +1051,7 @@ async function upsertMarketplaceOrderImpl(input: MarketplaceOrderInput) {
   return { order, created: true, changed: true };
 }
 export const subscribeNewsletter = writer(subscribeNewsletterImpl);
+export const confirmSubscriber = writer(confirmSubscriberImpl);
 export const saveCampaign = writer(saveCampaignImpl);
 export const setSubscriberActive = writer(setSubscriberActiveImpl);
 export const recordAbandonedCart = writer(recordAbandonedCartImpl);

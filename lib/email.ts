@@ -107,7 +107,11 @@ export const templates = {
   abandonedCart(email: string, name: string, items: { title: string; quantity: number }[]): Mail {
     return { to: email, subject: "Dejaste libros en tu carrito", html: layout(`${name.split(" ")[0]}, tus libros te esperan`, `<p>Dejaste esto en tu carrito:</p><ul>${items.map((i) => `<li>${esc(i.title)} × ${i.quantity}</li>`).join("")}</ul>${button(`${siteUrl()}/carrito`, "Terminar mi compra")}<p style="font-size:13px;color:#6b6558">Las existencias son limitadas.</p>`) };
   },
-  restock(email: string, name: string, title: string, slug: string): Mail {
+  newsletterConfirm(email: string, name: string, url: string): Mail {
+    const hello = name.split(" ")[0] ? `Hola ${esc(name.split(" ")[0])},` : "Hola,";
+    return { to: email, subject: "Confirma tu suscripción a El Diván", html: layout("Confirma tu suscripción", `<p>${hello} recibimos tu solicitud para recibir novedades y promociones de El Diván.</p>${button(url, "Confirmar suscripción")}<p style="font-size:13px;color:#6b6558">El enlace vence en ${NEWSLETTER_CONFIRM_DAYS} días. Si no fuiste tú, ignora este correo: no te escribiremos.</p>`), text: `${name.split(" ")[0] ? `Hola ${name.split(" ")[0]},` : "Hola,"} confirma tu suscripción a El Diván: ${url}\n\nSi no fuiste tú, ignora este correo.` };
+  },
+    restock(email: string, name: string, title: string, slug: string): Mail {
     return { to: email, subject: `Ya hay existencias de «${title}»`, html: layout("Volvió a estar disponible", `<p>Hola ${esc(name.split(" ")[0] || "")}, pediste que te avisáramos: <b>${esc(title)}</b> ya tiene existencias.</p>${button(`${siteUrl()}/libro/${encodeURIComponent(slug)}`, "Ver el libro")}`) };
   },
   diagnosticTest(to: string): Mail {
@@ -118,6 +122,12 @@ export const templates = {
   },
 };
 
+/** Enlace de confirmación del boletín: firmado y con vencimiento de 7 días. */
+export const NEWSLETTER_CONFIRM_DAYS = 7;
+export function newsletterConfirmUrl(email: string, now = Date.now()) {
+  const expires = String(now + NEWSLETTER_CONFIRM_DAYS * 86_400_000);
+  return `${siteUrl()}/api/newsletter/confirm?e=${encodeURIComponent(email)}&x=${expires}&t=${signToken("newsletter-confirm", `${email}|${expires}`)}`;
+}
 export function unsubscribeUrl(email: string) {
   return `${siteUrl()}/api/newsletter/unsubscribe?e=${encodeURIComponent(email)}&t=${signToken("unsubscribe", email)}`;
 }

@@ -14,7 +14,7 @@ export default function Newsletter() {
     catch { setBusy(false); setStatus("Sin conexión. Revisa tu internet e inténtalo de nuevo."); return; }
     const result = await response.json().catch(() => ({})); setBusy(false);
     if (!response.ok) { setStatus(result.error || "No se pudo registrar."); return; }
-    form.reset(); setStatus("Autorización registrada. Los correos estarán disponibles cuando habilitemos el servicio.");
+    form.reset(); setStatus("¡Gracias! Te enviamos un correo para confirmar tu suscripción. Si no lo ves, revisa Spam o Promociones.");
   }
   return (
     <section aria-labelledby="boletin" data-on-ink className="grain relative overflow-hidden bg-ink text-on-ink"><div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-ink-glow/50 blur-3xl" />
