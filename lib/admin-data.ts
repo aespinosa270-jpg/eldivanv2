@@ -66,7 +66,7 @@ export type RestockRequest = { id: string; bookId: string; name: string; email: 
 export type RewardCoupon = { id: string; code: string; email: string; percent: number; milestone: number; createdAt: string; used: boolean; reservedOrderId?: string };
 export type PromotionCoupon = { id: string; code: string; percent: number; startsAt: string; expiresAt: string; usageLimit: number; uses: number; reservedOrderIds: string[]; active: boolean; createdAt: string };
 export type ShippingSettings = { freeEnabled: boolean; freeThreshold: number };
-export type SiteSettings = { shipping?: ShippingSettings; promotion: { enabled: boolean; eyebrow: string; title: string; description: string; buttonLabel: string; href: string; palette: "navy" | "beige" | "olive" }; hero: { title: string; description: string; accent: "beige" | "olive" | "rose" } };
+export type SiteSettings = { shipping?: ShippingSettings; promotion: { enabled: boolean; eyebrow: string; title: string; description: string; buttonLabel: string; href: string; palette: "navy" | "beige" | "olive" | "rojo" }; hero: { title: string; description: string; accent: "beige" | "olive" | "rose" } };
 export type CustomerAccount = { id: string; name: string; email: string; passwordHash: string; createdAt: string };
 export type ContentPost = { id: string; kind: "articulo" | "noticia" | "instagram"; title: string; slug: string; excerpt: string; content: string; sourceUrl: string; status: "borrador" | "publicado"; createdAt: string; updatedAt: string };
 /**

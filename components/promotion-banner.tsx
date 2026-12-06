@@ -2,11 +2,13 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { SiteSettings } from "@/lib/admin-data";
 
-// Las tres paletas que se eligen en la administración; todas cumplen contraste AA.
+// Las paletas que se eligen en la administración; todas cumplen contraste AA.
 const palettes = {
   navy: { background: "#13203a", color: "#ffffff", accent: "#d8c9b3", muted: "#c9d0db" },
   beige: { background: "#d8c9b3", color: "#1d2d4c", accent: "#1d2d4c", muted: "#3b4659" },
   olive: { background: "#55613f", color: "#ffffff", accent: "#eee6da", muted: "#e6e9df" },
+  // Rojo del diván del logotipo; texto blanco con contraste 7.4:1.
+  rojo: { background: "#9e2f1d", color: "#ffffff", accent: "#f3e6d3", muted: "#f6ddd4" },
 };
 
 export default function PromotionBanner({ promotion }: { promotion: SiteSettings["promotion"] }) {

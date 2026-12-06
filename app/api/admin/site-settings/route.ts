@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { hasAdminSession } from "@/lib/admin-auth";
 import { defaultShippingSettings, getSiteSettings, saveSiteSettings, type SiteSettings } from "@/lib/admin-data";
 
-const palettes = ["navy", "beige", "olive"] as const;
+const palettes = ["navy", "beige", "olive", "rojo"] as const;
 const accents = ["beige", "olive", "rose"] as const;
 export async function PUT(request: Request) {
   if (!(await hasAdminSession())) return NextResponse.json({ error: "No autorizado." }, { status: 401 });

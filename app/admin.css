@@ -189,6 +189,12 @@
 .admin-banner-preview.navy{background:#13223a;color:white}
 .admin-banner-preview.beige{background:#d8c9b3;color:#1d2e4b}
 .admin-banner-preview.olive{background:#67745b;color:white}
+.admin-banner-preview.rojo{background:#9e2f1d;color:white}
+.admin-banner-templates{display:flex;flex-wrap:wrap;gap:6px;padding:0 18px 4px}
+.admin-banner-templates button{border:1px solid #ddd5c9;background:#fff;border-radius:20px;padding:6px 11px;font-size:10px;color:#4b5868}
+.admin-banner-templates button:hover:not(:disabled){border-color:#1d2e4b;color:#1d2e4b}
+.admin-banner-templates button:disabled{opacity:.45;cursor:not-allowed}
+.admin-banner-templates span{font-size:9px;font-weight:700;color:#6e7784;align-self:center;margin-right:4px}
 .admin-banner-preview small{font-size:8px;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
 .admin-banner-preview b{font:20px Georgia}
 .admin-banner-preview span{font-size:9px;opacity:.75}
