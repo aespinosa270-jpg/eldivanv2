@@ -31,6 +31,7 @@ export default function Footer() {
               <li><Link className={linkClass} href={catalogHref({ novedades: "1", orden: "novedades" })}>Novedades</Link></li>
               <li><Link className={linkClass} href={catalogHref({ disponible: "1" })}>Disponibles hoy</Link></li>
               <li><Link className={linkClass} href="/noticias">Noticias y lecturas</Link></li>
+              <li><Link className={linkClass} href="/nosotros">Nosotros</Link></li>
             </ul>
           </nav>
 
