@@ -5,7 +5,7 @@ import { signToken } from "@/lib/security";
 import { logEvent } from "@/lib/events";
 
 const API = "https://api.resend.com";
-export type Mail = { to: string; subject: string; html: string; text?: string; unsubscribeUrl?: string };
+export type Mail = { to: string; subject: string; html: string; text?: string; unsubscribeUrl?: string; replyTo?: string };
 
 export const emailConfigured = () => Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
 export const esc = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -13,7 +13,7 @@ export const esc = (value: string) => value.replace(/&/g, "&amp;").replace(/</g,
 function payload(mail: Mail) {
   return {
     from: process.env.EMAIL_FROM, to: [mail.to], subject: mail.subject, html: mail.html,
-    text: mail.text, reply_to: process.env.EMAIL_REPLY_TO || undefined,
+    text: mail.text, reply_to: mail.replyTo || process.env.EMAIL_REPLY_TO || undefined,
     headers: mail.unsubscribeUrl ? { "List-Unsubscribe": `<${mail.unsubscribeUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } : undefined,
   };
 }
@@ -106,6 +106,15 @@ export const templates = {
   },
   abandonedCart(email: string, name: string, items: { title: string; quantity: number }[]): Mail {
     return { to: email, subject: "Dejaste libros en tu carrito", html: layout(`${name.split(" ")[0]}, tus libros te esperan`, `<p>Dejaste esto en tu carrito:</p><ul>${items.map((i) => `<li>${esc(i.title)} × ${i.quantity}</li>`).join("")}</ul>${button(`${siteUrl()}/carrito`, "Terminar mi compra")}<p style="font-size:13px;color:#6b6558">Las existencias son limitadas.</p>`) };
+  },
+  /** Mensaje del formulario de contacto, para el correo de la tienda. Responder contesta directo a quien escribió. */
+  contactMessage(to: string, input: { name: string; email: string; topic: string; order?: string; message: string }): Mail {
+    const rows = [["Nombre", input.name], ["Correo", input.email], ["Tema", input.topic], ...(input.order ? [["Pedido", input.order]] : [])];
+    return {
+      to, replyTo: input.email, subject: `Contacto web · ${input.topic} · ${input.name}`,
+      html: layout("Nuevo mensaje desde la tienda", `<table style="font-size:14px;border-collapse:collapse">${rows.map(([label, value]) => `<tr><td style="padding:4px 12px 4px 0;color:#6b6558">${label}</td><td style="padding:4px 0"><b>${esc(value)}</b></td></tr>`).join("")}</table><p style="white-space:pre-wrap;border-left:3px solid #c9a96a;padding-left:12px">${esc(input.message)}</p><p style="font-size:13px;color:#6b6558">Responde este correo para contestarle directamente.</p>`),
+      text: `${rows.map(([label, value]) => `${label}: ${value}`).join("\n")}\n\n${input.message}`,
+    };
   },
   newsletterConfirm(email: string, name: string, url: string): Mail {
     const hello = name.split(" ")[0] ? `Hola ${esc(name.split(" ")[0])},` : "Hola,";

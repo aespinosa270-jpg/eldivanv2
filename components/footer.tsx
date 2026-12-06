@@ -3,12 +3,13 @@ import Link from "next/link";
 import CookiePreferencesButton from "@/components/cookie-preferences-button";
 import TrustStrip from "@/components/trust-strip";
 import { catalogHref } from "@/lib/catalog-links";
-import { contactInfo } from "@/lib/store-info";
+import { contactInfo, socialLinks } from "@/lib/store-info";
 
 const linkClass = "inline-flex min-h-11 items-center text-[0.9375rem] text-on-ink-muted transition-colors hover:text-on-ink sm:min-h-9";
 
 export default function Footer() {
   const contact = contactInfo();
+  const social = socialLinks();
   return (
     <footer className="mt-auto">
       <div className="border-t border-line bg-gradient-to-b from-paper-2/80 to-paper">
@@ -51,7 +52,8 @@ export default function Footer() {
             <ul className="mt-3 grid">
               {contact.email && <li><a className={linkClass} href={`mailto:${contact.email}`}>{contact.email}</a></li>}
               {contact.whatsappUrl && <li><a className={linkClass} href={contact.whatsappUrl} target="_blank" rel="noopener noreferrer">WhatsApp {contact.phone}</a></li>}
-              <li><Link className={linkClass} href="/ayuda#contacto">Escríbenos</Link></li>
+              <li><Link className={linkClass} href="/contacto">Escríbenos</Link></li>
+              {social.map((network) => <li key={network.key}><a className={linkClass} href={network.url} target="_blank" rel="noopener noreferrer me">{network.label} <span className="ml-1 text-sand/80">{network.handle !== network.label ? network.handle : ""}</span></a></li>)}
             </ul>
           </div>
         </div>

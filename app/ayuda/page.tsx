@@ -68,6 +68,7 @@ export default function HelpPage() {
             ) : (
               <p>Responde a cualquiera de los correos de tu pedido y te contestaremos a la brevedad.</p>
             )}
+            <p>También puedes dejarnos un mensaje en la página de <a className="text-accent underline" href="/contacto">contacto</a>.</p>
           </section>
         </div>
       </div>
