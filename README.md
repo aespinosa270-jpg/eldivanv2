@@ -46,6 +46,10 @@ npm run build
 
 Configuración y paso de prueba a producción: **[docs/mercado-pago.md](docs/mercado-pago.md)**.
 
+## Inventario con escáner (teléfono)
+
+`/administracion/inventario`: app instalable en Android (Chrome) para registrar entradas de libros, salidas a congresos y regresos escaneando el código de barras, con historial y CSV. Guía de uso: **[docs/inventario.md](docs/inventario.md)**.
+
 ## Diagnóstico y correos que no llegan
 
 **Administración → Diagnóstico** muestra qué variables de cada integración tienen valor (solo el nombre, nunca el valor), el modo prueba/producción de Mercado Pago y Facturapi, y una **bitácora** con cada aviso de pago, correo, factura, guía y sincronización con Mercado Libre. El botón *Enviar correo de prueba* manda un mensaje a `ADMIN_NOTIFY_EMAIL` y muestra la respuesta de Resend en lenguaje claro.

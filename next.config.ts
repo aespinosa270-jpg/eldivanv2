@@ -19,6 +19,8 @@ const nextConfig: NextConfig = {
       { source: "/:path*", headers: securityHeaders },
       // Admin and account pages must never be cached by shared caches or indexed.
       { source: "/administracion/:path*", headers: [{ key: "Cache-Control", value: "no-store" }, { key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+      // La app de inventario usa la cámara trasera para leer códigos de barras (solo en esta ruta y solo este sitio).
+      { source: "/administracion/inventario", headers: [{ key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=(self)" }] },
       { source: "/cuenta/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
     ];
   },

@@ -10,8 +10,8 @@
 .admin-side-label,.admin-eyebrow{font-size:9px;font-weight:700;letter-spacing:.14em;color:#988c7a}
 .admin-side-label{padding:0 10px 11px;color:#8190a3;font-size:8px}
 .admin-nav{display:grid;gap:5px}
-.admin-nav button{height:43px;border:0;background:transparent;border-radius:6px;color:#c3cbd5;text-align:left;padding:0 11px;display:flex;align-items:center;gap:11px;font-size:12px}
-.admin-nav button:hover,.admin-nav button.active{background:#ffffff12;color:#fff}
+.admin-nav button,.admin-nav a{height:43px;border:0;background:transparent;border-radius:6px;color:#c3cbd5;text-align:left;padding:0 11px;display:flex;align-items:center;gap:11px;font-size:12px}
+.admin-nav a:hover,.admin-nav button:hover,.admin-nav button.active{background:#ffffff12;color:#fff}
 .admin-nav button.active{box-shadow:inset 2px 0 #d8c9b3}
 .admin-nav button.active svg{color:#d8c9b3}
 .admin-nav-count{margin-left:auto;background:#d8c9b3;color:#1d2e4b;border-radius:15px;padding:2px 7px;font-size:10px;font-weight:700}

@@ -1,5 +1,6 @@
 import "server-only";
 import { after } from "next/server";
+import { normalizeIsbn } from "@/lib/isbn";
 import { getCatalogBooks, getMlConnection, markMlSynced, rotateMlTokens, saveMlConnection, touchMlPoll, upsertMarketplaceOrder, type MlConnection } from "@/lib/admin-data";
 import { siteUrl } from "@/lib/site";
 import type { Book } from "@/lib/types";
@@ -100,17 +101,7 @@ export async function fetchSellerItems(): Promise<MlItem[]> {
 }
 
 const normalizeText = (value: string) => value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-/** Canonical ISBN-13 digits (ISBN-10 is converted); anything else returns "". */
-export function normalizeIsbn(value?: string | null) {
-  const clean = (value || "").replace(/[^0-9Xx]/g, "").toUpperCase();
-  if (clean.length === 13 && /^\d+$/.test(clean)) return clean;
-  if (clean.length === 10 && /^\d{9}[\dX]$/.test(clean)) {
-    const body = `978${clean.slice(0, 9)}`;
-    const sum = [...body].reduce((total, digit, index) => total + Number(digit) * (index % 2 ? 3 : 1), 0);
-    return `${body}${(10 - (sum % 10)) % 10}`;
-  }
-  return "";
-}
+export { normalizeIsbn };
 
 export type LinkProposal = {
   bookId: string; bookTitle: string; itemId: string; itemTitle: string; matchedBy: "isbn" | "sku" | "titulo"; isbn?: string;

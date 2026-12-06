@@ -7,6 +7,8 @@ import { neon } from "@neondatabase/serverless";
 import { books as initialBooks } from "@/data/books";
 import type { Book } from "@/lib/types";
 import { freeShippingStatus } from "@/lib/free-shipping";
+import { isbnCandidates } from "@/lib/isbn";
+import type { Congress, CongressDetail, CongressLine, CongressSummary, InventoryBatchInput, InventoryBatchLine, InventoryBatchResult, InventoryBook, InventoryKind, InventoryLineError, InventoryMove } from "@/lib/inventory";
 
 export type OrderStatus = "Pendiente" | "Procesando" | "Enviado" | "Entregado" | "Cancelado";
 export type PaymentStatus = "Pendiente" | "Pagado" | "Reembolsado";
@@ -103,6 +105,8 @@ function createInitialStore(includeDemoOrders: boolean): Store {
 // libros distintos ya no chocan entre sí, y la portada no descarga los pedidos.
 // ---------------------------------------------------------------------------
 class ConflictError extends Error { constructor() { super("Conflicto de escritura en el almacenamiento."); } }
+/** The same inventory batch (idempotency key) was committed by a concurrent request. */
+class DuplicateBatchError extends Error {}
 export class StoreConstraintError extends Error {}
 
 type RowMeta = { version: number; json: string };
@@ -139,6 +143,14 @@ function ensureSchema() {
       "CREATE INDEX IF NOT EXISTS eldivan_orders_email ON eldivan_orders (lower(email))",
       "CREATE INDEX IF NOT EXISTS eldivan_orders_pending ON eldivan_orders (sort_at) WHERE payment_status = 'Pendiente' AND status = 'Pendiente'",
       // Aborta la transacción completa cuando una fila cambió desde que se leyó.
+      // Inventario por escáner: lotes idempotentes, movimientos (historial de solo inserción) y congresos.
+      "CREATE TABLE IF NOT EXISTS eldivan_inventory_batches (key text PRIMARY KEY, at timestamptz NOT NULL DEFAULT now(), kind text NOT NULL, congress_id text, result jsonb NOT NULL)",
+      "CREATE TABLE IF NOT EXISTS eldivan_inventory_moves (id bigserial PRIMARY KEY, at timestamptz NOT NULL DEFAULT now(), batch_key text NOT NULL, kind text NOT NULL, book_id text NOT NULL, title text NOT NULL, quantity integer NOT NULL CHECK (quantity > 0), stock_after integer NOT NULL, unit_price numeric(12,2), congress_id text, actor text, note text)",
+      "CREATE INDEX IF NOT EXISTS eldivan_inventory_moves_congress ON eldivan_inventory_moves (congress_id, book_id) WHERE congress_id IS NOT NULL",
+      "CREATE INDEX IF NOT EXISTS eldivan_inventory_moves_at ON eldivan_inventory_moves (at DESC, id DESC)",
+      "CREATE TABLE IF NOT EXISTS eldivan_congresses (id text PRIMARY KEY, name text NOT NULL, starts_on date, ends_on date, status text NOT NULL DEFAULT 'abierto', note text, created_at timestamptz NOT NULL DEFAULT now(), closed_at timestamptz)",
+      // Búsqueda por código de barras: el ISBN guardado, solo dígitos y X.
+      "CREATE INDEX IF NOT EXISTS eldivan_books_isbn ON eldivan_books ((upper(regexp_replace(payload->>'isbn', '[^0-9Xx]', '', 'g'))))",
       "CREATE OR REPLACE FUNCTION eldivan_check(ok boolean) RETURNS integer LANGUAGE plpgsql AS $$ BEGIN IF NOT ok THEN RAISE EXCEPTION 'eldivan_conflict'; END IF; RETURN 1; END $$",
     ]) await sql.query(statement);
     await migrateEmbeddedRows(sql);
@@ -258,12 +270,13 @@ function diffStatements(store: Store, snapshot: Snapshot): Query[] {
   return statements;
 }
 
-async function save(store: Store) {
+/** `extra` statements (inventory history rows…) commit in the same transaction as the changed rows. */
+async function save(store: Store, extra: Query[] = []) {
   if (process.env.DATABASE_URL) {
     await ensureSchema();
     const snapshot = snapshots.get(store);
     if (!snapshot) throw new Error("save() recibió una tienda que no se leyó de la base de datos.");
-    const statements = diffStatements(store, snapshot);
+    const statements = [...diffStatements(store, snapshot), ...extra];
     if (!statements.length) return;
     const sql = sqlClient();
     try {
@@ -271,6 +284,7 @@ async function save(store: Store) {
       else await sql.transaction(statements.map((statement) => run(sql, statement)));
     } catch (error) {
       if (isConflict(error)) throw new ConflictError();
+      if (isUniqueViolation(error) && /eldivan_inventory_batches/.test(String((error as { message?: string })?.message || ""))) throw new DuplicateBatchError();
       if (isUniqueViolation(error)) throw new StoreConstraintError("Ya existe un libro con ese enlace (slug) o esa publicación de Mercado Libre ya está vinculada a otro libro.");
       throw error;
     }
@@ -991,3 +1005,211 @@ export const linkBooksToMl = writer(linkBooksToMlImpl);
 export const markMlSynced = writer(markMlSyncedImpl);
 export const upsertMarketplaceOrder = writer(upsertMarketplaceOrderImpl);
 export const adjustBookStock = writer(adjustBookStockImpl);
+
+// ---------------------------------------------------------------------------
+// Inventario por escáner (app del teléfono en /administracion/inventario)
+//
+// Cada lote cambia existencias y deja su historial en la MISMA transacción, con la concurrencia
+// optimista de siempre: si alguien compra en línea mientras se escanea, el lote se repite con datos
+// frescos y nunca se pierde ni duplica una pieza. La clave del lote (generada en el teléfono) hace que
+// reenviarlo tras un corte de red no lo aplique dos veces.
+// ---------------------------------------------------------------------------
+export class InventoryError extends Error { constructor(message: string, public lineErrors: InventoryLineError[] = []) { super(message); } }
+function requireDatabase() { if (!process.env.DATABASE_URL) throw new InventoryError("El inventario por escáner necesita la base de datos (DATABASE_URL)."); }
+
+const OUTSTANDING_SQL = "SUM(CASE WHEN m.kind = 'salida_congreso' THEN m.quantity ELSE -m.quantity END)";
+const iso = (value: unknown) => new Date(value as string).toISOString();
+const toBookCard = (book: Book): Omit<InventoryBook, "inCongresses"> => ({ id: book.id, title: book.title, author: book.author, publisher: book.publisher, price: book.price, stock: book.stock, ...(book.isbn ? { isbn: book.isbn } : {}), ...(book.coverImage ? { coverImage: book.coverImage } : {}) });
+const fold = (column: string) => `translate(lower(${column}), 'áéíóúüñàèìòù', 'aeiouunaeiou')`;
+
+async function openCongressHoldings(bookIds: string[]) {
+  const holdings = new Map<string, InventoryBook["inCongresses"]>();
+  if (!process.env.DATABASE_URL || !bookIds.length) return holdings;
+  await ensureSchema();
+  const rows = await sqlClient().query(`SELECT m.book_id, c.id, c.name, ${OUTSTANDING_SQL}::int AS outstanding
+    FROM eldivan_inventory_moves m JOIN eldivan_congresses c ON c.id = m.congress_id
+    WHERE c.status = 'abierto' AND m.book_id IN (SELECT jsonb_array_elements_text($1::jsonb))
+    GROUP BY m.book_id, c.id, c.name HAVING ${OUTSTANDING_SQL} > 0 ORDER BY c.name`, [jsonList(bookIds)]);
+  for (const row of rows) holdings.set(String(row.book_id), [...(holdings.get(String(row.book_id)) || []), { id: String(row.id), name: String(row.name), outstanding: Number(row.outstanding) }]);
+  return holdings;
+}
+async function withHoldings(books: Book[]): Promise<InventoryBook[]> {
+  const holdings = await openCongressHoldings(books.map((book) => book.id));
+  return books.map((book) => ({ ...toBookCard(book), inCongresses: holdings.get(book.id) || [] }));
+}
+
+/** Libros cuyo ISBN coincide con el código escaneado (EAN-13, ISBN-13 o ISBN-10, con o sin guiones). */
+export async function findBooksByCode(code: string): Promise<InventoryBook[]> {
+  const candidates = isbnCandidates(code);
+  if (!candidates.length) return [];
+  let books: Book[];
+  if (process.env.DATABASE_URL) {
+    await ensureSchema();
+    const rows = await sqlClient().query("SELECT payload FROM eldivan_books WHERE upper(regexp_replace(payload->>'isbn', '[^0-9Xx]', '', 'g')) IN (SELECT jsonb_array_elements_text($1::jsonb)) ORDER BY seq DESC LIMIT 10", [jsonList(candidates)]);
+    books = rows.map((row) => parsePayload(row.payload) as unknown as Book);
+  } else {
+    books = (await readStore({ books: "all" })).books.filter((book) => candidates.includes((book.isbn || "").replace(/[^0-9Xx]/g, "").toUpperCase()));
+  }
+  return withHoldings(books);
+}
+
+/** Búsqueda manual por título, autor o editorial (sin distinguir acentos), para libros sin código de barras. */
+export async function searchInventoryBooks(text: string, limit = 20): Promise<InventoryBook[]> {
+  const term = text.trim().slice(0, 100);
+  if (term.length < 2) return [];
+  let books: Book[];
+  if (process.env.DATABASE_URL) {
+    await ensureSchema();
+    const pattern = `%${term.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
+    const rows = await sqlClient().query(`SELECT payload FROM eldivan_books WHERE ${fold("payload->>'title'")} LIKE ${fold("$1")} OR ${fold("payload->>'author'")} LIKE ${fold("$1")} OR ${fold("payload->>'publisher'")} LIKE ${fold("$1")} ORDER BY payload->>'title' LIMIT $2`, [pattern, limit]);
+    books = rows.map((row) => parsePayload(row.payload) as unknown as Book);
+  } else {
+    const normalize = (value: string) => value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    const needle = normalize(term);
+    books = (await readStore({ books: "all" })).books.filter((book) => normalize(`${book.title} ${book.author} ${book.publisher}`).includes(needle)).slice(0, limit);
+  }
+  return withHoldings(books);
+}
+
+const CONGRESS_COLUMNS = "c.id, c.name, to_char(c.starts_on, 'YYYY-MM-DD') AS starts_on, to_char(c.ends_on, 'YYYY-MM-DD') AS ends_on, c.status, c.note, c.created_at, c.closed_at";
+function congressFromRow(row: Record<string, unknown>): Congress {
+  return {
+    id: String(row.id), name: String(row.name), status: row.status === "cerrado" ? "cerrado" : "abierto", createdAt: iso(row.created_at),
+    ...(row.starts_on ? { startsOn: String(row.starts_on) } : {}), ...(row.ends_on ? { endsOn: String(row.ends_on) } : {}),
+    ...(row.closed_at ? { closedAt: iso(row.closed_at) } : {}), ...(row.note ? { note: String(row.note) } : {}),
+  };
+}
+const summaryFromRow = (row: Record<string, unknown>): CongressSummary => {
+  const taken = Number(row.taken) || 0; const returned = Number(row.returned) || 0;
+  return { ...congressFromRow(row), taken, returned, outstanding: taken - returned, outstandingValue: Math.round((Number(row.outstanding_value) || 0) * 100) / 100 };
+};
+const SUMMARY_SQL = `SELECT ${CONGRESS_COLUMNS},
+  COALESCE(SUM(m.quantity) FILTER (WHERE m.kind = 'salida_congreso'), 0)::int AS taken,
+  COALESCE(SUM(m.quantity) FILTER (WHERE m.kind = 'regreso_congreso'), 0)::int AS returned,
+  COALESCE(SUM(CASE WHEN m.kind = 'salida_congreso' THEN m.quantity * m.unit_price ELSE -m.quantity * m.unit_price END), 0)::float8 AS outstanding_value
+  FROM eldivan_congresses c LEFT JOIN eldivan_inventory_moves m ON m.congress_id = c.id`;
+
+/** Congresos con sus totales: llevados, regresados, pendientes (= vendidos al cerrar) e importe estimado de lo no regresado. */
+export async function listCongresses(): Promise<CongressSummary[]> {
+  if (!process.env.DATABASE_URL) return [];
+  await ensureSchema();
+  const rows = await sqlClient().query(`${SUMMARY_SQL} GROUP BY c.id ORDER BY (c.status = 'abierto') DESC, c.created_at DESC LIMIT 100`);
+  return rows.map(summaryFromRow);
+}
+
+async function congressLines(id: string): Promise<CongressLine[]> {
+  const rows = await sqlClient().query(`SELECT m.book_id, (array_agg(m.title ORDER BY m.id DESC))[1] AS title,
+    COALESCE(SUM(m.quantity) FILTER (WHERE m.kind = 'salida_congreso'), 0)::int AS taken,
+    COALESCE(SUM(m.quantity) FILTER (WHERE m.kind = 'regreso_congreso'), 0)::int AS returned,
+    COALESCE((array_agg(m.unit_price ORDER BY m.id DESC) FILTER (WHERE m.kind = 'salida_congreso'))[1], 0)::float8 AS unit_price
+    FROM eldivan_inventory_moves m WHERE m.congress_id = $1 GROUP BY m.book_id ORDER BY 2`, [id]);
+  return rows.map((row) => { const taken = Number(row.taken); const returned = Number(row.returned); return { bookId: String(row.book_id), title: String(row.title), taken, returned, outstanding: taken - returned, unitPrice: Number(row.unit_price) }; });
+}
+
+export async function getCongressDetail(id: string): Promise<CongressDetail | null> {
+  if (!process.env.DATABASE_URL) return null;
+  await ensureSchema();
+  const rows = await sqlClient().query(`${SUMMARY_SQL} WHERE c.id = $1 GROUP BY c.id`, [id]);
+  if (!rows[0]) return null;
+  return { ...summaryFromRow(rows[0]), lines: await congressLines(id) };
+}
+
+async function getCongress(id: string): Promise<Congress | null> {
+  const rows = await sqlClient().query(`SELECT ${CONGRESS_COLUMNS} FROM eldivan_congresses c WHERE c.id = $1`, [id]);
+  return rows[0] ? congressFromRow(rows[0]) : null;
+}
+
+export async function createCongress(input: { name: string; startsOn?: string; endsOn?: string; note?: string }): Promise<Congress> {
+  requireDatabase(); await ensureSchema();
+  const id = `cg-${randomUUID().slice(0, 8)}`;
+  const rows = await sqlClient().query(`WITH c AS (INSERT INTO eldivan_congresses (id, name, starts_on, ends_on, note) VALUES ($1, $2, $3::date, $4::date, $5) RETURNING *) SELECT ${CONGRESS_COLUMNS} FROM c`, [id, input.name, input.startsOn || null, input.endsOn || null, input.note || null]);
+  return congressFromRow(rows[0]);
+}
+
+/** Cierra (lo no regresado queda como vendido) o reabre un congreso. */
+export async function setCongressStatus(id: string, status: "abierto" | "cerrado"): Promise<Congress> {
+  requireDatabase(); await ensureSchema();
+  const rows = await sqlClient().query(`WITH c AS (UPDATE eldivan_congresses SET status = $2, closed_at = CASE WHEN $2 = 'cerrado' THEN now() ELSE NULL END WHERE id = $1 AND status <> $2 RETURNING *) SELECT ${CONGRESS_COLUMNS} FROM c`, [id, status]);
+  if (rows[0]) return congressFromRow(rows[0]);
+  const current = await getCongress(id);
+  if (!current) throw new InventoryError("No se encontró el congreso.");
+  return current; // ya estaba en ese estado
+}
+
+async function findBatch(key: string): Promise<InventoryBatchResult | null> {
+  const rows = await sqlClient().query("SELECT result FROM eldivan_inventory_batches WHERE key = $1", [key]);
+  return rows[0] ? (typeof rows[0].result === "string" ? JSON.parse(rows[0].result) : rows[0].result) as InventoryBatchResult : null;
+}
+
+async function applyInventoryBatchImpl(input: InventoryBatchInput): Promise<InventoryBatchResult> {
+  const previous = await findBatch(input.key);
+  if (previous) return { ...previous, replayed: true };
+  // Primero los libros (con su versión) y después lo que hay en el congreso: si otro lote se cruza, cambia la versión del libro y este se repite.
+  const store = await readStore({ books: { ids: input.lines.map((line) => line.bookId) } });
+  let congress: Congress | null = null;
+  if (input.kind !== "entrada") {
+    if (!input.congressId) throw new InventoryError("Elige el congreso.");
+    congress = await getCongress(input.congressId);
+    if (!congress) throw new InventoryError("No se encontró el congreso.");
+    if (congress.status !== "abierto") throw new InventoryError(`El congreso «${congress.name}» está cerrado. Reábrelo para registrar movimientos.`);
+  }
+  const held = input.kind === "regreso_congreso" && congress ? new Map((await congressLines(congress.id)).map((line) => [line.bookId, line])) : null;
+
+  const errors: InventoryLineError[] = []; const lines: (InventoryBatchLine & { unitPrice: number })[] = [];
+  for (const { bookId, quantity } of input.lines) {
+    const book = store.books.find((item) => item.id === bookId);
+    if (!book) { errors.push({ bookId, message: "Este libro ya no está en el catálogo." }); continue; }
+    let unitPrice = book.price;
+    if (input.kind === "salida_congreso" && quantity > book.stock) { errors.push({ bookId, title: book.title, message: book.stock ? `Solo hay ${book.stock} en el inventario principal.` : "No hay existencias en el inventario principal." }); continue; }
+    if (held) {
+      const line = held.get(bookId);
+      if (!line || line.outstanding < quantity) { errors.push({ bookId, title: book.title, message: line?.outstanding ? `Solo faltan por regresar ${line.outstanding} de este congreso.` : "Este libro no está pendiente de regresar de este congreso." }); continue; }
+      unitPrice = line.unitPrice; // el importe se calcula con el precio que tenía al salir
+    }
+    book.stock += input.kind === "salida_congreso" ? -quantity : quantity;
+    book.available = book.stock > 0;
+    lines.push({ bookId, title: book.title, quantity, stockAfter: book.stock, unitPrice });
+  }
+  if (errors.length) throw new InventoryError(errors.length === 1 ? `${errors[0].title ? `${errors[0].title}: ` : ""}${errors[0].message}` : "Algunos libros no se pudieron registrar; revisa las líneas marcadas. No se aplicó ningún cambio.", errors);
+
+  const at = new Date().toISOString();
+  const result: InventoryBatchResult = { key: input.key, kind: input.kind, ...(congress ? { congressId: congress.id } : {}), at, lines: lines.map(({ unitPrice: _price, ...line }) => { void _price; return line; }) };
+  const extra: Query[] = [
+    q("INSERT INTO eldivan_inventory_batches (key, at, kind, congress_id, result) VALUES ($1, $2::timestamptz, $3, $4, $5::jsonb)", [input.key, at, input.kind, congress?.id || null, JSON.stringify(result)]),
+    q(`INSERT INTO eldivan_inventory_moves (at, batch_key, kind, book_id, title, quantity, stock_after, unit_price, congress_id, actor, note)
+      SELECT $1::timestamptz, $2, $3, m.book_id, m.title, m.quantity, m.stock_after, m.unit_price, $4, $5, $6
+      FROM jsonb_to_recordset($7::jsonb) AS m(n integer, book_id text, title text, quantity integer, stock_after integer, unit_price numeric) ORDER BY m.n`,
+      [at, input.key, input.kind, congress?.id || null, input.actor || null, input.note || null, JSON.stringify(lines.map((line, n) => ({ n, book_id: line.bookId, title: line.title, quantity: line.quantity, stock_after: line.stockAfter, unit_price: line.unitPrice })))]),
+  ];
+  // Si el congreso se cerró mientras tanto, la transacción se revierte y el reintento lo reporta.
+  if (congress) extra.push(q("SELECT eldivan_check(EXISTS (SELECT 1 FROM eldivan_congresses WHERE id = $1 AND status = 'abierto' FOR SHARE))", [congress.id]));
+  await save(store, extra);
+  return result;
+}
+const applyInventoryBatchWriter = writer(applyInventoryBatchImpl);
+
+/** Aplica un lote escaneado (todo o nada). Reenviar la misma clave devuelve el resultado original con `replayed: true`. */
+export async function applyInventoryBatch(input: InventoryBatchInput): Promise<InventoryBatchResult> {
+  requireDatabase(); await ensureSchema();
+  try { return await applyInventoryBatchWriter(input); }
+  catch (error) {
+    if (error instanceof DuplicateBatchError) { const done = await findBatch(input.key); if (done) return { ...done, replayed: true }; }
+    throw error;
+  }
+}
+
+/** Historial de movimientos, del más reciente al más antiguo. */
+export async function listInventoryMoves(options: { limit?: number; congressId?: string; beforeId?: string } = {}): Promise<InventoryMove[]> {
+  if (!process.env.DATABASE_URL) return [];
+  await ensureSchema();
+  const limit = Math.min(Math.max(Math.floor(options.limit || 100), 1), 5000);
+  const rows = await sqlClient().query(`SELECT m.id, m.at, m.batch_key, m.kind, m.book_id, m.title, m.quantity, m.stock_after, m.unit_price::float8 AS unit_price, m.congress_id, m.actor, m.note, c.name AS congress_name
+    FROM eldivan_inventory_moves m LEFT JOIN eldivan_congresses c ON c.id = m.congress_id
+    WHERE ($1::text IS NULL OR m.congress_id = $1) AND ($2::bigint IS NULL OR m.id < $2::bigint)
+    ORDER BY m.id DESC LIMIT $3`, [options.congressId || null, options.beforeId && /^\d+$/.test(options.beforeId) ? options.beforeId : null, limit]);
+  return rows.map((row) => ({
+    id: String(row.id), at: iso(row.at), batchKey: String(row.batch_key), kind: row.kind as InventoryKind, bookId: String(row.book_id), title: String(row.title), quantity: Number(row.quantity), stockAfter: Number(row.stock_after),
+    ...(row.unit_price !== null && row.unit_price !== undefined ? { unitPrice: Number(row.unit_price) } : {}), ...(row.congress_id ? { congressId: String(row.congress_id) } : {}),
+    ...(row.congress_name ? { congressName: String(row.congress_name) } : {}), ...(row.actor ? { actor: String(row.actor) } : {}), ...(row.note ? { note: String(row.note) } : {}),
+  }));
+}
