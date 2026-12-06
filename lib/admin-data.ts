@@ -9,6 +9,7 @@ import type { Book } from "@/lib/types";
 import { freeShippingStatus } from "@/lib/free-shipping";
 import { isbnCandidates, normalizeIsbn } from "@/lib/isbn";
 import { defaultMlPricing, sitePriceFromMl, validDiscount, type MlPricingRule } from "@/lib/ml-pricing";
+import { isNovelty, noveltyUntil } from "@/lib/novelty";
 import type { Congress, CongressDetail, CongressLine, CongressSummary, InventoryBatchInput, InventoryBatchLine, InventoryBatchResult, InventoryBook, InventoryKind, InventoryLineError, InventoryMove } from "@/lib/inventory";
 
 export type OrderStatus = "Pendiente" | "Procesando" | "Enviado" | "Entregado" | "Cancelado";
@@ -449,7 +450,8 @@ export async function recordCustomerCart(items: { bookId: string; quantity: numb
 }
 /** Only the requested books (shipping sizes, cart pricing) — never the whole catalog. */
 export async function getBooksByIds(ids: string[]) { return ids.length ? (await readStore({ books: { ids } })).books : []; }
-export async function getCatalogBooks() { return (await readStore({ books: "all" })).books; }
+/** Catálogo con la marca de novedad ya vencida apagada (lo que ve la tienda y el editor). */
+export async function getCatalogBooks() { const now = Date.now(); return (await readStore({ books: "all" })).books.map((book) => (book.isNew && !isNovelty(book, now) ? { ...book, isNew: false } : book)); }
 export async function getSiteSettings() { return (await readStore(MAIN)).siteSettings; }
 export async function getPublishedPosts() { return (await readStore(MAIN)).posts.filter((post) => post.status === "publicado").sort((a,b) => b.updatedAt.localeCompare(a.updatedAt)); }
 async function saveSiteSettingsImpl(settings: SiteSettings) { const store = await readStore(MAIN); store.siteSettings = settings; await save(store); return store.siteSettings; }
@@ -496,6 +498,10 @@ async function saveBookImpl(input: Omit<Book, "id"> & { id?: string }) {
   const isbn = input.isbn === undefined ? previous?.isbn : input.isbn.trim() || undefined;
   const { mlSynced: _drop, ...rest } = input; void _drop;
   const book: Book = { ...rest, id, stock, available: stock > 0 };
+  // Novedad automática: al marcarla (o al dar de alta un libro marcado) dura 30 días.
+  const newUntil = noveltyUntil(book, previous);
+  if (newUntil) book.newUntil = newUntil; else delete book.newUntil;
+  book.createdAt = previous?.createdAt || input.createdAt || new Date().toISOString();
   // Datos de la integración que el editor no maneja: se conservan.
   if (previous) {
     for (const key of ["mlNoSync", "mlPrice", "mlDiscountPct"] as const) if (input[key] === undefined && previous[key] !== undefined) (book as Record<string, unknown>)[key] = previous[key];
@@ -974,7 +980,7 @@ async function importMlBooksImpl(drafts: MlImportDraft[]): Promise<MlImportResul
     if (isbn && isbns.has(isbn)) { result.skipped.push({ itemId, title: draft.title, reason: "Ya existe un libro con ese ISBN: vincúlalo en «Buscar coincidencias»." }); continue; }
     let slug = slugify(draft.title); for (let n = 2; slugs.has(slug); n += 1) slug = `${slugify(draft.title).slice(0, 74)}-${n}`;
     const stock = Math.max(0, Math.floor(Number(draft.stock) || 0));
-    const book: Book = { ...draft, id: randomUUID(), slug, mlItemId: itemId, stock, available: stock > 0, price: sitePriceFromMl(draft.mlPrice, pricing, undefined) ?? draft.mlPrice, mlSynced: { stock, at: now } };
+    const book: Book = { ...draft, id: randomUUID(), slug, mlItemId: itemId, stock, available: stock > 0, price: sitePriceFromMl(draft.mlPrice, pricing, undefined) ?? draft.mlPrice, mlSynced: { stock, at: now }, createdAt: now, isNew: false };
     if (!book.isbn) delete book.isbn;
     store.books.unshift(book); slugs.add(slug); linked.add(itemId); if (isbn) isbns.add(isbn);
     result.created.push({ id: book.id, title: book.title, itemId });

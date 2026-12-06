@@ -1,10 +1,14 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import ProductCard from "@/components/product-card";
+import ShelfCarousel from "@/components/shelf-carousel";
 import type { Book } from "@/lib/types";
 
-/** Anaquel del inicio: desplazamiento horizontal con "snap" en móvil, cuadrícula en escritorio. */
-export default function BookShelf({ id, title, description, books, href, linkLabel = "Ver todos" }: { id: string; title: string; description?: string; books: Book[]; href: string; linkLabel?: string }) {
+/**
+ * Anaquel del inicio: desplazamiento horizontal con "snap" en móvil, cuadrícula de 5 en escritorio.
+ * Con `carousel`, muestra hasta 12 libros en un carrusel con flechas también en escritorio.
+ */
+export default function BookShelf({ id, title, description, books, href, linkLabel = "Ver todos", carousel = false }: { id: string; title: string; description?: string; books: Book[]; href: string; linkLabel?: string; carousel?: boolean }) {
   if (!books.length) return null;
   return (
     <section aria-labelledby={id} className="reveal py-12 md:py-16">
@@ -20,9 +24,15 @@ export default function BookShelf({ id, title, description, books, href, linkLab
           </Link>
         </div>
       </div>
-      <ul className="container-page mt-8 grid snap-x snap-mandatory auto-cols-[56%] grid-flow-col gap-4 overflow-x-auto pb-4 [scrollbar-width:thin] sm:auto-cols-[34%] sm:gap-6 lg:grid-flow-row lg:grid-cols-5 lg:overflow-visible lg:pb-0">
-        {books.slice(0, 5).map((book) => <li key={book.id} className="snap-start"><ProductCard book={book} /></li>)}
-      </ul>
+      {carousel && books.length > 5 ? (
+        <ShelfCarousel label={title}>
+          {books.slice(0, 12).map((book) => <li key={book.id} className="snap-start"><ProductCard book={book} /></li>)}
+        </ShelfCarousel>
+      ) : (
+        <ul className="container-page mt-8 grid snap-x snap-mandatory auto-cols-[56%] grid-flow-col gap-4 overflow-x-auto pb-4 [scrollbar-width:thin] sm:auto-cols-[34%] sm:gap-6 lg:grid-flow-row lg:grid-cols-5 lg:overflow-visible lg:pb-0">
+          {books.slice(0, 5).map((book) => <li key={book.id} className="snap-start"><ProductCard book={book} /></li>)}
+        </ul>
+      )}
     </section>
   );
 }

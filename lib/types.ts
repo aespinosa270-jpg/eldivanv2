@@ -54,6 +54,10 @@ export type Book = {
   available: boolean;
   stock: number;
   isNew: boolean;
+  /** Hasta cuándo se muestra como novedad (se pone sola al marcarla; ver lib/novelty.ts). */
+  newUntil?: string;
+  /** Fecha de alta en la tienda. */
+  createdAt?: string;
   featured?: boolean;
   coverImage?: string;
   productImages?: string[];

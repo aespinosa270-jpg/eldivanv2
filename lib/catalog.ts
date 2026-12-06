@@ -1,4 +1,5 @@
 import type { Book } from "@/lib/types";
+import { byNewest } from "@/lib/novelty";
 import type { CatalogParams } from "@/lib/catalog-links";
 
 export const PAGE_SIZE = 24;
@@ -81,7 +82,7 @@ export function queryCatalog(books: Book[], params: CatalogParams) {
       case "precio-asc": return a.price - b.price || byTitle(a, b);
       case "precio-desc": return b.price - a.price || byTitle(a, b);
       case "titulo": return byTitle(a, b);
-      case "novedades": return Number(b.isNew) - Number(a.isNew) || b.year - a.year || byTitle(a, b);
+      case "novedades": return Number(b.isNew) - Number(a.isNew) || byNewest(a, b) || byTitle(a, b);
       default:
         // Relevancia: coincidencias en título/autor, luego disponibles, destacados y novedades.
         return (terms.length ? score(b, terms) - score(a, terms) : 0)
