@@ -10,6 +10,7 @@ import { freeShippingStatus } from "@/lib/free-shipping";
 import { isbnCandidates, normalizeIsbn } from "@/lib/isbn";
 import { defaultMlPricing, sitePriceFromMl, validDiscount, type MlPricingRule } from "@/lib/ml-pricing";
 import { isNovelty, noveltyUntil } from "@/lib/novelty";
+import { publicName, REVIEW_LIMITS, type PublicReview, type Review, type ReviewStatus, type Testimonial } from "@/lib/reviews";
 import type { Congress, CongressDetail, CongressLine, CongressSummary, InventoryBatchInput, InventoryBatchLine, InventoryBatchResult, InventoryBook, InventoryKind, InventoryLineError, InventoryMove } from "@/lib/inventory";
 
 export type OrderStatus = "Pendiente" | "Procesando" | "Enviado" | "Entregado" | "Cancelado";
@@ -87,7 +88,7 @@ export type MlSettings = { itemOverrides: Record<string, "excluir" | "incluir">;
 export const defaultMlSettings = (): MlSettings => ({ itemOverrides: {}, pricing: { ...defaultMlPricing } });
 export type MlConnection = { userId: number; nickname: string; accessToken: string; refreshToken: string; expiresAt: number; connectedAt: string; lastOrderPollAt?: string };
 export type MarketplaceOrderInput = { orderId: string; status: string; createdAt: string; customer: string; total: number; shippingId?: string; packId?: string; items: { itemId: string; title: string; quantity: number; unitPrice: number }[] };
-type Store = { mercadolibre?: MlConnection; mlSettings?: MlSettings; books: Book[]; orders: AdminOrder[]; restockRequests: RestockRequest[]; coupons: RewardCoupon[]; promotionCoupons: PromotionCoupon[]; accounts: CustomerAccount[]; siteSettings: SiteSettings; posts: ContentPost[]; subscribers: NewsletterSubscriber[]; campaigns: CampaignDraft[]; carts: AbandonedCart[]; passwordResets: PasswordReset[] };
+type Store = { mercadolibre?: MlConnection; mlSettings?: MlSettings; reviews?: Review[]; testimonials?: Testimonial[]; books: Book[]; orders: AdminOrder[]; restockRequests: RestockRequest[]; coupons: RewardCoupon[]; promotionCoupons: PromotionCoupon[]; accounts: CustomerAccount[]; siteSettings: SiteSettings; posts: ContentPost[]; subscribers: NewsletterSubscriber[]; campaigns: CampaignDraft[]; carts: AbandonedCart[]; passwordResets: PasswordReset[] };
 
 // Envío gratis desde $500 activo por defecto (decisión de la dueña, dic 2026); se puede apagar o cambiar en Promociones.
 export const defaultShippingSettings: ShippingSettings = { freeEnabled: true, freeThreshold: 500 };
@@ -365,6 +366,8 @@ function migrateStore(store: Store): Store {
   store.campaigns ||= [];
   store.carts ||= [];
   store.passwordResets ||= [];
+  store.reviews ||= [];
+  store.testimonials ||= [];
   store.books ||= [];
   store.orders ||= [];
   store.books = store.books.map((book) => {
@@ -1010,6 +1013,69 @@ export async function deleteBooks(ids: string[]) {
   }
   return { deleted, kept };
 }
+// ---- Reseñas de compradores verificados y testimonios ----
+/** Pedidos que cuentan como compra verificada: pagados, no cancelados y ya enviados o entregados. */
+const verifiedPurchase = (order: AdminOrder) => order.paymentStatus === "Pagado" && order.status !== "Cancelado" && (order.status === "Enviado" || order.status === "Entregado");
+
+/** Libros que esta cuenta compró y aún puede reseñar (o corregir mientras su reseña no esté aprobada). */
+export async function getReviewableBooks(email: string) {
+  const normalized = email.trim().toLowerCase();
+  const store = await readStore({ orders: { emails: [normalized] } });
+  const bought = new Map<string, { bookId: string; orderId: string; title: string }>();
+  for (const order of store.orders) if (order.email.toLowerCase() === normalized && verifiedPurchase(order)) for (const item of order.items) if (item.bookId && !bought.has(item.bookId)) bought.set(item.bookId, { bookId: item.bookId, orderId: order.id, title: item.title });
+  const mine = (store.reviews || []).filter((review) => review.email === normalized);
+  return [...bought.values()].map((entry) => ({ ...entry, review: mine.find((review) => review.bookId === entry.bookId) || null }));
+}
+
+/** Guarda la reseña como pendiente de moderación. Solo si la cuenta compró el libro; una reseña por libro y cuenta. */
+async function submitReviewImpl(input: { email: string; name: string; bookId: string; rating: number; title?: string; body: string }) {
+  const email = input.email.trim().toLowerCase();
+  const store = await readStore({ orders: { emails: [email] }, books: { ids: [input.bookId] } });
+  const order = store.orders.find((item) => item.email.toLowerCase() === email && verifiedPurchase(item) && item.items.some((line) => line.bookId === input.bookId));
+  if (!order) throw new Error("Solo pueden opinar quienes compraron este libro en la tienda y ya lo recibieron.");
+  if (!store.books.some((book) => book.id === input.bookId)) throw new Error("Ese libro ya no está en el catálogo.");
+  store.reviews ||= [];
+  const existing = store.reviews.find((review) => review.email === email && review.bookId === input.bookId);
+  const now = new Date().toISOString();
+  if (existing?.status === "aprobada") throw new Error("Ya publicaste tu reseña de este libro. Gracias.");
+  const review: Review = { id: existing?.id || randomUUID(), bookId: input.bookId, orderId: order.id, email, displayName: publicName(input.name), rating: input.rating, ...(input.title ? { title: input.title } : {}), body: input.body, status: "pendiente", createdAt: existing?.createdAt || now, ...(existing ? { updatedAt: now } : {}) };
+  if (existing) store.reviews[store.reviews.indexOf(existing)] = review; else store.reviews.unshift(review);
+  await save(store);
+  return review;
+}
+async function moderateReviewImpl(id: string, changes: { status?: ReviewStatus; reply?: string | null }) {
+  const store = await readStore(MAIN); const review = (store.reviews || []).find((item) => item.id === id);
+  if (!review) throw new Error("No encontramos esa reseña.");
+  if (changes.status) { review.status = changes.status; review.moderatedAt = new Date().toISOString(); }
+  if (changes.reply !== undefined) { const reply = (changes.reply || "").trim().slice(0, REVIEW_LIMITS.reply); if (reply) review.reply = reply; else delete review.reply; }
+  await save(store); return review;
+}
+async function deleteReviewImpl(id: string) {
+  const store = await readStore(MAIN); const before = (store.reviews || []).length;
+  store.reviews = (store.reviews || []).filter((item) => item.id !== id);
+  if (store.reviews.length === before) throw new Error("No encontramos esa reseña.");
+  await save(store);
+}
+const toPublic = (review: Review): PublicReview => ({ id: review.id, displayName: review.displayName, rating: review.rating, ...(review.title ? { title: review.title } : {}), body: review.body, createdAt: review.createdAt, ...(review.reply ? { reply: review.reply } : {}) });
+/** Reseñas aprobadas de un libro, sin datos privados. */
+export async function getApprovedReviews(bookId: string) {
+  return ((await readStore(MAIN)).reviews || []).filter((review) => review.bookId === bookId && review.status === "aprobada").sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(toPublic);
+}
+
+async function saveTestimonialImpl(input: { id?: string; quote: string; author: string; role?: string; visible: boolean }) {
+  const quote = input.quote.trim().slice(0, REVIEW_LIMITS.quote); const author = input.author.trim().slice(0, REVIEW_LIMITS.author); const role = input.role?.trim().slice(0, REVIEW_LIMITS.role);
+  if (quote.length < 10 || author.length < 2) throw new Error("Escribe el testimonio y el nombre de quien lo dio.");
+  const store = await readStore(MAIN); store.testimonials ||= [];
+  const existing = input.id ? store.testimonials.find((item) => item.id === input.id) : undefined;
+  const testimonial: Testimonial = { id: existing?.id || randomUUID(), quote, author, ...(role ? { role } : {}), visible: Boolean(input.visible), createdAt: existing?.createdAt || new Date().toISOString() };
+  if (existing) store.testimonials[store.testimonials.indexOf(existing)] = testimonial; else store.testimonials.unshift(testimonial);
+  await save(store); return testimonial;
+}
+async function deleteTestimonialImpl(id: string) {
+  const store = await readStore(MAIN); store.testimonials = (store.testimonials || []).filter((item) => item.id !== id); await save(store);
+}
+export async function getVisibleTestimonials() { return ((await readStore(MAIN)).testimonials || []).filter((item) => item.visible); }
+
 async function touchMlPollImpl(iso: string) { const store = await readStore(MAIN); if (!store.mercadolibre) return; store.mercadolibre.lastOrderPollAt = iso; await save(store); }
 async function linkBooksToMlImpl(links: { bookId: string; itemId: string; isbn?: string; stock?: number }[]) {
   const store = await readStore({ books: { ids: links.map((link) => link.bookId), mlItemIds: links.map((link) => link.itemId) } }); let linked = 0;
@@ -1115,6 +1181,11 @@ export async function purgeRateLimits() {
   if (!process.env.DATABASE_URL) return;
   await ensureSchema(); await sqlClient().query("DELETE FROM eldivan_rate_limits WHERE window_start < now() - interval '1 day'");
 }
+export const submitReview = writer(submitReviewImpl);
+export const moderateReview = writer(moderateReviewImpl);
+export const deleteReview = writer(deleteReviewImpl);
+export const saveTestimonial = writer(saveTestimonialImpl);
+export const deleteTestimonial = writer(deleteTestimonialImpl);
 export const saveMlConnection = writer(saveMlConnectionImpl);
 export const rotateMlTokens = writer(rotateMlTokensImpl);
 export const touchMlPoll = writer(touchMlPollImpl);

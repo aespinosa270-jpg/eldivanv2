@@ -10,6 +10,6 @@ export default async function AdministrationPage({ searchParams }: { searchParam
   const params = await searchParams;
   if (!signedIn) return <AdminLogin error={params.error} />;
   const snapshot = await getAdminSnapshot();
-  return <AdminDashboard initialBooks={snapshot.books} initialOrders={snapshot.orders} initialCustomers={snapshot.customers} restockRequests={snapshot.restockRequests} initialCoupons={snapshot.coupons} promotionCoupons={snapshot.promotionCoupons} siteSettings={snapshot.siteSettings} posts={snapshot.posts} initialSubscribers={snapshot.subscribers} initialCampaigns={snapshot.campaigns} initialCarts={snapshot.carts} mlFlag={params.ml} newIsbn={params.nuevoIsbn?.replace(/[^0-9Xx-]/g, "").slice(0, 17) || undefined} />;
+  return <AdminDashboard initialBooks={snapshot.books} initialOrders={snapshot.orders} initialCustomers={snapshot.customers} restockRequests={snapshot.restockRequests} initialCoupons={snapshot.coupons} promotionCoupons={snapshot.promotionCoupons} siteSettings={snapshot.siteSettings} posts={snapshot.posts} initialSubscribers={snapshot.subscribers} initialCampaigns={snapshot.campaigns} initialCarts={snapshot.carts} reviews={snapshot.reviews || []} testimonials={snapshot.testimonials || []} mlFlag={params.ml} newIsbn={params.nuevoIsbn?.replace(/[^0-9Xx-]/g, "").slice(0, 17) || undefined} />;
 }
 

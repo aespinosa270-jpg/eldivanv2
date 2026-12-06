@@ -4,10 +4,13 @@ import { notFound } from "next/navigation";
 import BookGallery from "@/components/book-gallery";
 import BookPurchase from "@/components/book-purchase";
 import ProductCard from "@/components/product-card";
+import BookReviews from "@/components/reviews/book-reviews";
 import StoreShell from "@/components/store-shell";
 import TrustStrip from "@/components/trust-strip";
 import { Badge } from "@/components/ui/badge";
-import { getCatalogBooks } from "@/lib/admin-data";
+import { getApprovedReviews, getCatalogBooks, getReviewableBooks } from "@/lib/admin-data";
+import { getSignedInCustomer } from "@/lib/customer-auth";
+import { ratingSummary } from "@/lib/reviews";
 import { relatedBooks } from "@/lib/catalog";
 import { catalogHref } from "@/lib/catalog-links";
 import { siteUrl } from "@/lib/site";
@@ -27,13 +30,20 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
   const book = books.find((item) => item.slug === slug);
   if (!book) notFound();
   const related = relatedBooks(book, books);
+  const [reviews, customer] = await Promise.all([getApprovedReviews(book.id), getSignedInCustomer()]);
+  const reviewable = customer ? (await getReviewableBooks(customer.email)).find((entry) => entry.bookId === book.id) : undefined;
+  const viewer = !customer ? { state: "anonimo" as const } : reviewable ? { state: "puede" as const, review: reviewable.review } : { state: "sin-compra" as const };
+  const rating = ratingSummary(reviews);
   const primaryTopic = book.theoreticalOrientations[0]
     ? { label: book.theoreticalOrientations[0], href: catalogHref({ corriente: book.theoreticalOrientations[0] }) }
     : book.clinicalTopics[0] ? { label: book.clinicalTopics[0], href: catalogHref({ tema: book.clinicalTopics[0] }) }
     : book.lifeStages[0] ? { label: book.lifeStages[0], href: catalogHref({ etapa: book.lifeStages[0] }) } : null;
 
   // Datos estructurados para que los buscadores muestren precio y disponibilidad.
-  const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@type": "Book", name: book.title, ...(book.author ? { author: { "@type": "Person", name: book.author } } : {}), ...(book.publisher ? { publisher: { "@type": "Organization", name: book.publisher } } : {}), ...(book.year ? { datePublished: String(book.year) } : {}), image: book.coverImage, ...(book.isbn ? { isbn: book.isbn } : {}), ...(book.pages ? { numberOfPages: book.pages } : {}), ...(book.language ? { inLanguage: book.language } : {}), offers: { "@type": "Offer", url: `${siteUrl()}/libro/${book.slug}`, priceCurrency: "MXN", price: book.price, availability: book.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" } }).replace(/</g, "\\u003c");
+  const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@type": "Book", name: book.title, ...(book.author ? { author: { "@type": "Person", name: book.author } } : {}), ...(book.publisher ? { publisher: { "@type": "Organization", name: book.publisher } } : {}), ...(book.year ? { datePublished: String(book.year) } : {}), image: book.coverImage, ...(book.isbn ? { isbn: book.isbn } : {}), ...(book.pages ? { numberOfPages: book.pages } : {}), ...(book.language ? { inLanguage: book.language } : {}),
+    // Solo reseñas reales y aprobadas; sin reseñas no se publica calificación.
+    ...(rating ? { aggregateRating: { "@type": "AggregateRating", ratingValue: rating.average, reviewCount: rating.count, bestRating: 5, worstRating: 1 }, review: reviews.slice(0, 5).map((review) => ({ "@type": "Review", author: { "@type": "Person", name: review.displayName }, datePublished: review.createdAt.slice(0, 10), reviewBody: review.body, reviewRating: { "@type": "Rating", ratingValue: review.rating, bestRating: 5 } })) } : {}),
+    offers: { "@type": "Offer", url: `${siteUrl()}/libro/${book.slug}`, priceCurrency: "MXN", price: book.price, availability: book.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" } }).replace(/</g, "\\u003c");
 
   const specs = [
     // Libros importados de Mercado Libre pueden llegar sin autor, editorial o año hasta que se completen.
@@ -105,6 +115,8 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
                 ))}
               </dl>
             </section>
+
+            <BookReviews bookId={book.id} reviews={reviews} viewer={viewer} />
 
             {tags.length > 0 && (
               <section aria-labelledby="temas">

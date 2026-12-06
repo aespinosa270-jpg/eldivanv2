@@ -5,7 +5,8 @@ import Hero from "@/components/hero";
 import Newsletter from "@/components/newsletter";
 import PromotionBanner from "@/components/promotion-banner";
 import StoreShell from "@/components/store-shell";
-import { getCatalogBooks, getPublishedPosts, getSiteSettings } from "@/lib/admin-data";
+import Testimonials from "@/components/testimonials";
+import { getCatalogBooks, getPublishedPosts, getSiteSettings, getVisibleTestimonials } from "@/lib/admin-data";
 import { catalogHref } from "@/lib/catalog-links";
 import { byNewest } from "@/lib/novelty";
 
@@ -14,7 +15,7 @@ export const dynamic = "force-dynamic";
 const childhood = ["Bebés y primera infancia", "Infancia", "Adolescencia"];
 
 export default async function Home() {
-  const [books, settings, posts] = await Promise.all([getCatalogBooks(), getSiteSettings(), getPublishedPosts()]);
+  const [books, settings, posts, testimonials] = await Promise.all([getCatalogBooks(), getSiteSettings(), getPublishedPosts(), getVisibleTestimonials()]);
   const inStockFirst = [...books].sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0));
   // Novedades automáticas: lo último que se dio de alta primero (getCatalogBooks ya apagó las marcas vencidas).
   const newBooks = inStockFirst.filter((book) => book.isNew).sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0) || byNewest(a, b));
@@ -31,6 +32,7 @@ export default async function Home() {
       <ExploreTopics books={books} />
       <BookShelf id="infancia" title="Infancia y adolescencia" description="Clínica, desarrollo, vínculos y problemáticas actuales." books={childhoodBooks} href={catalogHref({ etapa: "Infancia" })} />
       <EditorialUpdates posts={posts} />
+      <Testimonials items={testimonials} />
       <Newsletter />
     </StoreShell>
   );

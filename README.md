@@ -84,6 +84,10 @@ Si una compra no envió correos, la bitácora dice en cuál de estos pasos se qu
 - **Almacenamiento:** libros (`eldivan_books`) y pedidos (`eldivan_orders`) viven en tablas propias, una fila por registro con su versión; cupones, cuentas, ajustes y campañas siguen en un documento JSON (`eldivan_app_store`). Cada operación lee solo las filas que necesita y guarda solo las que cambiaron, en una transacción con control de versión por fila. La primera vez que arranca con una base anterior, mueve sola los libros y pedidos del documento a sus tablas (idempotente).
 
 
+## Funciones de la tienda
+
+Estadísticas, boletín con doble confirmación, WhatsApp y redes, contacto, banners con plantillas, novedades automáticas y reseñas verificadas: ver [docs/funciones.md](docs/funciones.md).
+
 ## Mercado Libre
 
 La tienda y Mercado Libre comparten una sola existencia por libro.
