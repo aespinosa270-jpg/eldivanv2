@@ -90,9 +90,10 @@ La tienda y Mercado Libre comparten una sola existencia por libro.
 
 - **Stock del sitio → ML:** cuando se vende, se cancela o se edita el stock aquí, se actualiza `available_quantity` de la publicación vinculada. Si llega a 0, ML pausa la publicación sola.
 - **Ventas de ML → sitio:** cada venta pagada llega por notificación (`orders_v2`), se registra como pedido `ML-<id>` y baja el stock. Si se cancela en ML, el stock regresa. Un cron diario revisa los últimos 3 días por si falló alguna notificación.
-- **Vincular:** en `/administracion` → Mercado Libre → *Buscar coincidencias*. Empareja por ISBN, luego por SKU (`seller_custom_field`) y luego por título idéntico; tú confirmas antes de aplicar. También puedes pegar el ID `MLM…` en la ficha del libro.
-- **Precio:** no se toca salvo que pongas `ML_SYNC_PRICE=true`.
+- **Importar el catálogo:** en `/administracion` → Mercado Libre → *Revisar catálogo*. Lee todas las publicaciones activas y pausadas (sin el tope de 1,000) y las separa en: para **vincular** con libros que ya existen (por ISBN, SKU o título idéntico; tú confirmas), para **importar** como libros nuevos (con fotos, descripción, ISBN y existencias de ML; por tandas con barra de avance), **solo ML** (las usadas, o las que marques) y libros de la tienda que **no están en ML** (para borrar productos de prueba).
+- **Usados:** se quedan solo en Mercado Libre de forma automática. Cualquier publicación se puede marcar «solo ML» o incluir aunque sea usada. Un libro vinculado puede dejar de sincronizar existencias sin desvincularse.
+- **Precio:** el de Mercado Libre nunca se toca. Opcional (apagado por defecto, decisión pendiente según la política de ML): precio de la tienda = precio de ML − X %, general o por libro. Un precio editado a mano en la ficha queda como «manual» y la regla no lo cambia.
 - Los pedidos de ML no tienen correo del comprador (ML no lo entrega): no reciben correos ni cuentan para cupones de lealtad. La guía y el envío se gestionan en Mercado Libre.
 - No crea publicaciones nuevas: asume que ya existen en ML.
 
-Configuración: ver el bloque *Mercado Libre* de `.env.example`.
+Guía completa (puesta en marcha, importación, precios y cómo probar): [docs/mercadolibre.md](docs/mercadolibre.md). Configuración: bloque *Mercado Libre* de `.env.example`.

@@ -259,3 +259,7 @@
 .admin-book-table-title>img,.admin-book-table-placeholder{width:34px;height:44px;flex:none;object-fit:contain;background:#f7f3ec;border:1px solid #eee8df;border-radius:2px}
 .admin-book-table-placeholder{display:grid;place-items:center;background:#1d2e4b;color:#d8c9b3;font:20px Georgia}
 .admin-book-table-title>span:last-child{display:grid;gap:3px}
+
+/* Mercado Libre: el ID de la publicación y las notas van debajo del título. */
+.admin-ml .admin-table td small{display:block;margin-top:3px;color:#939aa4;font-size:9px}
+.admin-ml fieldset label{font-size:11px;color:#55606e}

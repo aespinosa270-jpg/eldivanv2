@@ -9,7 +9,7 @@ type Event = { id: string; at: string; source: string; level: "info" | "warn" | 
 type Data = { integrations: Integration[]; events: Event[]; eventsError?: string };
 
 const levelColor = { info: "#2c6a43", warn: "#875610", error: "#a12c2c" } as const;
-const sources = ["todas", "pagos", "correo", "facturas", "envios", "mercadolibre", "inventario", "cron"];
+const sources = ["todas", "pagos", "correo", "facturas", "envios", "mercadolibre", "inventario", "catalogo", "cron"];
 const when = (iso: string) => new Intl.DateTimeFormat("es-MX", { dateStyle: "short", timeStyle: "medium", timeZone: "America/Mexico_City" }).format(new Date(iso));
 
 export default function AdminDiagnostics() {

@@ -33,12 +33,13 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
     : book.lifeStages[0] ? { label: book.lifeStages[0], href: catalogHref({ etapa: book.lifeStages[0] }) } : null;
 
   // Datos estructurados para que los buscadores muestren precio y disponibilidad.
-  const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@type": "Book", name: book.title, author: { "@type": "Person", name: book.author }, publisher: { "@type": "Organization", name: book.publisher }, datePublished: String(book.year), image: book.coverImage, ...(book.isbn ? { isbn: book.isbn } : {}), ...(book.pages ? { numberOfPages: book.pages } : {}), ...(book.language ? { inLanguage: book.language } : {}), offers: { "@type": "Offer", url: `${siteUrl()}/libro/${book.slug}`, priceCurrency: "MXN", price: book.price, availability: book.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" } }).replace(/</g, "\\u003c");
+  const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@type": "Book", name: book.title, ...(book.author ? { author: { "@type": "Person", name: book.author } } : {}), ...(book.publisher ? { publisher: { "@type": "Organization", name: book.publisher } } : {}), ...(book.year ? { datePublished: String(book.year) } : {}), image: book.coverImage, ...(book.isbn ? { isbn: book.isbn } : {}), ...(book.pages ? { numberOfPages: book.pages } : {}), ...(book.language ? { inLanguage: book.language } : {}), offers: { "@type": "Offer", url: `${siteUrl()}/libro/${book.slug}`, priceCurrency: "MXN", price: book.price, availability: book.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" } }).replace(/</g, "\\u003c");
 
   const specs = [
-    { label: "Autor", value: <Link href={catalogHref({ autor: book.author })} className="-my-3 inline-flex min-h-11 items-center text-accent underline-offset-2 hover:underline">{book.author}</Link> },
-    { label: "Editorial", value: <Link href={catalogHref({ editorial: book.publisher })} className="-my-3 inline-flex min-h-11 items-center text-accent underline-offset-2 hover:underline">{book.publisher}</Link> },
-    { label: "Año", value: book.year },
+    // Libros importados de Mercado Libre pueden llegar sin autor, editorial o año hasta que se completen.
+    !book.author ? null : { label: "Autor", value: <Link href={catalogHref({ autor: book.author })} className="-my-3 inline-flex min-h-11 items-center text-accent underline-offset-2 hover:underline">{book.author}</Link> },
+    !book.publisher ? null : { label: "Editorial", value: <Link href={catalogHref({ editorial: book.publisher })} className="-my-3 inline-flex min-h-11 items-center text-accent underline-offset-2 hover:underline">{book.publisher}</Link> },
+    book.year ? { label: "Año", value: book.year } : null,
     book.pages ? { label: "Páginas", value: book.pages } : null,
     book.isbn ? { label: "ISBN", value: book.isbn } : null,
     book.language ? { label: "Idioma", value: book.language } : null,
@@ -76,8 +77,8 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
               {book.isNew && <Badge tone="accent">Novedad</Badge>}
               <h1 className="text-display">{book.title}</h1>
               <p className="text-lg text-muted">
-                <Link href={catalogHref({ autor: book.author })} className="inline-flex min-h-11 items-center text-ink underline-offset-2 hover:underline">{book.author}</Link>
-                <span aria-hidden="true"> · </span>{book.publisher}, {book.year}
+                {book.author && <Link href={catalogHref({ autor: book.author })} className="inline-flex min-h-11 items-center text-ink underline-offset-2 hover:underline">{book.author}</Link>}
+                {book.author && (book.publisher || book.year > 0) && <span aria-hidden="true"> · </span>}{[book.publisher, book.year || null].filter(Boolean).join(", ")}
               </p>
             </header>
 
