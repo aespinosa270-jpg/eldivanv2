@@ -73,8 +73,11 @@ describe("parcels and quotes", () => {
 describe("free shipping from a threshold", () => {
   beforeEach(() => { vi.restoreAllMocks(); for (const k of ["error", "warn", "info"] as const) vi.spyOn(console, k).mockImplementation(() => {}); });
 
-  it("is off by default: shipping is charged", async () => {
-    const { order } = await setup();
+  it("is on by default from $500, and the owner can turn it off", async () => {
+    const { order, data } = await setup();
+    expect((await order(1)).shippingCost).toBe(120.5); // $300 < $500
+    expect((await order(2)).shippingCost).toBe(0);     // $600 ≥ $500
+    await data.saveSiteSettings({ ...(await data.getSiteSettings()), shipping: { freeEnabled: false, freeThreshold: 500 } });
     expect((await order(2)).shippingCost).toBe(120.5);
   });
   it("charges $0 shipping at or above the threshold, counted after coupon discounts", async () => {

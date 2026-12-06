@@ -33,7 +33,7 @@ async function setup() {
   const data = await import("@/lib/admin-data");
   const flow = await import("@/lib/order-flow");
   const mp = await import("@/lib/mercadopago");
-  const book = await data.saveBook({ slug: "l", title: "L", author: "A", publisher: "P", description: "d", price: 250.5, year: 2026, stock: 5, available: true, isNew: false, lifeStages: [], clinicalTopics: [], theoreticalOrientations: [] });
+  const book = await data.saveBook({ slug: "l", title: "L", author: "A", publisher: "P", description: "d", price: 200.5, year: 2026, stock: 5, available: true, isNew: false, lifeStages: [], clinicalTopics: [], theoreticalOrientations: [] });
   const order = await data.createCheckoutOrder({ name: "Ana María López", email: "ana@example.com", shipTo: address, shipping: { cost: 99, provider: "DHL", service: "X" }, items: [{ bookId: book.id, quantity: 2 }] });
   return { data, flow, mp, fake, order, book };
 }
@@ -49,9 +49,9 @@ describe("Orders API request body", () => {
   it("charges the server total, never an amount sent by the browser", async () => {
     const { mp, order } = await setup();
     const body = mp.buildMpOrderBody(order, "credit_card", { token: "tok_12345678", payment_method_id: "visa", installments: 3, transaction_amount: 1 } as never);
-    expect(order.total).toBe(600);
-    expect(body).toMatchObject({ type: "online", processing_mode: "automatic", total_amount: "600.00", external_reference: order.id, payer: { email: "ana@example.com", first_name: "Ana", last_name: "María López" } });
-    expect(body.transactions.payments[0]).toEqual({ amount: "600.00", payment_method: { id: "visa", type: "credit_card", token: "tok_12345678", installments: 3 } });
+    expect(order.total).toBe(500); // 2 × 200.50 + 99 de envío (401 < 500: sin envío gratis)
+    expect(body).toMatchObject({ type: "online", processing_mode: "automatic", total_amount: "500.00", external_reference: order.id, payer: { email: "ana@example.com", first_name: "Ana", last_name: "María López" } });
+    expect(body.transactions.payments[0]).toEqual({ amount: "500.00", payment_method: { id: "visa", type: "credit_card", token: "tok_12345678", installments: 3 } });
   });
   it("builds OXXO, bank counter and SPEI payments with a 1-day expiration", async () => {
     const { mp, order } = await setup();

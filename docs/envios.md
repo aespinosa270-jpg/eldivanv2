@@ -15,12 +15,11 @@
 
 ## Envío gratis
 
-En **Administración → Promociones → Envío gratis**: activar y elegir el monto (por defecto $500).
+**Activo por defecto desde $500.** Se puede apagar o cambiar el monto en **Administración → Promociones → Envío gratis**.
 
 - Se aplica **en el servidor** al crear el pedido, sobre el total de libros **ya con descuento de cupón** (sin contar el envío).
-- Muestra la franja superior «Envío gratis en compras desde $500», la barra «Te faltan $X» en el carrito y el carrito lateral, y «Gratis» en las opciones de paquetería.
+- Muestra la franja debajo del encabezado «Envío gratis en compras desde $500», la barra «Te faltan $X» en el carrito y el carrito lateral, y «Gratis» en las opciones de paquetería.
 - La tienda paga la guía de esos pedidos.
-- **Viene apagado**: falta confirmar con la dueña quién absorbe el costo y el monto.
 
 ## Poner las credenciales (lo hace la dueña)
 

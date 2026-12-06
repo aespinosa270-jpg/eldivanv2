@@ -76,7 +76,8 @@ export type MlConnection = { userId: number; nickname: string; accessToken: stri
 export type MarketplaceOrderInput = { orderId: string; status: string; createdAt: string; customer: string; total: number; shippingId?: string; packId?: string; items: { itemId: string; title: string; quantity: number; unitPrice: number }[] };
 type Store = { mercadolibre?: MlConnection; books: Book[]; orders: AdminOrder[]; restockRequests: RestockRequest[]; coupons: RewardCoupon[]; promotionCoupons: PromotionCoupon[]; accounts: CustomerAccount[]; siteSettings: SiteSettings; posts: ContentPost[]; subscribers: NewsletterSubscriber[]; campaigns: CampaignDraft[]; carts: AbandonedCart[]; passwordResets: PasswordReset[] };
 
-export const defaultShippingSettings: ShippingSettings = { freeEnabled: false, freeThreshold: 500 };
+// Envío gratis desde $500 activo por defecto (decisión de la dueña, dic 2026); se puede apagar o cambiar en Promociones.
+export const defaultShippingSettings: ShippingSettings = { freeEnabled: true, freeThreshold: 500 };
 const defaultSiteSettings: SiteSettings = { shipping: defaultShippingSettings, promotion: { enabled: false, eyebrow: "PROMOCIÓN", title: "Una buena lectura te espera", description: "Explora novedades y títulos seleccionados por El Diván.", buttonLabel: "Ver catálogo", href: "/catalogo", palette: "navy" }, hero: { title: "El psicoanálisis tiene una biblioteca.", description: "Encuentra libros por etapa del desarrollo, tema clínico, orientación teórica, autor o editorial.", accent: "beige" } };
 
 const storePath = path.join(process.cwd(), "data", "admin-store.json");

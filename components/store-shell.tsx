@@ -7,8 +7,8 @@ import FreeShippingStrip from "@/components/free-shipping-strip";
 export default function StoreShell({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <FreeShippingStrip />
       <Header />
+      <FreeShippingStrip />
       <main id="contenido" tabIndex={-1} className={className ?? "flex-1"}>{children}</main>
       <Footer />
     </div>
