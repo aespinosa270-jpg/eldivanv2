@@ -9,7 +9,7 @@ import { neon } from "@neondatabase/serverless";
  * evento solo pasa mensajes legibles e identificadores (pedido, pago), jamás claves ni tokens.
  * Registrar nunca lanza errores: la bitácora no debe tumbar un cobro ni un webhook.
  */
-export type EventSource = "pagos" | "correo" | "facturas" | "envios" | "mercadolibre" | "inventario" | "cron";
+export type EventSource = "pagos" | "correo" | "facturas" | "envios" | "mercadolibre" | "inventario" | "catalogo" | "cron";
 export type EventLevel = "info" | "warn" | "error";
 export type IntegrationEvent = { id: string; at: string; source: EventSource; level: EventLevel; message: string; ref?: string };
 

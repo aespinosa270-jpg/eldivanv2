@@ -108,7 +108,7 @@ export function relatedBooks(book: Book, books: Book[], limit = 4) {
   const tags = new Set<string>([...book.theoreticalOrientations, ...book.clinicalTopics, ...book.lifeStages]);
   return books
     .filter((other) => other.id !== book.id)
-    .map((other) => ({ other, shared: [...other.theoreticalOrientations, ...other.clinicalTopics, ...other.lifeStages].filter((tag) => tags.has(tag)).length + (other.author === book.author ? 2 : 0) }))
+    .map((other) => ({ other, shared: [...other.theoreticalOrientations, ...other.clinicalTopics, ...other.lifeStages].filter((tag) => tags.has(tag)).length + (book.author && other.author === book.author ? 2 : 0) }))
     .filter(({ shared }) => shared > 0)
     .sort((a, b) => b.shared - a.shared || Number(b.other.stock > 0) - Number(a.other.stock > 0) || a.other.title.localeCompare(b.other.title, "es"))
     .slice(0, limit)

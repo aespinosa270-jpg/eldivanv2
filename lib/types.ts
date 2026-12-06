@@ -69,6 +69,12 @@ export type Book = {
   mlItemId?: string;
   /** Último stock/precio que sabemos que tiene Mercado Libre. Lo usa la sincronización para detectar diferencias. */
   mlSynced?: { stock: number; price?: number; at: string };
+  /** true = la publicación sigue vinculada pero sus existencias son independientes (no se sincronizan en ningún sentido). */
+  mlNoSync?: boolean;
+  /** Último precio visto en la publicación de Mercado Libre (solo lectura; ML no se modifica desde aquí). */
+  mlPrice?: number;
+  /** Regla de precio de este libro: ausente = general, null = manual, número = % menos que ML. Ver lib/ml-pricing.ts. */
+  mlDiscountPct?: number | null;
 
   lifeStages: LifeStage[];
   clinicalTopics: ClinicalTopic[];

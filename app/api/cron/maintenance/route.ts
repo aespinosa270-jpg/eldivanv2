@@ -1,11 +1,11 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
-import { claimAbandonedCartReminders, expireStaleOrders, purgeRateLimits } from "@/lib/admin-data";
+import { claimAbandonedCartReminders, expireStaleOrders, getMlSettings, purgeRateLimits } from "@/lib/admin-data";
 import { sendMail, templates } from "@/lib/email";
 import { notifyRestocks } from "@/lib/order-flow";
 import { retryPendingInvoices } from "@/lib/invoice-flow";
 import { refreshAllTracking, retryPendingShipments } from "@/lib/shipment-flow";
-import { mlConfigured, pollRecentMlOrders, reconcileMl } from "@/lib/mercadolibre";
+import { mlConfigured, pollRecentMlOrders, reconcileMl, syncPricesFromMl } from "@/lib/mercadolibre";
 import { logEvent, purgeOldEvents } from "@/lib/events";
 
 // Called once a day by Vercel Cron (see vercel.json). Vercel sends `Authorization: Bearer $CRON_SECRET`.
@@ -19,7 +19,10 @@ export async function GET(request: Request) {
   try {
     result.expiredOrders = (await expireStaleOrders(24)).length;
     if (mlConfigured()) {
-      try { result.mercadoLibre = { orders: await pollRecentMlOrders(3), stock: await reconcileMl() }; } // un fallo de ML no debe frenar el resto
+      try { // un fallo de ML no debe frenar el resto
+        const prices = (await getMlSettings()).pricing.enabled ? await syncPricesFromMl() : undefined; // la regla de precio sigue a ML una vez al día
+        result.mercadoLibre = { orders: await pollRecentMlOrders(3), stock: await reconcileMl(), ...(prices ? { prices } : {}) };
+      }
       catch (error) { await logEvent("mercadolibre", "error", `Sincronización diaria falló: ${error instanceof Error ? error.message : error}`); result.mercadoLibre = { error: true }; }
     }
     for (const cart of await claimAbandonedCartReminders(24)) {

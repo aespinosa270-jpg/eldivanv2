@@ -7,7 +7,8 @@ import { neon } from "@neondatabase/serverless";
 import { books as initialBooks } from "@/data/books";
 import type { Book } from "@/lib/types";
 import { freeShippingStatus } from "@/lib/free-shipping";
-import { isbnCandidates } from "@/lib/isbn";
+import { isbnCandidates, normalizeIsbn } from "@/lib/isbn";
+import { defaultMlPricing, sitePriceFromMl, validDiscount, type MlPricingRule } from "@/lib/ml-pricing";
 import type { Congress, CongressDetail, CongressLine, CongressSummary, InventoryBatchInput, InventoryBatchLine, InventoryBatchResult, InventoryBook, InventoryKind, InventoryLineError, InventoryMove } from "@/lib/inventory";
 
 export type OrderStatus = "Pendiente" | "Procesando" | "Enviado" | "Entregado" | "Cancelado";
@@ -72,9 +73,16 @@ export type NewsletterSubscriber = { id: string; email: string; name: string; co
 export type CampaignDraft = { id: string; name: string; kind: "novedades" | "promocion" | "carrito"; subject: string; preheader: string; body: string; status: "borrador" | "enviada"; createdAt: string; sentAt?: string; recipients?: number };
 export type AbandonedCart = { id: string; email: string; customer: string; items: { bookId: string; title: string; quantity: number; unitPrice: number }[]; total: number; updatedAt: string; status: "abierto" | "convertido" | "descartado"; reminderSentAt?: string };
 export type PasswordReset = { tokenHash: string; email: string; expiresAt: number };
+/**
+ * Ajustes de la integración con Mercado Libre. Viven aparte de la conexión para no perderse al desconectar.
+ * itemOverrides: "excluir" = publicación solo de ML (no se importa ni se vincula); "incluir" = se importa aunque sea usada.
+ * Sin override, las publicaciones usadas quedan excluidas.
+ */
+export type MlSettings = { itemOverrides: Record<string, "excluir" | "incluir">; pricing: MlPricingRule };
+export const defaultMlSettings = (): MlSettings => ({ itemOverrides: {}, pricing: { ...defaultMlPricing } });
 export type MlConnection = { userId: number; nickname: string; accessToken: string; refreshToken: string; expiresAt: number; connectedAt: string; lastOrderPollAt?: string };
 export type MarketplaceOrderInput = { orderId: string; status: string; createdAt: string; customer: string; total: number; shippingId?: string; packId?: string; items: { itemId: string; title: string; quantity: number; unitPrice: number }[] };
-type Store = { mercadolibre?: MlConnection; books: Book[]; orders: AdminOrder[]; restockRequests: RestockRequest[]; coupons: RewardCoupon[]; promotionCoupons: PromotionCoupon[]; accounts: CustomerAccount[]; siteSettings: SiteSettings; posts: ContentPost[]; subscribers: NewsletterSubscriber[]; campaigns: CampaignDraft[]; carts: AbandonedCart[]; passwordResets: PasswordReset[] };
+type Store = { mercadolibre?: MlConnection; mlSettings?: MlSettings; books: Book[]; orders: AdminOrder[]; restockRequests: RestockRequest[]; coupons: RewardCoupon[]; promotionCoupons: PromotionCoupon[]; accounts: CustomerAccount[]; siteSettings: SiteSettings; posts: ContentPost[]; subscribers: NewsletterSubscriber[]; campaigns: CampaignDraft[]; carts: AbandonedCart[]; passwordResets: PasswordReset[] };
 
 // Envío gratis desde $500 activo por defecto (decisión de la dueña, dic 2026); se puede apagar o cambiar en Promociones.
 export const defaultShippingSettings: ShippingSettings = { freeEnabled: true, freeThreshold: 500 };
@@ -471,6 +479,12 @@ async function saveBookImpl(input: Omit<Book, "id"> & { id?: string }) {
   const isbn = input.isbn === undefined ? previous?.isbn : input.isbn.trim() || undefined;
   const { mlSynced: _drop, ...rest } = input; void _drop;
   const book: Book = { ...rest, id, stock, available: stock > 0 };
+  // Datos de la integración que el editor no maneja: se conservan.
+  if (previous) {
+    for (const key of ["mlNoSync", "mlPrice", "mlDiscountPct"] as const) if (input[key] === undefined && previous[key] !== undefined) (book as Record<string, unknown>)[key] = previous[key];
+    // Un precio cambiado a mano en el editor deja de seguir la regla de Mercado Libre (no se sobrescribe después).
+    if (previous.mlItemId && Number(input.price) !== previous.price && input.mlDiscountPct === undefined) book.mlDiscountPct = null;
+  }
   if (isbn) book.isbn = isbn; else delete book.isbn;
   if (mlItemId) { book.mlItemId = mlItemId; if (previous?.mlSynced && previous.mlItemId === mlItemId) book.mlSynced = previous.mlSynced; } else delete book.mlItemId;
   const index = store.books.findIndex((item) => item.id === id);
@@ -895,6 +909,84 @@ async function rotateMlTokensImpl(previousRefreshToken: string, tokens: { access
   await save(store);
   return true;
 }
+export async function getMlSettings(): Promise<MlSettings> {
+  const stored = (await readStore(MAIN)).mlSettings;
+  return { ...defaultMlSettings(), ...stored, pricing: { ...defaultMlPricing, ...stored?.pricing } };
+}
+async function saveMlPricingImpl(pricing: MlPricingRule) {
+  if (typeof pricing.enabled !== "boolean" || !validDiscount(pricing.discountPct)) throw new Error("El porcentaje debe estar entre 0 y 50.");
+  const store = await readStore(MAIN); store.mlSettings = { ...defaultMlSettings(), ...store.mlSettings, pricing: { enabled: pricing.enabled, discountPct: pricing.discountPct } };
+  await save(store); return store.mlSettings.pricing;
+}
+async function setMlItemOverrideImpl(itemId: string, value: "excluir" | "incluir" | null) {
+  const store = await readStore(MAIN); const settings = { ...defaultMlSettings(), ...store.mlSettings };
+  const overrides = { ...settings.itemOverrides };
+  if (value) overrides[itemId] = value; else delete overrides[itemId];
+  store.mlSettings = { ...settings, itemOverrides: overrides }; await save(store);
+}
+/** Opciones de un libro vinculado: sincronizar o no sus existencias, y su regla de precio. */
+async function setBookMlOptionsImpl(bookId: string, options: { noSync?: boolean; discountPct?: number | null | "general" }) {
+  const store = await readStore({ books: { ids: [bookId] } }); const book = store.books.find((item) => item.id === bookId);
+  if (!book) throw new Error("No encontramos ese libro.");
+  if (options.noSync !== undefined) { if (options.noSync) book.mlNoSync = true; else { delete book.mlNoSync; delete book.mlSynced; } }
+  if (options.discountPct !== undefined) {
+    if (options.discountPct === "general") delete book.mlDiscountPct;
+    else if (options.discountPct === null || validDiscount(options.discountPct)) book.mlDiscountPct = options.discountPct;
+    else throw new Error("El porcentaje debe estar entre 0 y 50.");
+  }
+  await save(store); return book;
+}
+
+export type MlImportDraft = Omit<Book, "id" | "slug" | "price" | "available"> & { mlItemId: string; mlPrice: number };
+export type MlImportResult = { created: { id: string; title: string; itemId: string }[]; skipped: { itemId: string; title: string; reason: string }[] };
+const slugify = (value: string) => value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 80) || "libro";
+/**
+ * Da de alta en la tienda publicaciones de Mercado Libre. Nunca duplica: salta las que ya están vinculadas,
+ * las excluidas (solo ML) y las que comparten ISBN con un libro existente (esas se vinculan, no se importan).
+ */
+async function importMlBooksImpl(drafts: MlImportDraft[]): Promise<MlImportResult> {
+  const store = await readStore({ books: "all" }); const settings = { ...defaultMlSettings(), ...store.mlSettings };
+  const pricing = { ...defaultMlPricing, ...settings.pricing };
+  const slugs = new Set(store.books.map((book) => book.slug)); const linked = new Set(store.books.map((book) => book.mlItemId).filter(Boolean));
+  const isbns = new Set(store.books.map((book) => normalizeIsbn(book.isbn)).filter(Boolean));
+  const result: MlImportResult = { created: [], skipped: [] }; const now = new Date().toISOString();
+  for (const draft of drafts) {
+    const itemId = draft.mlItemId.trim().toUpperCase(); const isbn = normalizeIsbn(draft.isbn);
+    if (linked.has(itemId)) { result.skipped.push({ itemId, title: draft.title, reason: "Ya está en la tienda." }); continue; }
+    if (settings.itemOverrides[itemId] === "excluir") { result.skipped.push({ itemId, title: draft.title, reason: "Marcada como solo Mercado Libre." }); continue; }
+    if (isbn && isbns.has(isbn)) { result.skipped.push({ itemId, title: draft.title, reason: "Ya existe un libro con ese ISBN: vincúlalo en «Buscar coincidencias»." }); continue; }
+    let slug = slugify(draft.title); for (let n = 2; slugs.has(slug); n += 1) slug = `${slugify(draft.title).slice(0, 74)}-${n}`;
+    const stock = Math.max(0, Math.floor(Number(draft.stock) || 0));
+    const book: Book = { ...draft, id: randomUUID(), slug, mlItemId: itemId, stock, available: stock > 0, price: sitePriceFromMl(draft.mlPrice, pricing, undefined) ?? draft.mlPrice, mlSynced: { stock, at: now } };
+    if (!book.isbn) delete book.isbn;
+    store.books.unshift(book); slugs.add(slug); linked.add(itemId); if (isbn) isbns.add(isbn);
+    result.created.push({ id: book.id, title: book.title, itemId });
+  }
+  if (result.created.length) await save(store);
+  return result;
+}
+/** Guarda el precio actual de ML de los libros vinculados y, si la regla está activa, recalcula el precio de la tienda. */
+async function refreshMlPricesImpl(prices: { itemId: string; price: number }[]) {
+  const store = await readStore({ books: { mlItemIds: prices.map((entry) => entry.itemId) } }); const settings = { ...defaultMlSettings(), ...store.mlSettings };
+  const pricing = { ...defaultMlPricing, ...settings.pricing }; let seen = 0; let repriced = 0;
+  for (const { itemId, price } of prices) {
+    const book = store.books.find((item) => item.mlItemId === itemId);
+    if (!book || !(price > 0)) continue;
+    book.mlPrice = price; seen += 1;
+    const next = sitePriceFromMl(price, pricing, book.mlDiscountPct);
+    if (next !== undefined && next !== book.price) { book.price = next; repriced += 1; }
+  }
+  await save(store);
+  return { seen, repriced };
+}
+/** Borra varios libros de una vez (p. ej. productos de prueba). Los que aparecen en pedidos no se borran. */
+export async function deleteBooks(ids: string[]) {
+  const deleted: string[] = []; const kept: { id: string; reason: string }[] = [];
+  for (const id of [...new Set(ids)].slice(0, 500)) {
+    try { await deleteBook(id); deleted.push(id); } catch (error) { kept.push({ id, reason: error instanceof Error ? error.message : "No se pudo borrar." }); }
+  }
+  return { deleted, kept };
+}
 async function touchMlPollImpl(iso: string) { const store = await readStore(MAIN); if (!store.mercadolibre) return; store.mercadolibre.lastOrderPollAt = iso; await save(store); }
 async function linkBooksToMlImpl(links: { bookId: string; itemId: string; isbn?: string; stock?: number }[]) {
   const store = await readStore({ books: { ids: links.map((link) => link.bookId), mlItemIds: links.map((link) => link.itemId) } }); let linked = 0;
@@ -928,7 +1020,7 @@ async function upsertMarketplaceOrderImpl(input: MarketplaceOrderInput) {
   let unmatched = false;
   const items = input.items.map((line) => {
     const book = store.books.find((entry) => entry.mlItemId === line.itemId);
-    if (book) { book.stock = Math.max(0, book.stock - line.quantity); book.available = book.stock > 0; } else unmatched = true;
+    if (book && !book.mlNoSync) { book.stock = Math.max(0, book.stock - line.quantity); book.available = book.stock > 0; } else if (!book) unmatched = true;
     return { bookId: book?.id ?? "", title: book?.title ?? line.title, quantity: line.quantity, unitPrice: line.unitPrice };
   });
   const order: AdminOrder = {
@@ -1004,6 +1096,11 @@ export const rotateMlTokens = writer(rotateMlTokensImpl);
 export const touchMlPoll = writer(touchMlPollImpl);
 export const linkBooksToMl = writer(linkBooksToMlImpl);
 export const markMlSynced = writer(markMlSyncedImpl);
+export const saveMlPricing = writer(saveMlPricingImpl);
+export const setMlItemOverride = writer(setMlItemOverrideImpl);
+export const setBookMlOptions = writer(setBookMlOptionsImpl);
+export const importMlBooks = writer(importMlBooksImpl);
+export const refreshMlPrices = writer(refreshMlPricesImpl);
 export const upsertMarketplaceOrder = writer(upsertMarketplaceOrderImpl);
 export const adjustBookStock = writer(adjustBookStockImpl);
 

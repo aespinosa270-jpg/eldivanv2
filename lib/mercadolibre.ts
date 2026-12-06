@@ -1,7 +1,7 @@
 import "server-only";
 import { after } from "next/server";
 import { normalizeIsbn } from "@/lib/isbn";
-import { getCatalogBooks, getMlConnection, markMlSynced, rotateMlTokens, saveMlConnection, touchMlPoll, upsertMarketplaceOrder, type MlConnection } from "@/lib/admin-data";
+import { getCatalogBooks, getMlConnection, markMlSynced, refreshMlPrices, rotateMlTokens, saveMlConnection, touchMlPoll, upsertMarketplaceOrder, type MlConnection, type MlImportDraft, type MlSettings } from "@/lib/admin-data";
 import { siteUrl } from "@/lib/site";
 import type { Book } from "@/lib/types";
 import { logEvent } from "@/lib/events";
@@ -74,30 +74,46 @@ export async function mlFetch<T>(path: string, init: RequestInit = {}, retry = t
 // ---------------------------------------------------------------- Publicaciones
 
 export type MlItem = {
-  id: string; title: string; price: number; available_quantity: number; status: string; permalink?: string;
-  seller_custom_field?: string | null; attributes?: { id: string; value_name?: string | null }[];
+  id: string; title: string; price: number; available_quantity: number; status: string; permalink?: string; condition?: string; seller_id?: number;
+  thumbnail?: string; pictures?: { secure_url?: string; url?: string }[];
+  seller_custom_field?: string | null; attributes?: { id: string; name?: string; value_name?: string | null }[];
 };
 
+/**
+ * Todas las publicaciones activas y pausadas de la cuenta (una tienda en vacaciones tiene sus publicaciones pausadas).
+ * Usa la búsqueda por scroll de Mercado Libre, que no tiene el tope de 1,000 resultados de la búsqueda normal.
+ */
 async function listItemIds(userId: number) {
   const ids = new Set<string>();
   for (const status of ["active", "paused"]) {
-    for (let offset = 0; offset < 1000; offset += 100) { // el buscador admite hasta 1,000 por consulta
-      const page = await mlFetch<{ results: string[]; paging?: { total: number } }>(`/users/${userId}/items/search?status=${status}&limit=100&offset=${offset}`);
-      page.results.forEach((id) => ids.add(id));
-      if (page.results.length < 100 || offset + 100 >= (page.paging?.total ?? 0)) break;
+    let scrollId = "";
+    for (let page = 0; page < 300; page += 1) { // 300 × 100 = 30,000 publicaciones como tope de seguridad
+      const params = new URLSearchParams({ search_type: "scan", status, limit: "100", ...(scrollId ? { scroll_id: scrollId } : {}) });
+      const result = await mlFetch<{ results: string[]; scroll_id?: string }>(`/users/${userId}/items/search?${params}`);
+      result.results.forEach((id) => ids.add(id));
+      if (!result.results.length || !result.scroll_id) break;
+      scrollId = result.scroll_id;
     }
   }
   return [...ids];
 }
+/** Ejecuta tareas con un máximo de peticiones simultáneas a Mercado Libre. */
+async function pool<T, R>(values: T[], size: number, task: (value: T) => Promise<R>) {
+  const results: R[] = new Array(values.length); let next = 0;
+  await Promise.all(Array.from({ length: Math.min(size, values.length) }, async () => { while (next < values.length) { const index = next++; results[index] = await task(values[index]); } }));
+  return results;
+}
+const ITEM_FIELDS = "id,title,price,available_quantity,status,permalink,condition,seller_id,thumbnail,pictures,seller_custom_field,attributes";
+/** Lee publicaciones por ID (de 20 en 20, como permite la API). */
+export async function fetchItemsByIds(ids: string[]): Promise<MlItem[]> {
+  const chunks: string[][] = []; for (let i = 0; i < ids.length; i += 20) chunks.push(ids.slice(i, i + 20));
+  const pages = await pool(chunks, 4, (chunk) => mlFetch<{ code: number; body: MlItem }[]>(`/items?ids=${chunk.join(",")}&attributes=${ITEM_FIELDS}`));
+  return pages.flat().filter((entry) => entry.code === 200 && entry.body).map((entry) => entry.body);
+}
 export async function fetchSellerItems(): Promise<MlItem[]> {
   const connection = await getMlConnection();
   if (!connection) throw new Error("Mercado Libre no está conectado.");
-  const ids = await listItemIds(connection.userId); const items: MlItem[] = [];
-  for (let i = 0; i < ids.length; i += 20) {
-    const chunk = await mlFetch<{ code: number; body: MlItem }[]>(`/items?ids=${ids.slice(i, i + 20).join(",")}`);
-    for (const entry of chunk) if (entry.code === 200 && entry.body) items.push(entry.body);
-  }
-  return items;
+  return fetchItemsByIds(await listItemIds(connection.userId));
 }
 
 const normalizeText = (value: string) => value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -144,34 +160,116 @@ export function matchItemsToBooks(items: MlItem[], books: Book[]): LinkReport {
   return { proposals, unmatchedItems, unmatchedBooks: books.filter((book) => !usedBooks.has(book.id) && !book.mlItemId).map((book) => ({ id: book.id, title: book.title })) };
 }
 
-// ---------------------------------------------------------------- Stock y precio
+/** Una publicación queda fuera de la tienda si la dueña la marcó «solo ML» o si es usada (salvo que la haya incluido). */
+export const isExcludedItem = (item: Pick<MlItem, "id" | "condition">, settings: Pick<MlSettings, "itemOverrides">) =>
+  settings.itemOverrides[item.id] === "excluir" || (item.condition === "used" && settings.itemOverrides[item.id] !== "incluir");
 
-/** Precio publicado en Mercado Libre = precio del sitio + comisión opcional (ML_PRICE_MARKUP_PCT). Solo se sincroniza con ML_SYNC_PRICE=true. */
-export function mlPriceFor(book: Book) {
-  if (process.env.ML_SYNC_PRICE !== "true") return undefined;
-  const markup = Number(process.env.ML_PRICE_MARKUP_PCT || 0);
-  return Math.round(book.price * (1 + (Number.isFinite(markup) ? markup : 0) / 100) * 100) / 100;
+export type CatalogItemRow = { id: string; title: string; price: number; stock: number; status: string; condition?: string; permalink?: string; thumbnail?: string; override?: "excluir" | "incluir" };
+export type CatalogReport = LinkReport & { totalItems: number; importable: CatalogItemRow[]; excluded: CatalogItemRow[]; siteOnly: { id: string; title: string; stock: number }[] };
+/**
+ * Panorama completo: qué publicaciones se pueden vincular con libros que ya existen, cuáles importar como libros nuevos,
+ * cuáles quedan solo en ML (usadas o excluidas) y qué libros de la tienda no están en ML (posibles productos de prueba).
+ */
+export function buildCatalogReport(items: MlItem[], books: Book[], settings: Pick<MlSettings, "itemOverrides">): CatalogReport {
+  const row = (item: MlItem): CatalogItemRow => ({ id: item.id, title: item.title, price: item.price, stock: item.available_quantity, status: item.status, ...(item.condition ? { condition: item.condition } : {}), ...(item.permalink ? { permalink: item.permalink } : {}), ...(item.thumbnail ? { thumbnail: item.thumbnail.replace(/^http:/, "https:") } : {}), ...(settings.itemOverrides[item.id] ? { override: settings.itemOverrides[item.id] } : {}) });
+  const linkedIds = new Set(books.map((book) => book.mlItemId).filter(Boolean));
+  // Lo ya vinculado se respeta aunque después se marque como usado: desvincular es decisión de la dueña.
+  const excluded = items.filter((item) => !linkedIds.has(item.id) && isExcludedItem(item, settings));
+  const excludedIds = new Set(excluded.map((item) => item.id));
+  const report = matchItemsToBooks(items.filter((item) => !excludedIds.has(item.id)), books);
+  const itemById = new Map(items.map((item) => [item.id, item]));
+  const liveIds = new Set(items.map((item) => item.id));
+  const proposed = new Set(report.proposals.map((proposal) => proposal.bookId));
+  return {
+    ...report, totalItems: items.length,
+    importable: report.unmatchedItems.map((entry) => row(itemById.get(entry.id)!)),
+    excluded: excluded.map(row),
+    // Los que tienen una coincidencia por vincular no cuentan: no deben ofrecerse para borrar.
+    siteOnly: books.filter((book) => !proposed.has(book.id) && (!book.mlItemId || !liveIds.has(book.mlItemId))).map((book) => ({ id: book.id, title: book.title, stock: book.stock })),
+  };
 }
 
+// ---------------------------------------------------------------- Importar publicaciones como libros
+
+const attribute = (item: MlItem, ids: string[], names: RegExp) => {
+  const found = (item.attributes || []).find((attr) => ids.includes(attr.id) && attr.value_name) || (item.attributes || []).find((attr) => attr.name && names.test(attr.name) && attr.value_name);
+  return found?.value_name?.trim() || "";
+};
+/** Quita del título de ML el relleno típico de los anuncios («Libro …», «Nuevo», «Envío gratis») cuando no hay un atributo de título. */
+const cleanTitle = (title: string) => title.replace(/^\s*libros?\s*[:\-–]?\s*/i, "").replace(/\s*[-–|]?\s*\b(nuevo|original|env[ií]o gratis)\b\s*$/i, "").trim() || title.trim();
+const MAX_DESCRIPTION = 5000;
+
+/** Convierte una publicación en la ficha de un libro. Lo que ML no trae (autor, editorial, año) queda vacío para completarlo a mano. */
+export function itemToBookDraft(item: MlItem, description: string): MlImportDraft {
+  const pictures = (item.pictures || []).map((picture) => (picture.secure_url || picture.url || "").replace(/^http:/, "https:")).filter((url) => /^https:\/\/[a-z0-9-]+\.mlstatic\.com\//i.test(url));
+  const isbn = (item.attributes || []).filter((attr) => ["ISBN", "GTIN"].includes(attr.id)).flatMap((attr) => (attr.value_name || "").split(",")).map(normalizeIsbn).find(Boolean);
+  const year = Number(attribute(item, ["PUBLICATION_YEAR", "BOOK_PUBLICATION_YEAR"], /año de publicaci/i).slice(0, 4));
+  const pages = Number(attribute(item, ["PAGES_NUMBER", "BOOK_PAGES_NUMBER"], /cantidad de p[aá]ginas|n[uú]mero de p[aá]ginas/i).replace(/\D/g, ""));
+  const language = attribute(item, ["LANGUAGE", "BOOK_LANGUAGE"], /^idioma/i);
+  return {
+    mlItemId: item.id, mlPrice: Number(item.price) || 0,
+    title: (attribute(item, ["BOOK_TITLE"], /^t[ií]tulo del libro/i) || cleanTitle(item.title)).slice(0, 200),
+    author: attribute(item, ["AUTHOR", "BOOK_AUTHOR"], /^autor/i).slice(0, 200),
+    publisher: attribute(item, ["BOOK_PUBLISHER", "PUBLISHER"], /^editorial/i).slice(0, 120),
+    description: description.trim().slice(0, MAX_DESCRIPTION),
+    year: year >= 1000 && year <= 2100 ? year : 0,
+    ...(pages > 0 && pages < 10000 ? { pages } : {}),
+    ...(isbn ? { isbn } : {}), ...(language ? { language: language.slice(0, 40) } : {}),
+    stock: Math.max(0, Math.floor(Number(item.available_quantity) || 0)), isNew: false,
+    ...(pictures[0] ? { coverImage: pictures[0] } : {}), ...(pictures.length > 1 ? { productImages: pictures.slice(1, 5) } : {}),
+    lifeStages: [], clinicalTopics: [], theoreticalOrientations: [],
+  };
+}
+
+/** Palabras que la tienda no usa; se avisan para que la dueña revise la ficha (no se cambian solas los datos del libro). */
+const REVIEW_WORDS = /psicolog|filosof/i;
+export const needsWordingReview = (draft: Pick<MlImportDraft, "title" | "description">) => REVIEW_WORDS.test(draft.title) || REVIEW_WORDS.test(draft.description);
+
+/** Prepara fichas para importar: lee las publicaciones y sus descripciones, y rechaza las de otra cuenta. */
+export async function draftsForItems(itemIds: string[]) {
+  const connection = await getMlConnection(); if (!connection) throw new Error("Mercado Libre no está conectado.");
+  const items = (await fetchItemsByIds(itemIds)).filter((item) => !item.seller_id || Number(item.seller_id) === connection.userId);
+  const descriptions = await pool(items, 6, (item) => mlFetch<{ plain_text?: string }>(`/items/${item.id}/description`).then((body) => body?.plain_text || "").catch(() => ""));
+  return items.map((item, index) => ({ item, draft: itemToBookDraft(item, descriptions[index]) }));
+}
+
+// ---------------------------------------------------------------- Stock y precio
+
 /**
- * Pushes to Mercado Libre every linked book whose stock (or price, if enabled) differs from what ML last had.
- * Idempotent: running it twice only sends the differences once. Failures are retried on the next run.
+ * Envía a Mercado Libre las existencias de cada libro vinculado que cambiaron desde la última vez.
+ * Solo existencias: el precio de la publicación se administra en ML y nunca se toca desde aquí.
+ * Idempotente: correrla dos veces solo envía las diferencias una vez. Los fallos se reintentan en la siguiente corrida.
  */
 export async function reconcileMl(): Promise<{ skipped: boolean; pushed: number; failed: number }> {
   if (!mlConfigured() || !(await getMlConnection())) return { skipped: true, pushed: 0, failed: 0 };
   let pushed = 0; let failed = 0;
   for (const book of await getCatalogBooks()) {
-    if (!book.mlItemId) continue;
-    const price = mlPriceFor(book);
-    const stockDrift = book.mlSynced?.stock !== book.stock; const priceDrift = price !== undefined && book.mlSynced?.price !== price;
-    if (!stockDrift && !priceDrift) continue;
+    if (!book.mlItemId || book.mlNoSync || book.mlSynced?.stock === book.stock) continue;
     try {
-      await mlFetch(`/items/${book.mlItemId}`, { method: "PUT", body: JSON.stringify({ ...(stockDrift ? { available_quantity: book.stock } : {}), ...(priceDrift ? { price } : {}) }) });
-      await markMlSynced(book.id, { stock: book.stock, price: price ?? book.mlSynced?.price });
+      await mlFetch(`/items/${book.mlItemId}`, { method: "PUT", body: JSON.stringify({ available_quantity: book.stock }) });
+      await markMlSynced(book.id, { stock: book.stock });
       pushed += 1;
     } catch (error) { failed += 1; await logEvent("mercadolibre", "error", `No se pudo actualizar el stock en ${book.mlItemId}: ${error instanceof Error ? error.message : error}`, book.id); }
   }
   return { skipped: false, pushed, failed };
+}
+
+/** Lee el precio actual en ML de los libros vinculados; si la regla de precio está activa, recalcula el de la tienda. */
+export async function syncPricesFromMl() {
+  if (!(await getMlConnection())) return { seen: 0, repriced: 0 };
+  const linked = (await getCatalogBooks()).filter((book) => book.mlItemId);
+  if (!linked.length) return { seen: 0, repriced: 0 };
+  const items = await fetchItemsByIds(linked.map((book) => book.mlItemId!));
+  return refreshMlPrices(items.map((item) => ({ itemId: item.id, price: Number(item.price) })));
+}
+
+/** Prueba la conexión: quién es la cuenta y cuántas publicaciones tiene activas y pausadas (todo pausado = tienda en vacaciones). */
+export async function checkMlConnection() {
+  const connection = await getMlConnection(); if (!connection) throw new Error("Mercado Libre no está conectado.");
+  const me = await mlFetch<{ id: number; nickname: string }>("/users/me");
+  const count = async (status: string) => (await mlFetch<{ paging?: { total?: number } }>(`/users/${connection.userId}/items/search?status=${status}&limit=1`)).paging?.total ?? 0;
+  const [active, paused] = await Promise.all([count("active"), count("paused")]);
+  return { ok: Number(me.id) === connection.userId, nickname: me.nickname, active, paused, checkedAt: new Date().toISOString() };
 }
 
 // ---------------------------------------------------------------- Pedidos

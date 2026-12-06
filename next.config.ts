@@ -12,7 +12,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     // Portadas subidas desde la administración: Vercel Blob en producción, /uploads/books en local.
-    remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com", pathname: "/**" }],
+    // Fotos de Mercado Libre en los libros importados desde ML.
+    remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com", pathname: "/**" }, { protocol: "https", hostname: "*.mlstatic.com", pathname: "/**" }],
   },
   async headers() {
     return [

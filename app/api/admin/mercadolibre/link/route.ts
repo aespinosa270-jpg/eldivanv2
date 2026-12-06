@@ -1,20 +1,20 @@
 import { NextResponse } from "next/server";
 import { hasAdminSession } from "@/lib/admin-auth";
-import { getCatalogBooks, getMlConnection, linkBooksToMl } from "@/lib/admin-data";
-import { fetchSellerItems, matchItemsToBooks, reconcileMl } from "@/lib/mercadolibre";
+import { getCatalogBooks, getMlConnection, getMlSettings, linkBooksToMl } from "@/lib/admin-data";
+import { buildCatalogReport, fetchSellerItems, reconcileMl } from "@/lib/mercadolibre";
 
 export const maxDuration = 60;
 
-// mode "preview": lists proposed pairings, changes nothing.
+// mode "preview": panorama del catálogo (vincular, importar, solo ML, solo tienda). No cambia nada.
 // mode "apply": links the chosen pairs. stockFrom "ml" adopts Mercado Libre's quantity as the site stock; "site" keeps the site stock and pushes it to ML.
 export async function POST(request: Request) {
   if (!(await hasAdminSession())) return NextResponse.json({ error: "No autorizado." }, { status: 401 });
   if (!(await getMlConnection())) return NextResponse.json({ error: "Conecta primero tu cuenta de Mercado Libre." }, { status: 409 });
   const body = await request.json().catch(() => ({})) as { mode?: string; stockFrom?: string; links?: { bookId?: string; itemId?: string }[] };
   try {
-    const items = await fetchSellerItems(); const books = await getCatalogBooks();
-    const report = matchItemsToBooks(items, books);
-    if (body.mode !== "apply") return NextResponse.json({ ...report, totalItems: items.length });
+    const [items, books, settings] = await Promise.all([fetchSellerItems(), getCatalogBooks(), getMlSettings()]);
+    const report = buildCatalogReport(items, books, settings);
+    if (body.mode !== "apply") return NextResponse.json(report);
 
     const chosen = new Map((body.links || []).filter((link) => link.bookId && link.itemId).map((link) => [`${link.bookId}|${link.itemId}`, true]));
     const fromMl = body.stockFrom !== "site";

@@ -19,7 +19,8 @@ export async function POST(request: Request) {
       if (value === undefined || value === "") return true;
       if (typeof value !== "string") return false;
       if (/^\/uploads\/books\/[0-9a-f-]+\.(?:jpg|png|webp)$/.test(value)) return true;
-      try { const imageUrl = new URL(value); return imageUrl.protocol === "https:" && /^[a-z0-9-]+\.public\.blob\.vercel-storage\.com$/i.test(imageUrl.hostname); }
+      try { const imageUrl = new URL(value); // Vercel Blob (subidas del admin) o las fotos de Mercado Libre de los libros importados.
+        return imageUrl.protocol === "https:" && (/^[a-z0-9-]+\.public\.blob\.vercel-storage\.com$/i.test(imageUrl.hostname) || /^[a-z0-9-]+\.mlstatic\.com$/i.test(imageUrl.hostname)); }
       catch { return false; }
     };
     if (!validImage(body.coverImage) || !Array.isArray(body.productImages ?? []) || (body.productImages ?? []).length > 4 || !(body.productImages ?? []).every(validImage)) {

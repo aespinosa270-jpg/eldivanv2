@@ -12,7 +12,7 @@ async function setup(connected = true) {
   vi.doMock("@neondatabase/serverless", () => ({ neon: fake.neon }));
   vi.doMock("next/server", () => ({ after: (fn: () => unknown) => void fn() }));
   Object.assign(process.env, { DATABASE_URL: "postgres://fake", ML_APP_ID: "555", ML_CLIENT_SECRET: "secret", ADMIN_SESSION_SECRET: "x".repeat(40), SITE_URL: "https://tienda.test" });
-  delete process.env.VERCEL; delete process.env.ML_SYNC_PRICE; delete process.env.ML_PRICE_MARKUP_PCT;
+  delete process.env.VERCEL;
   vi.stubGlobal("fetch", async (input: string | URL, init: RequestInit = {}) => {
     const url = new URL(String(input)); const path = `${url.pathname}${url.search}`;
     const call: Call = { method: init.method || "GET", path, ...(init.body && typeof init.body === "string" && init.body.startsWith("{") ? { body: JSON.parse(init.body) } : {}) };
@@ -71,12 +71,14 @@ describe("stock sync", () => {
     routes["/items/MLM1"] = () => ({ json: {} });
     expect(await ml.reconcileMl()).toMatchObject({ pushed: 1, failed: 0 });
   });
-  it("sends price only when ML_SYNC_PRICE=true, with the configured markup", async () => {
+  it("never sends a price to Mercado Libre, only stock; books marked as not synced are left alone", async () => {
     const { data, ml } = await setup();
-    await data.saveBook({ ...baseBook({ price: 200, stock: 1 }), mlItemId: "MLM1" }); routes["/items/MLM1"] = () => ({ json: {} });
-    await ml.reconcileMl(); expect(calls.at(-1)?.body).toEqual({ available_quantity: 1 });
-    process.env.ML_SYNC_PRICE = "true"; process.env.ML_PRICE_MARKUP_PCT = "15";
-    await ml.reconcileMl(); expect(calls.at(-1)?.body).toEqual({ price: 230 });
+    await data.saveBook({ ...baseBook({ slug: "a", price: 200, stock: 1 }), mlItemId: "MLM1" });
+    const b = await data.saveBook({ ...baseBook({ slug: "b", stock: 3 }), mlItemId: "MLM2" });
+    await data.setBookMlOptions(b.id, { noSync: true });
+    routes["/items/"] = () => ({ json: {} });
+    expect(await ml.reconcileMl()).toMatchObject({ pushed: 1 });
+    expect(calls.filter((c) => c.method === "PUT")).toEqual([{ method: "PUT", path: "/items/MLM1", body: { available_quantity: 1 } }]);
   });
   it("does nothing when not connected", async () => {
     const { ml } = await setup(false); expect(await ml.reconcileMl()).toEqual({ skipped: true, pushed: 0, failed: 0 }); expect(calls).toHaveLength(0);
