@@ -8,6 +8,7 @@ import { books as initialBooks } from "@/data/books";
 import type { Book } from "@/lib/types";
 import { freeShippingStatus } from "@/lib/free-shipping";
 import { isbnCandidates, normalizeIsbn } from "@/lib/isbn";
+import { planImport, type ImportFields, type ImportRow } from "@/lib/csv-import";
 import { defaultMlPricing, sitePriceFromMl, validDiscount, type MlPricingRule } from "@/lib/ml-pricing";
 import { isNovelty, noveltyUntil } from "@/lib/novelty";
 import { publicName, REVIEW_LIMITS, type PublicReview, type Review, type ReviewStatus, type Testimonial } from "@/lib/reviews";
@@ -1195,6 +1196,55 @@ export const saveMlPricing = writer(saveMlPricingImpl);
 export const setMlItemOverride = writer(setMlItemOverrideImpl);
 export const setBookMlOptions = writer(setBookMlOptionsImpl);
 export const importMlBooks = writer(importMlBooksImpl);
+
+// ---------------------------------------------------------------- Importación de inventario por CSV
+
+export type CatalogImportRow = { line: number; action: "crear" | "actualizar"; fields: ImportFields; coverImage?: string };
+export type CatalogImportResult = { created: number; updated: number; stockChanged: boolean; skipped: { line: number; reason: string }[] };
+
+/** Plan de la importación contra el catálogo actual (vista previa: no escribe). */
+export async function previewCatalogImport(rows: ImportRow[]) {
+  const store = await readStore({ books: "all" });
+  return planImport(store.books, rows);
+}
+
+/**
+ * Aplica filas ya validadas: actualiza solo las columnas que traen dato o crea el libro. Vuelve a decidir
+ * crear/actualizar dentro de la transacción, así repetir la importación nunca duplica. No borra nada.
+ */
+async function applyCatalogImportImpl(rows: CatalogImportRow[]): Promise<CatalogImportResult> {
+  const store = await readStore({ books: "all" });
+  const result: CatalogImportResult = { created: 0, updated: 0, stockChanged: false, skipped: [] };
+  const slugs = new Set(store.books.map((book) => book.slug)); const now = new Date().toISOString();
+  const plan = planImport(store.books, rows.map((row) => ({ line: row.line, fields: row.fields, errors: [], warnings: [] })));
+  plan.forEach((planned, index) => {
+    const { fields } = planned; const cover = rows[index].coverImage;
+    const changes: Partial<Book> = {
+      ...(fields.title ? { title: fields.title } : {}), ...(fields.author !== undefined ? { author: fields.author } : {}), ...(fields.publisher !== undefined ? { publisher: fields.publisher } : {}),
+      ...(fields.description !== undefined ? { description: fields.description } : {}), ...(fields.language ? { language: fields.language } : {}),
+      ...(fields.price ? { price: fields.price } : {}), ...(fields.isbn ? { isbn: fields.isbn } : {}), ...(fields.year ? { year: fields.year } : {}), ...(fields.pages ? { pages: fields.pages } : {}),
+      ...(fields.mexicanAuthor !== undefined ? { mexicanAuthor: fields.mexicanAuthor } : {}),
+      ...(fields.lifeStages ? { lifeStages: fields.lifeStages, clinicalTopics: fields.clinicalTopics || [], theoreticalOrientations: fields.theoreticalOrientations || [] } : {}),
+      ...(cover && fields.imageUrl ? { coverImage: cover, coverSource: fields.imageUrl } : {}),
+    };
+    if (planned.action === "actualizar") {
+      const book = store.books.find((item) => item.id === planned.bookId)!;
+      if (changes.price !== undefined && changes.price !== book.price && book.mlItemId) book.mlDiscountPct = null; // precio a mano: deja la regla de ML
+      Object.assign(book, changes);
+      if (fields.stock !== undefined && fields.stock !== book.stock) { book.stock = fields.stock; result.stockChanged = true; }
+      book.available = book.stock > 0;
+      result.updated += 1;
+    } else if (planned.action === "crear") {
+      const base = slugify(fields.title!); let slug = base; for (let n = 2; slugs.has(slug); n += 1) slug = `${base.slice(0, 74)}-${n}`;
+      const stock = fields.stock ?? 0;
+      const book: Book = { lifeStages: [], clinicalTopics: [], theoreticalOrientations: [], author: "", publisher: "", description: "", year: 0, ...changes, title: fields.title!, price: fields.price!, id: randomUUID(), slug, stock, available: stock > 0, isNew: false, createdAt: now };
+      store.books.unshift(book); slugs.add(slug); result.created += 1;
+    } else result.skipped.push({ line: planned.line, reason: planned.errors.join(" ") || "Sin datos suficientes." });
+  });
+  if (result.created || result.updated) await save(store);
+  return result;
+}
+export const applyCatalogImport = writer(applyCatalogImportImpl);
 export const refreshMlPrices = writer(refreshMlPricesImpl);
 export const upsertMarketplaceOrder = writer(upsertMarketplaceOrderImpl);
 export const adjustBookStock = writer(adjustBookStockImpl);

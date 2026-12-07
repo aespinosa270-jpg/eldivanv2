@@ -11,7 +11,7 @@ const html = async (path: string) => { const response = await get(path); return 
 const visibleText = (body: string) => body.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]+>/g, " ");
 
 // Páginas de la tienda con texto propio (no de los libros), donde rigen las reglas de redacción.
-const STORE_PAGES = ["/", "/catalogo", "/editoriales", "/nosotros", "/ayuda", "/contacto", "/noticias", "/aviso-de-privacidad", "/terminos-y-condiciones", "/politica-de-cookies"];
+const STORE_PAGES = ["/", "/catalogo", "/valores-mexicanos", "/editoriales", "/nosotros", "/ayuda", "/contacto", "/noticias", "/aviso-de-privacidad", "/terminos-y-condiciones", "/politica-de-cookies"];
 
 describe("public pages", () => {
   it.each(STORE_PAGES)("%s responds, has one h1, a title, a description and Spanish as language", async (path) => {
