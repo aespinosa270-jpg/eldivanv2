@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
+import { createPortal } from "react-dom";
 import type { ReactNode } from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -46,7 +47,8 @@ export function Drawer({ open, onClose, title, side = "right", footer, children,
   }, [open]);
 
   if (!open) return null;
-  return (
+  // Se monta en <body>: dentro del encabezado (que usa backdrop-filter) un `fixed` quedaría recortado a la altura del encabezado.
+  return createPortal(
     <div className="fixed inset-0 z-[70]">
       <div aria-hidden="true" onClick={onClose} className="absolute inset-0 bg-ink-3/55 backdrop-blur-[2px] [animation:fade-in_.2s_ease-out]" />
       <div
@@ -70,6 +72,7 @@ export function Drawer({ open, onClose, title, side = "right", footer, children,
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
         {footer && <div className="border-t border-line bg-surface px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">{footer}</div>}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

@@ -5,13 +5,14 @@ import CartButton from "@/components/cart-button";
 import HeaderSearch from "@/components/header-search";
 import MobileMenu from "@/components/mobile-menu";
 import NavMenu from "@/components/nav-menu";
-import { navigation } from "@/lib/navigation";
+import { aboutLinks, navigation } from "@/lib/navigation";
+import { socialLinks } from "@/lib/store-info";
 
 export default function Header() {
   return (
     <header data-on-ink className="sticky top-0 z-50 bg-ink/95 text-on-ink shadow-[0_1px_0_rgb(255_255_255/0.06),0_10px_30px_-12px_rgb(19_32_58/0.5)] backdrop-blur-md">
       <div className="container-page flex min-h-16 items-center gap-3 py-2 md:min-h-[4.5rem] md:gap-6">
-        <MobileMenu />
+        <MobileMenu social={socialLinks()} />
 
         <Link href="/" className="shrink-0 rounded-control" aria-label="El Diván, Mundo Psicoanalítico. Ir al inicio">
           <Image src="/logo-el-divan.png" alt="" width={2172} height={724} sizes="(min-width: 768px) 156px, 120px" loading="eager" fetchPriority="high" className="h-10 w-auto md:h-[3.25rem]" />
@@ -34,7 +35,7 @@ export default function Header() {
         <HeaderSearch compact />
       </div>
 
-      <div className="hidden border-t border-white/[0.07] bg-ink-3/90 lg:block">
+      <div className="hidden border-t border-white/[0.07] bg-ink-3/90 xl:block">
         <nav aria-label="Principal" className="container-page flex min-h-11 items-center gap-1">
           {navigation.map((item) =>
             "groups" in item ? (
@@ -45,9 +46,10 @@ export default function Header() {
               </Link>
             ),
           )}
-          <Link href="/ayuda" className="ml-auto flex min-h-11 items-center whitespace-nowrap rounded-control px-3 text-sm text-on-ink-muted hover:text-on-ink">
-            Ayuda y envíos
-          </Link>
+          <span className="ml-auto" />
+          {[...aboutLinks, { label: "Ayuda", href: "/ayuda" }].map((link) => (
+            <Link key={link.href} href={link.href} className="flex min-h-11 items-center whitespace-nowrap rounded-control px-2.5 text-sm text-on-ink-muted hover:text-on-ink">{link.label}</Link>
+          ))}
         </nav>
       </div>
     </header>
