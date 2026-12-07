@@ -37,6 +37,7 @@ export function integrationStatus(): IntegrationStatus[] {
   const fapi = checks(["FACTURAPI_KEY"], ["FACTURAPI_BOOK_PRODUCT_KEY", "FACTURAPI_BOOK_IVA", "FACTURAPI_EXPEDITION_ZIP"]);
   const sky = checks(["SKYDROPX_CLIENT_ID", "SKYDROPX_CLIENT_SECRET", "SHIPPING_ORIGIN_ZIP", "SHIPPING_ORIGIN_STREET", "SHIPPING_ORIGIN_NEIGHBORHOOD", "SHIPPING_ORIGIN_CITY", "SHIPPING_ORIGIN_STATE", "SHIPPING_ORIGIN_PHONE"]);
   const ml = checks(["ML_APP_ID", "ML_CLIENT_SECRET"]);
+  const legal = checks(["LEGAL_NAME", "LEGAL_ADDRESS", "CONTACT_EMAIL"], ["LEGAL_RFC", "PRIVACY_EMAIL", "CONTACT_PHONE", "INSTAGRAM_URL", "FACEBOOK_URL", "TIKTOK_URL"]);
 
   return [
     { id: "sitio", label: "Sitio y almacenamiento", ok: ok(site), checks: site, notes: siteNotes },
@@ -45,6 +46,7 @@ export function integrationStatus(): IntegrationStatus[] {
     { id: "facturapi", label: "Facturación (Facturapi)", ok: ok(fapi), mode: fapiKey ? (fapiKey.startsWith("sk_live") ? "producción" : "prueba") : undefined, checks: fapi, notes: [`Libros: clave SAT ${process.env.FACTURAPI_BOOK_PRODUCT_KEY || "60102300"}, IVA ${(process.env.FACTURAPI_BOOK_IVA || "exento").toLowerCase() === "tasa0" ? "tasa 0 %" : "exento"}. Envío: IVA 16 %.`, (process.env.FACTURAPI_PUBLIC_INVOICE || "auto").toLowerCase() === "off" ? "Factura a público en general DESACTIVADA: solo se factura a quien captura su RFC." : "Sin RFC del cliente se emite factura a PUBLICO EN GENERAL (global diaria)."] },
     { id: "skydropx", label: "Envíos (Skydropx)", ok: ok(sky), checks: sky, notes: ok(sky) ? [] : ["Sin estas variables el checkout cobra la tarifa fija SHIPPING_FLAT_RATE."] },
     { id: "mercadolibre", label: "Mercado Libre", ok: ok(ml), checks: ml, notes: [] },
+    { id: "legal", label: "Datos legales y contacto", ok: ok(legal), checks: legal, notes: ok(legal) ? [] : ["El aviso de privacidad y los términos deben mostrar el nombre o razón social y el domicilio de quien opera la tienda antes de vender."] },
   ];
 }
 

@@ -37,3 +37,13 @@ export function socialLinks(): SocialLink[] {
     } catch { return []; }
   });
 }
+
+/**
+ * Identidad legal de quien opera la tienda (aviso de privacidad y términos). Se capturan en Vercel:
+ * LEGAL_NAME (nombre o razón social), LEGAL_ADDRESS (domicilio), LEGAL_RFC (opcional) y PRIVACY_EMAIL
+ * (opcional; si falta se usa CONTACT_EMAIL). Lo que falta no se inventa: la página remite al formulario de contacto.
+ */
+export function legalInfo() {
+  const env = (name: string) => process.env[name]?.trim() || "";
+  return { name: env("LEGAL_NAME"), address: env("LEGAL_ADDRESS"), rfc: env("LEGAL_RFC").toUpperCase(), privacyEmail: env("PRIVACY_EMAIL") || env("CONTACT_EMAIL") };
+}

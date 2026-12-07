@@ -5,7 +5,7 @@ export type LegalSection = { title: string; paragraphs?: string[]; bullets?: str
 
 const slug = (text: string) => text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-export default function LegalPage({ title, intro, sections, updated = "2 de octubre de 2026" }: { title: string; intro: string; sections: LegalSection[]; updated?: string }) {
+export default function LegalPage({ title, intro, sections, updated = "7 de diciembre de 2026" }: { title: string; intro: string; sections: LegalSection[]; updated?: string }) {
   return (
     <StoreShell>
       <article className="container-page max-w-3xl py-10 md:py-14">
