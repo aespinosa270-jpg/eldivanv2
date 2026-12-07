@@ -279,3 +279,7 @@ body {
 @keyframes intro-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes intro-slide { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .intro-on .home-intro { display: none; } .intro-on body { overflow: auto; } }
+
+/* Aviso de cookies: viene en el HTML y se muestra antes de pintar solo si no hay elección guardada (lib/cookie-choice.ts). */
+.cookie-gate { display: none; }
+.cookie-pending .cookie-gate, .cookie-gate[data-open] { display: contents; }

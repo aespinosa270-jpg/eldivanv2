@@ -6,6 +6,7 @@ import { CartProvider } from "@/components/cart-provider";
 import CookieConsent from "@/components/cookie-consent";
 import CartDrawer from "@/components/cart-drawer";
 import { siteUrl } from "@/lib/site";
+import { cookieChoiceScript } from "@/lib/cookie-choice";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const newsreader = Newsreader({ subsets: ["latin"], variable: "--font-newsreader", display: "swap", style: ["normal", "italic"] });
@@ -29,6 +30,7 @@ export default function RootLayout({
   return (
     <html lang="es-MX" suppressHydrationWarning className={`${inter.variable} ${newsreader.variable}`}>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: cookieChoiceScript }} />
         <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-control focus:bg-surface focus:px-4 focus:py-3 focus:font-semibold focus:text-ink focus:shadow-raised">
           Saltar al contenido
         </a>
