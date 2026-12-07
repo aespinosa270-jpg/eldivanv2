@@ -1,6 +1,7 @@
 import type { Book } from "@/lib/types";
 import { byNewest } from "@/lib/novelty";
 import type { CatalogParams } from "@/lib/catalog-links";
+import { listPublishers, publisherKey } from "@/lib/publishers";
 
 export const PAGE_SIZE = 24;
 
@@ -64,7 +65,8 @@ export function queryCatalog(books: Book[], params: CatalogParams) {
       if (!terms.every((term) => haystack.includes(term))) return false;
     }
     if (params.autor && book.author !== params.autor) return false;
-    if (params.editorial && book.publisher !== params.editorial) return false;
+    // La misma editorial escrita distinto («LETRA VIVA» / «Letra Viva») cuenta como una sola.
+    if (params.editorial && publisherKey(book.publisher) !== publisherKey(params.editorial)) return false;
     if (params.etapa && !book.lifeStages.includes(params.etapa as never)) return false;
     if (params.tema && !book.clinicalTopics.includes(params.tema as never)) return false;
     if (params.corriente && !book.theoreticalOrientations.includes(params.corriente as never)) return false;
@@ -101,7 +103,7 @@ export function queryCatalog(books: Book[], params: CatalogParams) {
 /** Opciones de los filtros de autor y editorial a partir del catálogo real. */
 export function catalogFacets(books: Book[]) {
   const unique = (values: string[]) => Array.from(new Set(values.filter(Boolean))).sort((a, b) => a.localeCompare(b, "es"));
-  return { authors: unique(books.map((book) => book.author)), publishers: unique(books.map((book) => book.publisher)) };
+  return { authors: unique(books.map((book) => book.author)), publishers: listPublishers(books).map((entry) => entry.name).sort((a, b) => a.localeCompare(b, "es")) };
 }
 
 /** Libros relacionados: comparten corriente, tema o etapa; primero los de más coincidencias y disponibles. */
