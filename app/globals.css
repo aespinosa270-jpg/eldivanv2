@@ -283,3 +283,9 @@ body {
 /* Aviso de cookies: viene en el HTML y se muestra antes de pintar solo si no hay elección guardada (lib/cookie-choice.ts). */
 .cookie-gate { display: none; }
 .cookie-pending .cookie-gate, .cookie-gate[data-open] { display: contents; }
+
+/* Botón flotante de WhatsApp: en celular sube por encima de la barra fija de compra (ficha del libro y carrito). */
+.whatsapp-fab { bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 63.999rem) {
+  body:has([data-bottom-bar]) .whatsapp-fab { bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
+}

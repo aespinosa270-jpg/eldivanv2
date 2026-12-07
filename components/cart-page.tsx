@@ -355,7 +355,7 @@ export default function CartPage({ books, customer, onlinePayment, freeShipping 
         </aside>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgb(29_45_76/0.08)] backdrop-blur lg:hidden">
+      <div data-bottom-bar className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgb(29_45_76/0.08)] backdrop-blur lg:hidden">
         <a href="#resumen" className="mx-auto flex max-w-xl items-center justify-between gap-4">
           <span className="text-sm text-muted">Total{!shippingKnown && " sin envío"}<span className="block text-xs underline">Ver resumen</span></span>
           <Price amount={total} className="text-xl" />

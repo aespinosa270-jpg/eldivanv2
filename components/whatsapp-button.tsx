@@ -1,13 +1,16 @@
 import { whatsappLink } from "@/lib/store-info";
 
-/** Botón flotante de WhatsApp. Solo aparece si CONTACT_PHONE está configurado. */
+/**
+ * Botón flotante de WhatsApp de ventas (NEXT_PUBLIC_WHATSAPP_VENTAS). Sin número no aparece.
+ * En celular sube cuando la página tiene una barra fija de compra (ver .whatsapp-fab en globals.css).
+ */
 export default function WhatsAppButton() {
-  const href = whatsappLink("Hola, El Diván. Tengo una pregunta:");
+  const href = whatsappLink("Hola, me interesa información sobre los libros de El Diván");
   if (!href) return null;
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" aria-label="Escríbenos por WhatsApp (se abre en otra pestaña)"
-      className="fixed right-4 z-40 grid size-14 place-items-center rounded-full bg-[#1f7a4d] text-white shadow-[0_12px_30px_-8px_rgb(19_32_58/0.55)] ring-1 ring-white/20 transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink motion-reduce:transform-none print:hidden"
-      style={{ bottom: "calc(1rem + env(safe-area-inset-bottom, 0px))" }}>
+      className="whatsapp-fab fixed right-4 z-40 grid size-14 place-items-center rounded-full bg-[#1f7a4d] text-white shadow-[0_12px_30px_-8px_rgb(19_32_58/0.55)] ring-1 ring-white/20 transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink motion-reduce:transform-none print:hidden"
+    >
       {/* Símbolo genérico de chat: no se usa el logotipo de WhatsApp. */}
       <svg aria-hidden="true" viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.1A8 8 0 1 1 20 11.5Z" />
