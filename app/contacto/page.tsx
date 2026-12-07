@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: "Contacto",
   description: "Escríbenos sobre pedidos, facturación o disponibilidad de libros de psicoanálisis. Te respondemos por correo o WhatsApp.",
   alternates: { canonical: "/contacto" },
-  openGraph: { type: "website", locale: "es_MX", siteName: "El Diván", url: "/contacto", title: "Contacto | El Diván, Mundo Psicoanalítico" },
+  openGraph: { type: "website", locale: "es_MX", siteName: "El Diván", url: "/contacto", title: "Contacto | El Diván, Mundo Psicoanalítico", images: ["/opengraph-image"] },
 };
 
 export default async function ContactPage({ searchParams }: { searchParams: Promise<{ tema?: string }> }) {

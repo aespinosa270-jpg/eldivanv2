@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const book = (await getCatalogBooks()).find((item) => item.slug === slug);
   if (!book) return {};
-  return { title: book.title, description: book.description.slice(0, 160), alternates: { canonical: `/libro/${book.slug}` }, openGraph: { title: book.title, description: book.description.slice(0, 160), images: book.coverImage ? [book.coverImage] : undefined } };
+  return { title: book.title, description: book.description.slice(0, 160), alternates: { canonical: `/libro/${book.slug}` }, openGraph: { title: book.title, description: book.description.slice(0, 160), images: [book.coverImage || "/opengraph-image"] } };
 }
 
 export default async function BookPage({ params }: { params: Promise<{ slug: string }> }) {
