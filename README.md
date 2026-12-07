@@ -88,6 +88,8 @@ Si una compra no envió correos, la bitácora dice en cuál de estos pasos se qu
 
 Estadísticas, boletín con doble confirmación, WhatsApp y redes, contacto, banners con plantillas, novedades automáticas y reseñas verificadas: ver [docs/funciones.md](docs/funciones.md).
 
+Pruebas de punta a punta, Lighthouse y páginas legales: ver [docs/qa.md](docs/qa.md).
+
 ## Mercado Libre
 
 La tienda y Mercado Libre comparten una sola existencia por libro.
