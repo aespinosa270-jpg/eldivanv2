@@ -20,7 +20,7 @@ export default async function NewsPage() {
           <h1 className="mt-2 text-display">Noticias y lecturas</h1>
           <div className="ornament mt-6 max-w-xs"><span /></div>
           <p className="mt-5 max-w-2xl text-lg text-text">Artículos, novedades editoriales y publicaciones seleccionadas de nuestra comunidad.</p>
-          {instagram && <a href={instagram.url} target="_blank" rel="noopener noreferrer me" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-control border border-line-strong/60 bg-surface px-4 font-semibold text-ink transition-colors hover:border-ink">Síguenos en Instagram{instagram.handle !== instagram.label ? <span className="font-normal text-muted">{instagram.handle}</span> : null}</a>}
+          {instagram && <a href={instagram.url} target="_blank" rel="noopener noreferrer me" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-control border border-line-strong/60 bg-surface px-4 font-semibold text-ink transition-colors hover:border-ink">Síguenos en Instagram{instagram.handle ? <span className="font-normal text-muted">{instagram.handle}</span> : null}</a>}
         </div>
       </header>
       <div className="container-page py-10 md:py-14">

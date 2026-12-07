@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import CookiePreferencesButton from "@/components/cookie-preferences-button";
 import TrustStrip from "@/components/trust-strip";
-import { catalogHref } from "@/lib/catalog-links";
+import SocialButtons from "@/components/social-icons";
+import { exploreLinks } from "@/lib/navigation";
 import { contactInfo, socialLinks } from "@/lib/store-info";
 
 const linkClass = "inline-flex min-h-11 items-center text-[0.9375rem] text-on-ink-muted transition-colors hover:text-on-ink sm:min-h-9";
@@ -28,10 +29,7 @@ export default function Footer() {
           <nav aria-labelledby="footer-explorar">
             <h2 id="footer-explorar" className="font-sans text-xs font-semibold uppercase tracking-[0.14em] text-sand">Explorar</h2>
             <ul className="mt-3 grid">
-              <li><Link className={linkClass} href="/catalogo">Catálogo completo</Link></li>
-              <li><Link className={linkClass} href={catalogHref({ novedades: "1", orden: "novedades" })}>Novedades</Link></li>
-              <li><Link className={linkClass} href={catalogHref({ disponible: "1" })}>Disponibles hoy</Link></li>
-              <li><Link className={linkClass} href="/noticias">Noticias y lecturas</Link></li>
+              {exploreLinks.map((link) => <li key={link.href}><Link className={linkClass} href={link.href}>{link.label}</Link></li>)}
               <li><Link className={linkClass} href="/nosotros">Nosotros</Link></li>
             </ul>
           </nav>
@@ -53,8 +51,8 @@ export default function Footer() {
               {contact.email && <li><a className={linkClass} href={`mailto:${contact.email}`}>{contact.email}</a></li>}
               {contact.whatsappUrl && <li><a className={linkClass} href={contact.whatsappUrl} target="_blank" rel="noopener noreferrer">WhatsApp {contact.phone}</a></li>}
               <li><Link className={linkClass} href="/contacto">Escríbenos</Link></li>
-              {social.map((network) => <li key={network.key}><a className={linkClass} href={network.url} target="_blank" rel="noopener noreferrer me">{network.label} <span className="ml-1 text-sand/80">{network.handle !== network.label ? network.handle : ""}</span></a></li>)}
             </ul>
+            <SocialButtons links={social} tone="dark" className="mt-4" />
           </div>
         </div>
 
