@@ -7,6 +7,8 @@
  * Para que un libro aparezca aquí: Administración → Catálogo → editar libro → casilla «Valores mexicanos».
  */
 export const valoresMexicanos = {
+  /** true mientras el texto sea provisional (Diagnóstico → «¿Lista para vender?» lo avisa). Cambiar a false al poner el definitivo. */
+  draft: true,
   seo: {
     title: "Valores mexicanos",
     description: "Libros de psicoanálisis de autoras y autores mexicanos, reunidos en una colección de El Diván.",

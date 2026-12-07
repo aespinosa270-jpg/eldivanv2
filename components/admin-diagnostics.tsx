@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, CircleAlert, Mail, RefreshCw } from "lucide-react";
+import { CheckCircle2, CircleAlert, CircleDot, Mail, RefreshCw } from "lucide-react";
 
 type Check = { name: string; set: boolean; required: boolean };
 type Integration = { id: string; label: string; ok: boolean; mode?: string; checks: Check[]; notes: string[] };
 type Event = { id: string; at: string; source: string; level: "info" | "warn" | "error"; message: string; ref?: string };
-type Data = { integrations: Integration[]; events: Event[]; eventsError?: string };
+type GoLive = { id: string; label: string; level: "listo" | "falta" | "revisar"; detail: string };
+type Data = { integrations: Integration[]; goLive?: GoLive[]; events: Event[]; eventsError?: string };
 
 const levelColor = { info: "#2c6a43", warn: "#875610", error: "#a12c2c" } as const;
 const sources = ["todas", "pagos", "correo", "facturas", "envios", "mercadolibre", "inventario", "catalogo", "cron"];
@@ -57,6 +58,23 @@ export default function AdminDiagnostics() {
     </div>
     {message && <div className="admin-notice" role="status"><CheckCircle2 size={16} />{message}</div>}
     {error && <p className="admin-error" role="alert">{error}</p>}
+
+    {data?.goLive && (() => {
+      const blocking = data.goLive.filter((item) => item.level === "falta").length;
+      const ready = data.goLive.filter((item) => item.level === "listo").length;
+      return <section className="admin-panel" style={{ padding: 18, marginBottom: 20 }} aria-labelledby="lista-vender">
+        <div className="admin-panel-title" style={{ padding: 0, border: 0 }}><div>
+          <h2 id="lista-vender">¿Lista para vender?</h2>
+          <p>{blocking ? `Faltan ${blocking} punto(s) indispensables antes de abrir la tienda.` : "Todo lo indispensable está listo."} {ready} de {data.goLive.length} completos.</p>
+        </div></div>
+        <ul style={{ listStyle: "none", padding: 0, margin: "12px 0 0", display: "grid", gap: 8, gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))" }}>
+          {[...data.goLive].sort((a, b) => ["falta", "revisar", "listo"].indexOf(a.level) - ["falta", "revisar", "listo"].indexOf(b.level)).map((item) => <li key={item.id} style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 13 }}>
+            {item.level === "listo" ? <CheckCircle2 size={16} color={levelColor.info} aria-label="Listo" style={{ flexShrink: 0, marginTop: 2 }} /> : item.level === "falta" ? <CircleAlert size={16} color={levelColor.error} aria-label="Falta" style={{ flexShrink: 0, marginTop: 2 }} /> : <CircleDot size={16} color={levelColor.warn} aria-label="Revisar" style={{ flexShrink: 0, marginTop: 2 }} />}
+            <span><b>{item.label}</b>{item.level !== "listo" && <span className="admin-muted" style={{ display: "block", fontSize: 12 }}>{item.detail}</span>}</span>
+          </li>)}
+        </ul>
+      </section>;
+    })()}
 
     <div style={{ display: "grid", gap: 14, gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", marginBottom: 20 }}>
       {(data?.integrations || []).map((item) => <section key={item.id} className="admin-panel" style={{ padding: 16 }}>

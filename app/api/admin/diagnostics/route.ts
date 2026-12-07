@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { hasAdminSession } from "@/lib/admin-auth";
 import { integrationStatus, withLiveChecks } from "@/lib/diagnostics";
+import { getCatalogBooks, getMlConnection } from "@/lib/admin-data";
+import { books as seedBooks } from "@/data/books";
+import { valoresMexicanos } from "@/content/valores-mexicanos";
+import { goLiveChecks } from "@/lib/go-live";
 import { logEvent, recentEvents } from "@/lib/events";
 import { sendMailDetailed, templates } from "@/lib/email";
 
@@ -9,7 +13,10 @@ export async function GET() {
   let events: Awaited<ReturnType<typeof recentEvents>> = [];
   let eventsError = "";
   try { events = await recentEvents(150); } catch (error) { eventsError = error instanceof Error ? error.message : "No se pudo leer la bitácora."; }
-  return NextResponse.json({ integrations: await withLiveChecks(integrationStatus()), events, eventsError }, { headers: { "Cache-Control": "no-store" } });
+  const integrations = await withLiveChecks(integrationStatus());
+  const [books, ml] = await Promise.all([getCatalogBooks().catch(() => []), getMlConnection().catch(() => null)]);
+  const goLive = goLiveChecks({ env: process.env, integrations, books, demoIds: seedBooks.map((book) => book.id), mlConnected: Boolean(ml), draftTexts: valoresMexicanos.draft ? ["introducción de Valores mexicanos (content/valores-mexicanos.ts)"] : [] });
+  return NextResponse.json({ integrations, goLive, events, eventsError }, { headers: { "Cache-Control": "no-store" } });
 }
 
 /** Sends a test email to ADMIN_NOTIFY_EMAIL and returns Resend's verdict in plain words. */
