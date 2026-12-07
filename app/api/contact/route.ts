@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { emailConfigured, sendMailDetailed, templates } from "@/lib/email";
-import { parseContact } from "@/lib/contact";
+import { EVENTS_TOPIC, parseContact } from "@/lib/contact";
+import { eventsContact } from "@/lib/store-info";
 import { isRateLimited } from "@/lib/security";
 
 // Formulario de contacto → correo de la tienda (ADMIN_NOTIFY_EMAIL). No se envía nada a la dirección que escriben,
@@ -13,7 +14,9 @@ export async function POST(request: Request) {
   if (typeof body.website === "string" && body.website.trim()) return NextResponse.json({ ok: true });
   const parsed = parseContact(body);
   if (!parsed.ok) return NextResponse.json({ error: "Revisa los campos marcados.", fields: parsed.errors }, { status: 400 });
-  const to = process.env.ADMIN_NOTIFY_EMAIL?.trim();
+  // Presentaciones y colaboraciones van al contacto de eventos cuando está configurado; lo demás, al correo de la tienda.
+  const eventsTo = parsed.value.topic === EVENTS_TOPIC ? eventsContact().email : "";
+  const to = eventsTo || process.env.ADMIN_NOTIFY_EMAIL?.trim();
   if (!to || !emailConfigured()) return NextResponse.json({ error: "El formulario no está disponible en este momento. Escríbenos por correo o WhatsApp." }, { status: 503 });
   const result = await sendMailDetailed(templates.contactMessage(to, parsed.value), "contacto");
   if (!result.ok) return NextResponse.json({ error: "No pudimos enviar tu mensaje. Intenta de nuevo en unos minutos o escríbenos por WhatsApp." }, { status: 502 });

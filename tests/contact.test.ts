@@ -60,6 +60,17 @@ describe("contact form", () => {
     const { post } = await setup({ ADMIN_NOTIFY_EMAIL: undefined });
     expect((await post(valid)).status).toBe(503);
   });
+
+  it("sends presentations and collaborations to the events contact when it is configured", async () => {
+    const topic = "Presentaciones, conferencias y colaboraciones";
+    const { post } = await setup({ CONTACT_EVENTS_EMAIL: "eventos@tienda.test" });
+    await post({ ...valid, topic, order: "" });
+    await post(valid);
+    expect(sent.map((mail) => mail.to[0])).toEqual(["eventos@tienda.test", "tienda@gmail.test"]);
+    const fallback = await setup({ CONTACT_EVENTS_EMAIL: undefined });
+    await fallback.post({ ...valid, topic, order: "" });
+    expect(sent.map((mail) => mail.to[0])).toEqual(["tienda@gmail.test"]);
+  });
 });
 
 describe("store contact and social links", () => {
@@ -68,11 +79,27 @@ describe("store contact and social links", () => {
     Object.assign(process.env, { CONTACT_PHONE: "55 1234 5678", INSTAGRAM_URL: "https://www.instagram.com/eldivan.libreria/", FACEBOOK_URL: "http://facebook.com/x", TIKTOK_URL: "https://tiktok.com.evil.example/@x" });
     const info = await import("@/lib/store-info");
     expect(info.whatsappLink("Hola, El Diván")).toBe("https://wa.me/525512345678?text=Hola%2C%20El%20Div%C3%A1n");
-    expect(info.socialLinks()).toEqual([{ key: "instagram", label: "Instagram", url: "https://www.instagram.com/eldivan.libreria/", handle: "@eldivan.libreria" }]);
+    // Instagram de la variable; Facebook mal escrito vuelve al perfil de la tienda; TikTok falso no se muestra.
+    expect(info.socialLinks()).toEqual([
+      { key: "instagram", label: "Instagram", url: "https://www.instagram.com/eldivan.libreria/", handle: "@eldivan.libreria" },
+      { key: "facebook", label: "Facebook", url: "https://www.facebook.com/share/1A9WTTSPe7/", handle: "" },
+    ]);
     for (const key of ["CONTACT_PHONE", "INSTAGRAM_URL", "FACEBOOK_URL", "TIKTOK_URL"]) delete process.env[key];
     vi.resetModules();
     const empty = await import("@/lib/store-info");
     expect(empty.whatsappLink("x")).toBe("");
-    expect(empty.socialLinks()).toEqual([]);
+    expect(empty.socialLinks().map((link) => link.url)).toEqual(["https://www.instagram.com/eldivan_mundopsicoanalitico", "https://www.facebook.com/share/1A9WTTSPe7/"]);
+    expect(empty.contactInfo().email).toBe("contacto@eldivan-mundopsicoanalitico.com.mx");
+  });
+
+  it("the sales WhatsApp comes first; the events contact shows only what is configured", async () => {
+    vi.resetModules();
+    Object.assign(process.env, { NEXT_PUBLIC_WHATSAPP_VENTAS: "5598765432", CONTACT_PHONE: "5512345678", CONTACT_EVENTS_EMAIL: "no-es-correo", CONTACT_EVENTS_WHATSAPP: "+52 55 1111 2222" });
+    const info = await import("@/lib/store-info");
+    expect(info.contactInfo()).toMatchObject({ phone: "55 9876 5432", whatsappUrl: "https://wa.me/525598765432" });
+    expect(info.eventsContact()).toEqual({ name: "", email: "", phone: "55 1111 2222", whatsappUrl: "https://wa.me/525511112222" });
+    for (const key of ["NEXT_PUBLIC_WHATSAPP_VENTAS", "CONTACT_PHONE", "CONTACT_EVENTS_EMAIL", "CONTACT_EVENTS_WHATSAPP"]) delete process.env[key];
+    vi.resetModules();
+    expect((await import("@/lib/store-info")).eventsContact()).toEqual({ name: "", email: "", phone: "", whatsappUrl: "" });
   });
 });

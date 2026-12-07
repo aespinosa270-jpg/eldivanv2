@@ -1,5 +1,6 @@
 // Validación del formulario de contacto, compartida por la página y la ruta.
-export const CONTACT_TOPICS = ["Un pedido", "Facturación", "Disponibilidad de un libro", "Pedidos para instituciones o congresos", "Otro"] as const;
+export const CONTACT_TOPICS = ["Un pedido", "Facturación", "Disponibilidad de un libro", "Pedidos para instituciones o congresos", "Presentaciones, conferencias y colaboraciones", "Otro"] as const;
+export const EVENTS_TOPIC: ContactTopic = "Presentaciones, conferencias y colaboraciones";
 export type ContactTopic = (typeof CONTACT_TOPICS)[number];
 export type ContactInput = { name: string; email: string; topic: ContactTopic; order?: string; message: string };
 
