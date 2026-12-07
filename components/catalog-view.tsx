@@ -41,6 +41,7 @@ export default function CatalogView({ params, facets, total, children }: { param
   if (params.min || params.max) chips.push({ label: priceLabel(params), clear: { min: undefined, max: undefined } });
   if (params.disponible) chips.push({ label: "Solo disponibles", clear: { disponible: undefined } });
   if (params.novedades) chips.push({ label: "Solo novedades", clear: { novedades: undefined } });
+  if (params.mexicanos) chips.push({ label: "Valores mexicanos", clear: { mexicanos: undefined } });
   const activeCount = chips.length;
 
   const fields = <FilterFields params={params} facets={facets} set={set} navigate={navigate} />;
@@ -114,6 +115,7 @@ function FilterFields({ params, facets, set, navigate }: { params: CatalogParams
         <legend className="mb-1 text-sm font-medium text-text">Disponibilidad</legend>
         <Checkbox label="Solo disponibles" checked={Boolean(params.disponible)} onChange={(event) => set({ disponible: event.target.checked ? "1" : undefined })} />
         <Checkbox label="Solo novedades" checked={Boolean(params.novedades)} onChange={(event) => set({ novedades: event.target.checked ? "1" : undefined })} />
+        <Checkbox label="Valores mexicanos" checked={Boolean(params.mexicanos)} onChange={(event) => set({ mexicanos: event.target.checked ? "1" : undefined })} />
       </fieldset>
 
       <Select label="Corriente teórica" value={params.corriente ?? ""} onChange={(event) => set({ corriente: event.target.value || undefined })}>

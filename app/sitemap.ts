@@ -12,6 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/catalogo`, changeFrequency: "daily", priority: 0.9 },
     { url: `${base}/noticias`, changeFrequency: "weekly", priority: 0.5 },
     { url: `${base}/nosotros`, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${base}/valores-mexicanos`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${base}/editoriales`, changeFrequency: "weekly", priority: 0.5 },
     { url: `${base}/contacto`, changeFrequency: "yearly", priority: 0.4 },
     ...books.map((book) => ({ url: `${base}/libro/${book.slug}`, changeFrequency: "weekly" as const, priority: 0.8 })),

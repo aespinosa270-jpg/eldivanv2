@@ -59,6 +59,8 @@ export type Book = {
   /** Fecha de alta en la tienda. */
   createdAt?: string;
   featured?: boolean;
+  /** Colección «Valores mexicanos»: libros de autoras y autores mexicanos (se marca en el editor o al importar). */
+  mexicanAuthor?: boolean;
   coverImage?: string;
   productImages?: string[];
 

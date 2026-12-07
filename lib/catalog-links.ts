@@ -10,11 +10,13 @@ export type CatalogParams = {
   max?: string;
   disponible?: string;
   novedades?: string;
+  /** "1" = solo la colección Valores mexicanos. */
+  mexicanos?: string;
   orden?: string;
   pagina?: string;
 };
 
-export const CATALOG_PARAM_KEYS = ["q", "autor", "editorial", "etapa", "tema", "corriente", "min", "max", "disponible", "novedades", "orden", "pagina"] as const;
+export const CATALOG_PARAM_KEYS = ["q", "autor", "editorial", "etapa", "tema", "corriente", "min", "max", "disponible", "novedades", "mexicanos", "orden", "pagina"] as const;
 
 export function catalogHref(params: CatalogParams = {}) {
   const search = new URLSearchParams();

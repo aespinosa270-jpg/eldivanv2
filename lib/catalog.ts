@@ -41,6 +41,7 @@ export function readCatalogParams(raw: Record<string, string | string[] | undefi
   }
   if (first(raw.disponible) === "1") params.disponible = "1";
   if (first(raw.novedades) === "1") params.novedades = "1";
+  if (first(raw.mexicanos) === "1") params.mexicanos = "1";
   const page = first(raw.pagina);
   if (/^\d{1,3}$/.test(page) && Number(page) > 1) params.pagina = page;
   if (params.orden && !SORT_OPTIONS.some((option) => option.value === params.orden)) delete params.orden;
@@ -74,6 +75,7 @@ export function queryCatalog(books: Book[], params: CatalogParams) {
     if (max !== undefined && book.price > max) return false;
     if (params.disponible && book.stock <= 0) return false;
     if (params.novedades && !book.isNew) return false;
+    if (params.mexicanos && !book.mexicanAuthor) return false;
     return true;
   });
 

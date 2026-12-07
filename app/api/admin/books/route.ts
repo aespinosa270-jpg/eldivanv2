@@ -44,7 +44,7 @@ export async function POST(request: Request) {
       ...Object.fromEntries(Object.entries(dims).filter(([, value]) => value !== undefined)),
       ...(body.id ? { id: String(body.id) } : {}), title: body.title.trim(), slug: body.slug.trim(), author: body.author.trim(), publisher: body.publisher.trim(), description: body.description.trim(),
       ...(typeof body.isbn === "string" ? { isbn: body.isbn.trim().slice(0, 20) } : {}), ...(typeof body.mlItemId === "string" ? { mlItemId: body.mlItemId.trim().slice(0, 30) } : {}),
-      price: Number(body.price), year: Number(body.year), stock: Math.floor(Number(body.stock)), available: Number(body.stock) > 0, isNew: Boolean(body.isNew), featured: Boolean(body.featured),
+      price: Number(body.price), year: Number(body.year), stock: Math.floor(Number(body.stock)), available: Number(body.stock) > 0, isNew: Boolean(body.isNew), featured: Boolean(body.featured), mexicanAuthor: Boolean(body.mexicanAuthor),
       ...(pages ? { pages } : {}), ...(isbn ? { isbn } : {}), ...(language ? { language } : {}),
       ...(body.coverImage ? { coverImage: body.coverImage } : {}), productImages: (body.productImages ?? []).filter((value: unknown): value is string => typeof value === "string"),
       lifeStages: Array.isArray(body.lifeStages) ? body.lifeStages : [], clinicalTopics: Array.isArray(body.clinicalTopics) ? body.clinicalTopics : [], theoreticalOrientations: Array.isArray(body.theoreticalOrientations) ? body.theoreticalOrientations : [],
