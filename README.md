@@ -5,11 +5,19 @@ Librería en línea de psicoanálisis. Next.js 16 · React 19 · Tailwind 4 · N
 Integraciones: **Mercado Pago** (pagos), **Resend** (correo), **Skydropx PRO** (envíos) y **Facturapi** (CFDI).
 Todas son opcionales en desarrollo: sin llaves la tienda funciona en modo manual (pago pendiente, tarifa fija, sin correos ni facturas).
 
+## Entrega
+
+| Documento | Para quién |
+|---|---|
+| [docs/salida-a-produccion.md](docs/salida-a-produccion.md) | Abrir la tienda: claves que hay que cambiar, variables por servicio, prueba real de compra y qué revisar después. |
+| [docs/manual-administracion.md](docs/manual-administracion.md) | La dueña: rutina diaria y para qué sirve cada sección del panel. |
+| **Administración → Diagnóstico → «¿Lista para vender?»** | Revisa sola lo que falta antes de vender: credenciales en producción, datos legales, libros de demostración, portadas, etc. |
+
 ## Desarrollo local
 
 ```bash
 npm install
-cp .env.example .env.local   # al menos ADMIN_USERNAME, ADMIN_PASSWORD y ADMIN_SESSION_SECRET
+cp .env.example .env.local   # llena al menos ADMIN_USERNAME, ADMIN_PASSWORD (12+ caracteres) y ADMIN_SESSION_SECRET (openssl rand -base64 48)
 npm run dev                  # http://localhost:3000  ·  administración en /administracion
 ```
 
@@ -77,6 +85,9 @@ Si una compra no envió correos, la bitácora dice en cuál de estos pasos se qu
 7. Define `CRON_SECRET` (Vercel Cron lo envía solo). En el plan Hobby el cron corre una vez al día.
 
 ## Antes de vender (revisión humana necesaria)
+
+Lista completa y orden de pasos: [docs/salida-a-produccion.md](docs/salida-a-produccion.md).
+
 
 - **Claves SAT** (`FACTURAPI_*_PRODUCT_KEY`, `SKYDROPX_CONSIGNMENT_NOTE`): los libros se facturan con clave **60102300** e **IVA exento**, el envío con IVA 16 %. Lo que debe confirmar el contador está en [docs/facturacion.md](docs/facturacion.md).
 - **Peso y medidas**: captúralos en la ficha de cada libro (peso, alto, ancho, lomo). Los que falten se estiman (`BOOK_WEIGHT_KG`, 23×16×3 cm).
