@@ -198,6 +198,15 @@ const attribute = (item: MlItem, ids: string[], names: RegExp) => {
 /** Quita del título de ML el relleno típico de los anuncios («Libro …», «Nuevo», «Envío gratis») cuando no hay un atributo de título. */
 const cleanTitle = (title: string) => title.replace(/^\s*libros?\s*[:\-–]?\s*/i, "").replace(/\s*[-–|]?\s*\b(nuevo|original|env[ií]o gratis)\b\s*$/i, "").trim() || title.trim();
 const MAX_DESCRIPTION = 5000;
+/** Medida del paquete que la dueña capturó en ML («500 g», «0.4 kg», «23 cm»), convertida a kg o cm. Sin unidad reconocible, no se usa. */
+const measure = (item: MlItem, id: string, kind: "kg" | "cm") => {
+  const match = attribute(item, [id], /^$/).replace(",", ".").match(/^([\d.]+)\s*(kg|g|cm|mm|m)$/i);
+  if (!match) return undefined;
+  const value = Number(match[1]); const unit = match[2].toLowerCase();
+  const factor = kind === "kg" ? ({ kg: 1, g: 0.001 } as Record<string, number>)[unit] : ({ cm: 1, mm: 0.1, m: 100 } as Record<string, number>)[unit];
+  const result = factor && value > 0 ? Math.round(value * factor * 1000) / 1000 : 0;
+  return result > 0 && result < (kind === "kg" ? 30 : 200) ? result : undefined;
+};
 
 /** Convierte una publicación en la ficha de un libro. Lo que ML no trae (autor, editorial, año) queda vacío para completarlo a mano. */
 export function itemToBookDraft(item: MlItem, description: string): MlImportDraft {
@@ -206,6 +215,8 @@ export function itemToBookDraft(item: MlItem, description: string): MlImportDraf
   const year = Number(attribute(item, ["PUBLICATION_YEAR", "BOOK_PUBLICATION_YEAR"], /año de publicaci/i).slice(0, 4));
   const pages = Number(attribute(item, ["PAGES_NUMBER", "BOOK_PAGES_NUMBER"], /cantidad de p[aá]ginas|n[uú]mero de p[aá]ginas/i).replace(/\D/g, ""));
   const language = attribute(item, ["LANGUAGE", "BOOK_LANGUAGE"], /^idioma/i);
+  // Peso y medidas del paquete para cotizar envíos (Skydropx); si ML no los tiene, quedan vacíos y se usa la estimación.
+  const parcel = { weightKg: measure(item, "SELLER_PACKAGE_WEIGHT", "kg"), lengthCm: measure(item, "SELLER_PACKAGE_LENGTH", "cm"), widthCm: measure(item, "SELLER_PACKAGE_WIDTH", "cm"), heightCm: measure(item, "SELLER_PACKAGE_HEIGHT", "cm") };
   return {
     mlItemId: item.id, mlPrice: Number(item.price) || 0,
     title: (attribute(item, ["BOOK_TITLE"], /^t[ií]tulo del libro/i) || cleanTitle(item.title)).slice(0, 200),
@@ -215,6 +226,7 @@ export function itemToBookDraft(item: MlItem, description: string): MlImportDraf
     year: year >= 1000 && year <= 2100 ? year : 0,
     ...(pages > 0 && pages < 10000 ? { pages } : {}),
     ...(isbn ? { isbn } : {}), ...(language ? { language: language.slice(0, 40) } : {}),
+    ...Object.fromEntries(Object.entries(parcel).filter(([, value]) => value !== undefined)),
     stock: Math.max(0, Math.floor(Number(item.available_quantity) || 0)), isNew: false,
     ...(pictures[0] ? { coverImage: pictures[0] } : {}), ...(pictures.length > 1 ? { productImages: pictures.slice(1, 5) } : {}),
     lifeStages: [], clinicalTopics: [], theoreticalOrientations: [],

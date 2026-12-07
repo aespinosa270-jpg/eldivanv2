@@ -27,6 +27,7 @@ Después de importar, el resumen avisa:
 
 - **Sin autor, editorial o año.** ML no siempre trae esos datos, así que hay que completarlos en *Catálogo*. Mientras faltan, la ficha pública simplemente no los muestra.
 - **Con «psicología» o «filosofía»** en el título o la descripción, para revisar la ficha. Los títulos reales de los libros no se cambian solos.
+- **Peso y medidas.** Se toman del «paquete» que la publicación tiene capturado en ML (peso, largo, ancho y alto). Si faltan, el envío se cotiza con la estimación por libro (`BOOK_WEIGHT_KG`); se pueden completar en *Catálogo* para cotizaciones exactas.
 - **Categorías.** Las categorías de la tienda (etapas, temas clínicos, corrientes) se asignan a mano; ML no las tiene.
 
 ## Existencias

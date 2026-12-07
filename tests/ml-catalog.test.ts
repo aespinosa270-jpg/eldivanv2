@@ -109,7 +109,16 @@ describe("reading the Mercado Libre catalog", () => {
     const bare = ml.itemToBookDraft(mlItem("MLM2", { pictures: [] }) as never, "");
     expect(bare).toMatchObject({ author: "", publisher: "", year: 0 });
     expect(bare.coverImage).toBeUndefined();
+    expect(bare.weightKg).toBeUndefined();
     expect(ml.needsWordingReview({ title: "Psicología de las masas", description: "" })).toBe(true);
+  });
+
+  it("reads the package weight and size the seller set in ML, ignoring values without a unit", async () => {
+    const { ml } = await setup(false);
+    const draft = ml.itemToBookDraft(mlItem("MLM3", { attributes: [{ id: "SELLER_PACKAGE_WEIGHT", value_name: "450 g" }, { id: "SELLER_PACKAGE_LENGTH", value_name: "23 cm" }, { id: "SELLER_PACKAGE_WIDTH", value_name: "150 mm" }, { id: "SELLER_PACKAGE_HEIGHT", value_name: "3" }] }) as never, "");
+    expect(draft).toMatchObject({ weightKg: 0.45, lengthCm: 23, widthCm: 15 });
+    expect(draft.heightCm).toBeUndefined();
+    expect(ml.itemToBookDraft(mlItem("MLM4", { attributes: [{ id: "SELLER_PACKAGE_WEIGHT", value_name: "0,6 kg" }] }) as never, "").weightKg).toBe(0.6);
   });
 });
 
