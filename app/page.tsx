@@ -2,6 +2,9 @@ import BookShelf from "@/components/book-shelf";
 import EditorialUpdates from "@/components/editorial-updates";
 import ExploreTopics from "@/components/explore-topics";
 import Hero from "@/components/hero";
+import HomeIntro from "@/components/home-intro";
+import PublisherCollage from "@/components/publisher-collage";
+import { introScript } from "@/lib/intro";
 import Newsletter from "@/components/newsletter";
 import PromotionBanner from "@/components/promotion-banner";
 import StoreShell from "@/components/store-shell";
@@ -25,12 +28,15 @@ export default async function Home() {
 
   return (
     <StoreShell>
+      <script dangerouslySetInnerHTML={{ __html: introScript }} />
+      <HomeIntro />
       <PromotionBanner promotion={settings.promotion} />
       <Hero settings={settings.hero} books={heroBooks} />
       <BookShelf id="novedades" title="Novedades" description="Lo más reciente en nuestros libreros." books={newBooks} href={catalogHref({ novedades: "1", orden: "novedades" })} carousel />
       <BookShelf id="seleccion" title="Selección El Diván" description="Lecturas que recomendamos para empezar." books={featured} href="/catalogo" linkLabel="Ver catálogo" />
       <ExploreTopics books={books} />
       <BookShelf id="infancia" title="Infancia y adolescencia" description="Clínica, desarrollo, vínculos y problemáticas actuales." books={childhoodBooks} href={catalogHref({ etapa: "Infancia" })} />
+      <PublisherCollage books={books} />
       <EditorialUpdates posts={posts} />
       <Testimonials items={testimonials} />
       <Newsletter />

@@ -47,3 +47,10 @@ Requiere `RESEND_API_KEY` y `EMAIL_FROM` con dominio verificado en Resend. Sin e
 - **Buscadores:** la calificación promedio se publica para Google solo con reseñas aprobadas.
 - **Mi cuenta:** invita a reseñar los libros recibidos.
 - **Testimonios:** los escribe la tienda, de personas reales y con su permiso. En la portada se muestran solo los visibles; sin testimonios, la sección no aparece.
+
+## Portada (bloque 7)
+
+- **Bienvenida animada:** el diván rojo y el sillón del analista con una frase de Freud. Dura unos 3.5 s, aparece solo la primera vez en cada visita (sesión del navegador) y se salta con el botón «Saltar intro», con un clic o con Esc. No aparece a quien tiene activado «reducir movimiento» ni sin JavaScript, y no afecta el SEO: el contenido de la portada está debajo desde el inicio.
+- **Collage de editoriales (4 × 4):** las 15 editoriales con más títulos y un círculo «Otras editoriales» que lleva a `/editoriales` (índice A–Z con el número de títulos de cada una). Se arma solo con el catálogo real; un mismo sello escrito distinto («LETRA VIVA», «Letra Viva», «Editorial Letra Viva») cuenta como uno, también en el filtro del catálogo.
+- **Logotipos:** mientras no haya logo, cada círculo muestra las iniciales del sello. Para poner logos, copiar los archivos (SVG o PNG cuadrado con fondo transparente) a `public/editoriales/` y registrarlos en `PUBLISHER_LOGOS` de `lib/publishers.ts`.
+- **Categorías:** pendiente del PDF de la propuesta de categorías.
