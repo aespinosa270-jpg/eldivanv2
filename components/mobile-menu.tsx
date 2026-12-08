@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ChevronDown, Menu } from "lucide-react";
 import SocialButtons from "@/components/social-icons";
 import { Drawer } from "@/components/ui/drawer";
-import { aboutLinks, exploreLinks, topicGroups, type NavLink } from "@/lib/navigation";
+import { aboutLinks, accountLink, exploreLinks, helpLink, topicGroups, type NavLink } from "@/lib/navigation";
 import type { SocialLink } from "@/lib/store-info";
 
 const itemClass = "flex min-h-12 items-center rounded-control px-3 text-base font-medium text-ink transition-colors hover:bg-paper-2";
@@ -50,7 +50,7 @@ export default function MobileMenu({ social = [] }: { social?: SocialLink[] }) {
           </div>
 
           <h3 className={headingClass}>El Diván</h3>
-          {links([...aboutLinks, { label: "Ayuda, envíos y devoluciones", href: "/ayuda" }, { label: "Mi cuenta y pedidos", href: "/cuenta" }])}
+          {links([...aboutLinks, helpLink, accountLink])}
 
           {social.length > 0 && <SocialButtons links={social} className="mt-4 px-3" />}
         </nav>

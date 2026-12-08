@@ -6,7 +6,7 @@ import { ChevronDown } from "lucide-react";
 import type { NavGroup } from "@/lib/navigation";
 
 /** Menú desplegable del encabezado (patrón "disclosure"): Esc o clic fuera lo cierran. */
-export default function NavMenu({ label, groups, allHref }: { label: string; groups: NavGroup["groups"]; allHref: string }) {
+export default function NavMenu({ label, groups, allHref }: { label: string; groups: NavGroup["groups"]; allHref?: string }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -40,9 +40,9 @@ export default function NavMenu({ label, groups, allHref }: { label: string; gro
               ))}
             </ul>
           ))}
-          <Link href={allHref} onClick={() => setOpen(false)} className="mt-1 flex min-h-11 items-center rounded-control border-t border-line px-3 text-sm font-semibold text-accent hover:bg-paper-2">
+          {allHref && <Link href={allHref} onClick={() => setOpen(false)} className="mt-1 flex min-h-11 items-center rounded-control border-t border-line px-3 text-sm font-semibold text-accent hover:bg-paper-2">
             Ver todo el catálogo
-          </Link>
+          </Link>}
         </div>
       )}
     </div>

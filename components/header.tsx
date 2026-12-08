@@ -5,7 +5,7 @@ import CartButton from "@/components/cart-button";
 import HeaderSearch from "@/components/header-search";
 import MobileMenu from "@/components/mobile-menu";
 import NavMenu from "@/components/nav-menu";
-import { aboutLinks, navigation } from "@/lib/navigation";
+import { aboutLinks, helpLink, navigation } from "@/lib/navigation";
 import { socialLinks } from "@/lib/store-info";
 
 export default function Header() {
@@ -39,7 +39,7 @@ export default function Header() {
         <nav aria-label="Principal" className="container-page flex min-h-11 items-center gap-1">
           {navigation.map((item) =>
             "groups" in item ? (
-              <NavMenu key={item.label} label={item.label} groups={item.groups} allHref={item.href} />
+              <NavMenu key={item.label} label={item.label} groups={item.groups} allHref={item.showAll ? item.href : undefined} />
             ) : (
               <Link key={item.label} href={item.href} className="relative flex min-h-11 items-center whitespace-nowrap rounded-control px-3 text-sm font-medium text-on-ink-muted transition-colors after:absolute after:inset-x-3 after:bottom-2 after:h-px after:origin-left after:scale-x-0 after:bg-sand after:transition-transform after:duration-300 hover:text-on-ink hover:after:scale-x-100">
                 {item.label}
@@ -47,7 +47,7 @@ export default function Header() {
             ),
           )}
           <span className="ml-auto" />
-          {[...aboutLinks, { label: "Ayuda", href: "/ayuda" }].map((link) => (
+          {[...aboutLinks, { label: "Ayuda", href: helpLink.href }].map((link) => (
             <Link key={link.href} href={link.href} className="flex min-h-11 items-center whitespace-nowrap rounded-control px-2.5 text-sm text-on-ink-muted hover:text-on-ink">{link.label}</Link>
           ))}
         </nav>
