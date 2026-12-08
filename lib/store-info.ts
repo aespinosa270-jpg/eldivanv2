@@ -1,11 +1,12 @@
 import "server-only";
+import { siteContact } from "@/config/site";
 
 /**
  * Datos de atención al cliente y redes. Se leen de variables de entorno opcionales para no inventar
  * datos de contacto: lo que falta simplemente no se muestra.
  */
-/** Correo público de la tienda (lo dio la dueña); CONTACT_EMAIL lo reemplaza si cambia. */
-export const STORE_EMAIL = "contacto@eldivan-mundopsicoanalitico.com.mx";
+/** Correo público de la tienda (config/site.ts); CONTACT_EMAIL lo reemplaza si cambia. */
+export const STORE_EMAIL = siteContact.sales.email;
 
 /** Enlace wa.me a partir de un número de 10 dígitos (México) o con lada internacional. Vacío si el número no es válido. */
 export function waMe(phone: string) {
@@ -18,7 +19,7 @@ const prettyPhone = (phone: string) => { const d = phone.replace(/\D/g, "").slic
 export function contactInfo() {
   const email = process.env.CONTACT_EMAIL?.trim() || STORE_EMAIL;
   // WhatsApp de ventas (de Giuly). CONTACT_PHONE queda como respaldo de configuraciones anteriores.
-  const raw = process.env.NEXT_PUBLIC_WHATSAPP_VENTAS?.trim() || process.env.CONTACT_PHONE?.trim() || "";
+  const raw = process.env[siteContact.sales.whatsappEnv]?.trim() || process.env.CONTACT_PHONE?.trim() || "";
   const whatsappUrl = waMe(raw);
   return { email, phone: whatsappUrl ? prettyPhone(raw) : "", whatsappUrl };
 }
@@ -29,9 +30,10 @@ export function contactInfo() {
  */
 export function eventsContact() {
   const env = (name: string) => process.env[name]?.trim() || "";
-  const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(env("CONTACT_EVENTS_EMAIL")) ? env("CONTACT_EVENTS_EMAIL") : "";
-  const whatsappUrl = waMe(env("CONTACT_EVENTS_WHATSAPP"));
-  return { name: env("CONTACT_EVENTS_NAME").slice(0, 80), email, phone: whatsappUrl ? prettyPhone(env("CONTACT_EVENTS_WHATSAPP")) : "", whatsappUrl };
+  const { nameEnv, emailEnv, whatsappEnv } = siteContact.events;
+  const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(env(emailEnv)) ? env(emailEnv) : "";
+  const whatsappUrl = waMe(env(whatsappEnv));
+  return { name: env(nameEnv).slice(0, 80), email, phone: whatsappUrl ? prettyPhone(env(whatsappEnv)) : "", whatsappUrl };
 }
 
 /** Enlace de WhatsApp con un mensaje inicial ya escrito (la persona puede cambiarlo antes de enviar). */
@@ -40,19 +42,14 @@ export function whatsappLink(message: string) {
   return whatsappUrl ? `${whatsappUrl}?text=${encodeURIComponent(message)}` : "";
 }
 
-// Perfiles de la tienda que dio la dueña; cada variable de entorno los reemplaza si cambian.
-const SOCIAL = [
-  { key: "instagram", label: "Instagram", env: "INSTAGRAM_URL", fallback: "https://www.instagram.com/eldivan_mundopsicoanalitico", hosts: ["instagram.com", "www.instagram.com"] },
-  { key: "facebook", label: "Facebook", env: "FACEBOOK_URL", fallback: "https://www.facebook.com/share/1A9WTTSPe7/", hosts: ["facebook.com", "www.facebook.com", "m.facebook.com"] },
-  { key: "tiktok", label: "TikTok", env: "TIKTOK_URL", fallback: "", hosts: ["tiktok.com", "www.tiktok.com"] },
-] as const;
+const SOCIAL = siteContact.social;
 export type SocialLink = { key: (typeof SOCIAL)[number]["key"]; label: string; url: string; handle: string };
 
 /** Redes de la tienda. Solo se aceptan direcciones https de cada red (un valor mal escrito no se muestra). */
 export function socialLinks(): SocialLink[] {
-  return SOCIAL.flatMap(({ key, label, env, fallback, hosts }) => {
+  return SOCIAL.flatMap(({ key, label, env, url, hosts }) => {
     // Una variable mal escrita (sin https o de otro sitio) no se muestra: se usa el perfil conocido, si hay.
-    const link = toSocial(process.env[env]?.trim() || "", hosts) || toSocial(fallback, hosts);
+    const link = toSocial(process.env[env]?.trim() || "", hosts) || toSocial(url, hosts);
     return link ? [{ key, label, ...link }] : [];
   });
 }

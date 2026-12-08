@@ -4,6 +4,7 @@ import { CalendarDays, Mail, MessageCircle, ShoppingBag } from "lucide-react";
 import ContactForm from "@/components/contact-form";
 import SocialButtons from "@/components/social-icons";
 import StoreShell from "@/components/store-shell";
+import { siteContact } from "@/config/site";
 import { EVENTS_TOPIC } from "@/lib/contact";
 import { contactInfo, eventsContact, socialLinks, whatsappLink } from "@/lib/store-info";
 
@@ -22,8 +23,8 @@ const secondary = `${action} border border-line-strong/70 bg-paper text-ink hove
 export default async function ContactPage({ searchParams }: { searchParams: Promise<{ tema?: string }> }) {
   const { tema } = await searchParams;
   const sales = contactInfo(); const events = eventsContact(); const social = socialLinks();
-  const salesWhatsapp = whatsappLink("Hola, me interesa información sobre los libros de El Diván");
-  const eventsWhatsapp = events.whatsappUrl ? `${events.whatsappUrl}?text=${encodeURIComponent("Hola, les escribo por una presentación, conferencia o colaboración con El Diván.")}` : "";
+  const salesWhatsapp = whatsappLink(siteContact.sales.whatsappMessage);
+  const eventsWhatsapp = events.whatsappUrl ? `${events.whatsappUrl}?text=${encodeURIComponent(siteContact.events.whatsappMessage)}` : "";
   const eventsFormHref = `/contacto?tema=${encodeURIComponent(EVENTS_TOPIC)}#formulario`;
   return (
     <StoreShell>

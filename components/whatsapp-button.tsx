@@ -1,3 +1,4 @@
+import { siteContact } from "@/config/site";
 import { whatsappLink } from "@/lib/store-info";
 
 /**
@@ -5,7 +6,7 @@ import { whatsappLink } from "@/lib/store-info";
  * En celular sube cuando la página tiene una barra fija de compra (ver .whatsapp-fab en globals.css).
  */
 export default function WhatsAppButton() {
-  const href = whatsappLink("Hola, me interesa información sobre los libros de El Diván");
+  const href = whatsappLink(siteContact.sales.whatsappMessage);
   if (!href) return null;
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" aria-label="Escríbenos por WhatsApp (se abre en otra pestaña)"
