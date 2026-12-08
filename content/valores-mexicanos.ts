@@ -1,10 +1,12 @@
 /**
  * Textos de la página /valores-mexicanos. Se editan aquí sin tocar los componentes.
  *
- * PENDIENTE (Giuly): el texto introductorio definitivo sale de su presentación. El de abajo es provisional,
+ * El texto introductorio definitivo sale de la presentación de Giuly. El de abajo es provisional,
  * describe la colección sin afirmar datos que no tengamos. Reglas de marca: sin «psicología» ni «filosofía».
  *
- * Para que un libro aparezca aquí: Administración → Catálogo → editar libro → casilla «Valores mexicanos».
+ * TODO(Giuly): reemplazar `intro` con el texto de su presentación y cambiar `draft` a false.
+ * Para que un libro aparezca aquí: Administración → Catálogo → editar libro → casilla «Autores mexicanos»
+ * (o columna autor_mexicano = sí en el CSV).
  */
 export const valoresMexicanos = {
   /** true mientras el texto sea provisional (Diagnóstico → «¿Lista para vender?» lo avisa). Cambiar a false al poner el definitivo. */

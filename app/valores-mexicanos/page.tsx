@@ -41,7 +41,7 @@ export default async function ValoresMexicanosPage({ searchParams }: Props) {
       <section aria-labelledby="coleccion-libros" className="container-page py-12 md:py-16">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-4">
           <h2 id="coleccion-libros" className="text-title">Libros de la colección</h2>
-          {result.total > 0 && <p className="text-sm text-muted">{result.total} {result.total === 1 ? "título" : "títulos"} · <Link className="text-accent underline" href={catalogHref({ mexicanos: "1" })}>Filtrar en el catálogo</Link></p>}
+          {result.total > 0 && <p className="text-sm text-muted">{result.total} {result.total === 1 ? "título" : "títulos"} · <Link className="text-accent underline" href={catalogHref({ mexicanos: "1" })}>Ver «Autores mexicanos» en el catálogo</Link></p>}
         </div>
         {result.total === 0 ? (
           <div className="mt-8 grid justify-items-center gap-3 rounded-card border border-dashed border-line-strong px-6 py-16 text-center">

@@ -33,7 +33,7 @@ La primera fila es el encabezado. No importan mayúsculas, acentos ni el orden d
 | `descripcion`, `anio`, `paginas`, `idioma` | No | Texto / número | |
 
 - **Categorías válidas:** las de los menús «Corrientes teóricas», «Temas clínicos» y «Etapas de la vida» (están en `data/catalog-taxonomy.ts`). Una categoría que no existe se avisa y se ignora; no se inventan categorías nuevas.
-- **Autor mexicano = sí:** el libro aparece en `/valores-mexicanos` y en el filtro «Valores mexicanos» del catálogo.
+- **Autor mexicano = sí:** el libro aparece en `/valores-mexicanos` y en la categoría «Autores mexicanos» del catálogo.
 - **Imágenes:** se copian a Vercel Blob, así la tienda no depende del enlace original. Si una portada no se puede copiar (enlace privado, no es imagen o pesa más de 4 MB), el libro se importa sin portada y el panel dice en qué línea pasó.
 
 ## Cómo decide qué hacer con cada fila

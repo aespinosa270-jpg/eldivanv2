@@ -59,7 +59,7 @@ export type Book = {
   /** Fecha de alta en la tienda. */
   createdAt?: string;
   featured?: boolean;
-  /** Colección «Valores mexicanos»: libros de autoras y autores mexicanos (se marca en el editor o al importar). */
+  /** Categoría «Autores mexicanos» (la muestra la página /valores-mexicanos). Se marca en el editor o con la columna autor_mexicano del CSV. */
   mexicanAuthor?: boolean;
   /** Enlace original de la portada importada por CSV (evita volver a descargarla al repetir la importación). */
   coverSource?: string;

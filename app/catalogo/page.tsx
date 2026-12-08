@@ -20,7 +20,7 @@ function heading(params: CatalogParams) {
   if (params.autor) return { eyebrow: "Autor", title: params.autor };
   if (params.editorial) return { eyebrow: "Editorial", title: params.editorial };
   if (params.novedades) return { eyebrow: "Catálogo", title: "Novedades" };
-  if (params.mexicanos) return { eyebrow: "Colección", title: "Valores mexicanos" };
+  if (params.mexicanos) return { eyebrow: "Categoría", title: "Autores mexicanos" };
   return { eyebrow: "El Diván", title: "Catálogo" };
 }
 

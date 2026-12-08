@@ -22,7 +22,7 @@ Para el día a día de la tienda. Se entra en **eldivan-mundopsicoanalitico.com.
 |---|---|
 | **Resumen** | Ventas, pedidos por atender y avisos. |
 | **Estadísticas** | Libros más vendidos (tienda y Mercado Libre) y qué resurtir. Se descarga en CSV. |
-| **Catálogo** | Agregar o editar libros: precio, existencias, portada, categorías, novedad, destacado y **Valores mexicanos**. Aquí está también **Importar inventario desde CSV o Excel** ([guía](inventario-csv.md)). |
+| **Catálogo** | Agregar o editar libros: precio, existencias, portada, categorías, novedad, destacado y **Autores mexicanos** (aparecen en la página Valores mexicanos). Aquí está también **Importar inventario desde CSV o Excel** ([guía](inventario-csv.md)). |
 | **Pedidos** | Estado, pago, guía, factura y notas de cada pedido. Los de Mercado Libre aparecen como `ML-…`, pero su envío se gestiona en ML. |
 | **Envíos** | Paquetes por mandar, etiquetas y rastreo. |
 | **Clientes** | Historial de compras y programa de lealtad (cada 5 libros, un cupón). |
@@ -41,7 +41,7 @@ Para el día a día de la tienda. Se entra en **eldivan-mundopsicoanalitico.com.
 **Dar de alta un libro**
 1. *Catálogo → Agregar libro*. Captura título, autor, editorial, precio, existencias y portada.
 2. Elige las categorías. Si quieres que lo encuentren rápido, márcalo como *Novedad*: sale 30 días en el carrusel de la portada.
-3. Si es de autor mexicano, marca *Valores mexicanos*.
+3. Si es de autor mexicano, marca *Autores mexicanos*: aparecerá en la página Valores mexicanos.
 4. **Peso y medidas** (opcional): hacen exacta la cotización del envío.
 
 **Muchos libros a la vez:** prepara un Excel con la plantilla, guárdalo como *CSV UTF-8* e impórtalo en *Catálogo*. Antes de aplicar ves qué se crea y qué se actualiza. Repetir el mismo archivo no duplica nada.
