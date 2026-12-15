@@ -1,0 +1,3171 @@
+# Libros para revisar a mano: 632 de 1015
+# Generado por scripts/prepare-catalog.mjs. No se inventó ningún dato: lo que falta, falta.
+# Cada libro aparece una vez, en la primera sección que le corresponde; "motivos" los lista todos.
+
+════════ SIN AUTOR (206) ════════
+
+[MLM21555810] Obras completas de Sigmund Freud / 25 tomos
+  título original: Obras Completas De Sigmund Freud / 25 Tomos
+  autor:           —
+  motivos:         sin autor; el título aún tiene restos (editorial, edición, guion o paréntesis)
+
+[MLM22064164] Deseo saber y transferencia un acercamiento psicoanalitico
+  título original: Deseo Saber Y Transferencia Un Acercamiento Psicoanalitico
+  autor:           —
+  motivos:         sin autor
+
+[MLM71611124] El psicoanálisis infantil
+  título original: Libro-- El Psicoanálisis Infantil
+  autor:           —
+  motivos:         sin autor
+
+[MLM71558517] Del signo al discurso
+  título original: Del Signo Al Discurso
+  autor:           —
+  motivos:         sin autor
+
+[MLM22441779] Psicoanálisis y medicina
+  título original: Psicoanálisis Y Medicina
+  autor:           —
+  motivos:         sin autor
+
+[MLM21996871] Niñas, niños y adolescentes en tiempos de desamparo colectiv
+  título original: Niñas, Niños Y Adolescentes En Tiempos De Desamparo Colectiv
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLM22070629] Niños desatentos e hiperactivos. Janin
+  título original: Niños Desatentos E Hiperactivos. Janin (ne)
+  autor:           —
+  motivos:         sin autor
+
+[MLM21246270] El muro de la anorexia
+  título original: El Muro De La Anorexia
+  autor:           —
+  motivos:         sin autor
+
+[MLM21223031] Futuro porvenir
+  título original: Futuro Porvenir
+  autor:           —
+  motivos:         sin autor
+
+[MLM21144092] Aportes del psicoanalisis para una teoria de la inteligencia
+  título original: Aportes Del Psicoanalisis Para Una Teoria De La Inteligencia
+  autor:           —
+  motivos:         sin autor
+
+[MLM71901461] El psicólogo sorprendido
+  título original: Libro Psicólogo Sorprendido, El Sku3
+  autor:           —
+  motivos:         sin autor
+
+[MLM22049688] La crisis del patriarcado de burin, meler, tajer, volnovich
+  título original: La Crisis Del Patriarcado De Burin, Meler, Tajer, Volnovich
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLM72026541] Tratamiento psicoanalitico de un niños autista creacion de
+  título original: Tratamiento Psicoanalitico De Un Niños Autista Creacion De
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLM72061852] El falo enamorado
+  título original: El Falo Enamorado
+  autor:           —
+  motivos:         sin autor
+
+[MLM22077980] Infancias y adolescencias patologizadas: la clinica psicoan
+  título original: Infancias Y Adolescencias Patologizadas - La Clinica Psicoan
+  autor:           —   (original: La Clinica Psicoan)
+  motivos:         autor no fiable, descartado («La Clinica Psicoan»); sin autor; posible título cortado por Mercado Libre
+
+[MLM21549802] Atención que no se presta: el mal llamado ADD
+  título original: Atención Que No Se Presta: El Mal Llamado Add 2ed
+  autor:           —
+  motivos:         sin autor
+
+[MLM21317944] Cuerpo a cuerpo con la madre
+  título original: Cuerpo A Cuerpo Con La Madre
+  autor:           —
+  motivos:         sin autor
+
+[MLM68562301] Contribuciones de Rafael E. López Corvo al pensamiento psico
+  título original: Contribuciones De Rafael E. López Corvo Al Pensamiento Psico
+  autor:           —
+  motivos:         sin autor
+
+[MLM21314090] Tres catalanes alucinados. Gaudí, Casals, Miró
+  título original: Tres Catalanes Alucinados. Gaudí, Casals, Miró
+  autor:           —
+  motivos:         sin autor
+
+[MLM21473631] Lo femenino y el pensamiento complejo
+  título original: Lo Femenino Y El Pensamiento Complejo
+  autor:           —
+  motivos:         sin autor
+
+[MLM20743940] Otra historia para otra psiquiatría
+  título original: Otra Historia Para Otra Psiquiatría
+  autor:           —
+  motivos:         sin autor
+
+[MLM24053207] Lenguaje y psicoanálisis: investigaciones con el ADL
+  título original: Lenguaje Y Psicoanálisis: Investigaciones Con El Adl, De Aa.vv. Es Varios., Vol. Volumen Unico. Topia Editorial, Tapa Blanda, Edición 1 En Español, 2021
+  autor:           —
+  motivos:         sin autor
+
+[MLM22012236] Que significa analizar? Clinica y epistemologia. Iglesias col
+  título original: Que Significa Analizar? Clinica Y Epistemologia.iglesias Col
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLM22184985] ¿El resto qué piensa? Exp análisis institucional. Plut
+  título original: ¿el Resto Qué Piensa? Exp Análisis Institucional. Plut Topia
+  autor:           —
+  motivos:         sin autor
+
+[MLM43922825] Lacan: el escrito, la imagen
+  título original: Lacan: El Escrito, La Imagen
+  autor:           —
+  motivos:         sin autor
+
+[MLM22031947] Autismos y otras problematicas graves de la infancia
+  título original: Autismos Y Otras Problematicas Graves De La Infancia
+  autor:           —
+  motivos:         sin autor
+
+[MLM87273750] La perspectiva relacional en nuestra práctica clínica
+  título original: La Perspectiva Relacional En Nuestra Práctica Clínica
+  autor:           —
+  motivos:         sin autor
+
+[MLM22635973] Ni sapo, ni princesa: terror y fascinación por lo femenino
+  título original: Ni Sapo, Ni Princesa - Terror Y Fascinación Por Lo Femenino
+  autor:           —   (original: Terror Y Fascinación Por Lo Femenino)
+  motivos:         autor no fiable, descartado («Terror Y Fascinación Por Lo Femenino»); sin autor
+
+[MLM21451394] El libro negro de la psicopatologia contemporanea
+  título original: El Libro Negro De La Psicopatologia Contemporanea
+  autor:           —
+  motivos:         sin autor
+
+[MLM21329805] Psicoanalisis y espiritualidad del divan a la meditacion
+  título original: Psicoanalisis Y Espiritualidad Del Divan A La Meditacion
+  autor:           —
+  motivos:         sin autor
+
+[MLM21232377] Vulnerabilidad, desvalimiento y maltrato infantil
+  título original: Vulnerabilidad, Desvalimiento Y Maltrato Infantil (ne)
+  autor:           —
+  motivos:         sin autor
+
+[MLM21242630] Lo colectivo
+  título original: Colectivo, Lo (psicologia Institucional De La Vida Cotidiana
+  autor:           —
+  motivos:         sin autor
+
+[MLM22247560] La dimension desconocida de la infancia
+  título original: La Dimension Desconocida De La Infancia
+  autor:           —
+  motivos:         sin autor
+
+[MLM19908365] El loco se subió a un avión. Antimanual urgencias s mental
+  título original: El Loco Se Subió A Un Avión. Antimanual Urgencias S Mental
+  autor:           —
+  motivos:         sin autor
+
+[MLM21372414] Padres a la escucha en psicoanalisis
+  título original: Padres A La Escucha En Psicoanalisis
+  autor:           —
+  motivos:         sin autor
+
+[MLM22246906] Mas alla de las neurosis. La practica psicoanalitica c
+  título original: Libro Mas Alla De Las Neurosis .la Practica Psicoanalitica C
+  autor:           —
+  motivos:         sin autor
+
+[MLM76744230] From Fetus to Child (the New Library of Psychoanalysis)
+  título original: From Fetus To Child (the New Library Of Psychoanalysis)
+  autor:           —
+  motivos:         sin autor; el título aún tiene restos (editorial, edición, guion o paréntesis)
+
+[MLM22046386] Autismos y espectros al acecho. La experiencia infantil en p
+  título original: Autismos Y Espectros Al Acecho. La Experiencia Infantil En P
+  autor:           —
+  motivos:         sin autor
+
+[MLM76984490] Melanie Kleins Narrative of an Adult Analysis
+  título original: Melanie Kleins Narrative Of An Adult Analysis
+  autor:           —
+  motivos:         sin autor
+
+[MLM22078021] Familias, parejas, analistas
+  título original: Familias, Parejas, Analistas
+  autor:           —
+  motivos:         sin autor
+
+[MLM21554105] La infertilidad en la pareja
+  título original: Infertilidad En La Pareja, La
+  autor:           —
+  motivos:         sin autor
+
+[MLM21181005] Entrevistas preliminares y la entrada en analisis, las (9).S
+  título original: Entrevistas Preliminares Y La Entrada En Analisis, Las (9).s
+  autor:           —
+  motivos:         sin autor; el título aún tiene restos (editorial, edición, guion o paréntesis)
+
+[MLM21180246] Autobiografía de una psicoanalista, Dolto
+  título original: Autobiografía De Una Psicoanalista, Dolto, Ed. Sxxi
+  autor:           —
+  motivos:         sin autor
+
+[MLM67222671] Tiempo, historia y estructura su impacto en el psicoanalisis
+  título original: Tiempo, Historia Y Estructura Su Impacto En El Psicoanalisis
+  autor:           —
+  motivos:         sin autor
+
+[MLM21981211] La infancia intervenida
+  título original: Infancia Intervenida, La
+  autor:           —
+  motivos:         sin autor
+
+[MLM22107797] Pulsiones y desarrollo cultural
+  título original: Pulsiones Y Desarrollo Cultural
+  autor:           —
+  motivos:         sin autor
+
+[MLM21188378] Calidad de vida/ la relacion bio- psico- social del sujeto
+  título original: Calidad De Vida/ La Relacion Bio- Psico- Social Del Sujeto
+  autor:           —
+  motivos:         sin autor; el título aún tiene restos (editorial, edición, guion o paréntesis)
+
+[MLM69719070] El psicoanalisis dialectico
+  título original: El Psicoanalisis Dialectico
+  autor:           —
+  motivos:         sin autor
+
+[MLMU495529027] Cuando la neurosis no es de transferencia de haydeeheinrich
+  título original: Cuando La Neurosis No Es De Transferencia De Haydeeheinrich
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU3057222256] Psicoanálisis de los comportamientos sexuales violentos balie
+  título original: Psicoanálisis Delos Comportamientos Sexuales Violentos Balie
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU3056029181] Diccionario conceptual André Green: psicoanálisis contemporá
+  título original: Diccionario Conceptual André Green: Psicoanálisis Contemporá
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU724400469] El lugar de la ley en el psicoanálisis de isaurralde
+  título original: El Lugar De La Ley En El Psicoanálisis De Isaurralde
+  autor:           —
+  motivos:         sin autor
+
+[MLMU6276598343] Exploraciones psicoanalíticas cont en la obra de Winnicott
+  título original: Exploraciones Psicoanalíticas Cont En La Obra De Winnicott
+  autor:           —
+  motivos:         sin autor
+
+[MLMU6276702073] Sueños, texturas y conjeturas sobre el pensamiento de Bion
+  título original: Sueños, Texturas Y Conjeturas Sobre El Pensamiento De Bion
+  autor:           —
+  motivos:         sin autor
+
+[MLMU5875687356] Disertaciones psicoanalíticas y cinematográficas sobre anime
+  título original: Disertaciones Psicoanalíticas Y Cinematográficas Sobre Anime
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU6266639216] El proceso simbólico en la psicoterapia existencial: guberman
+  título original: El Proceso Simbólico Enla Psicoterapia Existencial- Guberman
+  autor:           —
+  motivos:         sin autor; tramo suelto en el título («Guberman»); posible título cortado por Mercado Libre
+
+[MLMU5057056535] Los atrasados escolares: trabajo en el aula y en la clínica
+  título original: Los Atrasados Escolares: Trabajo En El Aula Y En La Clínica
+  autor:           —
+  motivos:         sin autor
+
+[MLMU1874637674] Bion y Lacan más allá de Freud de amaral, barredo, farate
+  título original: Bion Y Lacan Más Allá De Freud De Amaral, Barredo, Farate
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU4256421621] Funciones mentales para un psicoanalista contemporáneo
+  título original: Funciones Mentales Para Un Psicoanalista Contemporáneo
+  autor:           —
+  motivos:         sin autor
+
+[MLMU5982209596] Intervenciones analíticas en la perspectiva del no-todo bordo
+  título original: Intervenciones Analíticas Enla Perspectiva Del No-todo Bordo
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU769821244] Debates cruciales en psicoanálisis: cuerpo-Edipo-sexuación
+  título original: Debates Cruciales En Psicoanálisis : Cuerpo-edipo-sexuación
+  autor:           —
+  motivos:         sin autor; tramo suelto en el título («Cuerpo-edipo-sexuación»)
+
+[MLMU6204350521] Relatos de clínica psicoanalítica, Ana N. Berezin
+  título original: Relatos De Clínica Psicoanalítica, Ana N. Berezin
+  autor:           —
+  motivos:         sin autor
+
+[MLMU3842903336] Nuevas reflexiones sobre la re-consulta en el análisis con ni
+  título original: Nuevas Reflexiones Sobre La Re-consulta Enel Análisis Con Ni
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU497811856] Cómo lee un psicoanalista de braun rebasa
+  título original: Cómo Lee Un Psicoanalista De Braun Rebasa
+  autor:           —
+  motivos:         sin autor
+
+[MLMU495533109] Cuestiones clínicas en torno al acto analítico de kligmann
+  título original: Cuestiones Clínicas En Torno Al Acto Analítico De Kligmann
+  autor:           —
+  motivos:         sin autor
+
+[MLMU751211643] Diccionario de psicoanálisis argentino vol. 1, 2, 3 APA
+  título original: Diccionario De Psicoanálisis Argentino Vol. 1, 2, 3 Apa
+  autor:           —
+  motivos:         sin autor; el título aún tiene restos (editorial, edición, guion o paréntesis)
+
+[MLMU2108744444] Teorias psicosomaticas: encuentros y desencuentros, barletta
+  título original: Teorias Psicosomaticas: Encuentros Y Desencuentros, Barletta
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU3543571115] El cuerpo del psicoanalisis y el psicoanalisis del cuerpo
+  título original: El Cuerpo Del Psicoanalisis Y El Psicoanalisis Del Cuerpo
+  autor:           —
+  motivos:         sin autor
+
+[MLMU880660795] La violencia de la interpretación de Castoriadis-Aulagnier
+  título original: La Violencia De La Interpretación De Castoriadis-aulagnier
+  autor:           —
+  motivos:         sin autor
+
+[MLMU2008877947] Estados traumatizados y no traumatizados de la personalidad
+  título original: Estados Traumatizados Y No Traumatizados De La Personalidad
+  autor:           —
+  motivos:         sin autor
+
+[MLMU2197040516] Género, sexuación, cuerpo de alvarez, antuña, husni y otros
+  título original: Género, Sexuación, Cuerpo De  Alvarez, Antuña, Husni Y Otros
+  autor:           —
+  motivos:         sin autor
+
+[MLMU482494971] La técnica del psicoanálisis de niños de sandler, kennedy
+  título original: La Técnica Del Psicoanálisis De Niños De Sandler, Kennedy
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU585190218] El deseo del analista que no retrocede ante clínica con niño
+  título original: El Deseo Del Analista Que No Retrocede Ante Clínica Con Niño
+  autor:           —
+  motivos:         sin autor
+
+[MLMU747483221] Psicoanálisis entre lo analógico y lo virtual, sahovaler
+  título original: Psicoanálisis Entre Lo Analógico Y Lo Virtual, Sahovaler
+  autor:           —
+  motivos:         sin autor
+
+[MLMU2273760057] Locuras y ficciones de cada uno ¿qué dice el psicoanálisis?
+  título original: Locuras Y Ficciones De Cada Uno ¿qué Dice El Psicoanálisis?
+  autor:           —
+  motivos:         sin autor
+
+[MLMU2322987898] Una satisfacción paradojal, goce en clínica lacaniana, coppo
+  título original: Una Satisfacción Paradojal, Goce En Clínica Lacaniana, Coppo
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU3088892258] Anorexia y bulimia un nuevo padecer debejla rubin de goldman
+  título original: Anorexia Y Bulimia Un Nuevo Padecer Debejla Rubin De Goldman
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU709260691] Colores invisibles, psicoanálisis contemporáneo polak sokol
+  título original: Colores Invisibles, Psicoanálisis Contemporáneo Polak Sokol
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU3093193858] La intersubjetividad en la clínica psicoanalítica: maldavsky
+  título original: La Intersubjetividad En La Clínica Psicoanalítica- Maldavsky
+  autor:           —
+  motivos:         sin autor; tramo suelto en el título («Maldavsky»)
+
+[MLMU487712062] Crónica de un grupo rené kaës y Didier Anzieu
+  título original: Crónica De Un Grupo René Kaës Y Didier Anzieu
+  autor:           —
+  motivos:         sin autor
+
+[MLMU2977918049] De un cuerpo picoteado y la misión de una obediencia adquirida
+  título original: De Un Cuerpo Picoteado Yla Misión Deuna Obediencia Adquirida
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU479366276] Libertad y responsabilidad en la practica del psicoanalisis
+  título original: Libertad Y Responsabilidad En La Practica Del Psicoanalisis
+  autor:           —
+  motivos:         sin autor
+
+[MLMU498091910] El extravio biologizante de la sexualidad en Freud, laplanch
+  título original: El Extravio Biologizante De La Sexualidad En Freud, Laplanch
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU942153033] Usos del saber de mazzuca, lutereau, Lombardi, mordoh
+  título original: Usos Del Saber De Mazzuca, Lutereau, Lombardi, Mordoh
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU495527467] El secreto de la adolescencia, knobel Freud y lutereau
+  título original: El Secreto De La Adolescencia 3a Ed, Knobel Freud Y Lutereau
+  autor:           —
+  motivos:         sin autor
+
+[MLMU479872876] Lo que la práctica del psicoanálisis nos enseña zuberman
+  título original: Lo Que La Práctica Del Psicoanálisis Nos Enseña 2ed Zuberman
+  autor:           —
+  motivos:         sin autor
+
+[MLMU531625018] Conferencias en México vol. 2
+  título original: Conferencias En México Vol. 2
+  autor:           —
+  motivos:         sin autor; el título aún tiene restos (editorial, edición, guion o paréntesis)
+
+[MLMU3104981068] El crisol de la familia de augustus napier y carl whitaker
+  título original: El Crisol De La Familia De Augustus Napier Y Carl Whitaker
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU499011083] La crisis de la adolescencia de octave Mannoni
+  título original: La Crisis De La Adolescencia De Octave Mannoni
+  autor:           —
+  motivos:         sin autor
+
+[MLMU1872781301] Clínica con la muerte de alizade, alcira mariam
+  título original: Clínica Con La Muerte De Alizade, Alcira Mariam
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU2313730345] Sujeto cuerpo parlêtre de la ontología a la existencia guido
+  título original: Sujeto Cuerpo Parlêtre De La Ontología A La Existencia Guido
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU2873594873] Castracion: simbolizaciones (problematicas II) de Laplanche
+  título original: Castracion: Simbolizaciones (problematicas Ii) De Laplanche
+  autor:           —
+  motivos:         sin autor; el título aún tiene restos (editorial, edición, guion o paréntesis)
+
+[MLMU585045267] Figuras infantiles de fynsk, christopher
+  título original: Figuras Infantiles De Fynsk, Christopher
+  autor:           —
+  motivos:         sin autor
+
+[MLMU2318055991] Una lectura sobre psicoanálisis ensus relaciones conla real
+  título original: Una Lectura Sobre  Psicoanálisis Ensus Relaciones Conla Real
+  autor:           —
+  motivos:         sin autor
+
+[MLMU3059111596] Abuso y maltrato en la infancia y adolescencia tomos 1 y 2
+  título original: Abuso Y Maltrato En La Infancia Y Adolescencia Tomos 1 Y 2
+  autor:           —
+  motivos:         sin autor
+
+[MLMU2016474044] Interno externo de cosimo schinaia
+  título original: Interno Externo De Cosimo Schinaia
+  autor:           —
+  motivos:         sin autor
+
+[MLMU2245346731] La práctica del pase en las escuelas del campo freudiano
+  título original: La Práctica Del Pase En Las Escuelas Del Campo Freudiano
+  autor:           —
+  motivos:         sin autor
+
+[MLMU2813673161] Desvelar el enigma de la psicosis de franco de masi
+  título original: Desvelar El Enigma De La Psicosis De Franco De Masi
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU2818415196] Creatividad y estados psicóticos en personas excepcionales
+  título original: Creatividad Y Estados Psicóticos En Personas Excepcionales
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU3016553710] Trastorno de conversión de jamieson webster
+  título original: Trastorno De Conversión De Jamieson Webster
+  autor:           —
+  motivos:         sin autor
+
+[MLMU3061146069] Subjetivación discontinua y psicoanálisis de janine puget
+  título original: Subjetivación Discontinua Y Psicoanálisis De Janine Puget
+  autor:           —
+  motivos:         sin autor
+
+[MLMU3556406138] El encuentro psicoanalítico como experiencia estétic velasco
+  título original: El Encuentro Psicoanalítico Como Experiencia Estétic Velasco
+  autor:           —
+  motivos:         sin autor
+
+[MLMU3764606086] Vejez y pulsión de muerte: M. peruchon y A. thomé. Renault
+  título original: Vejez Y Pulsión De Muerte - M. Peruchon Y A. Thomé- Renault
+  autor:           —
+  motivos:         sin autor; posible nombre de persona en el título («M. Peruchon Y A. Thomé»); tramo suelto en el título («Renault»); posible título cortado por Mercado Libre
+
+[MLMU697493791] Palabra de analista de frida saal
+  título original: Palabra De Analista De Frida Saal
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU725587313] Palabra herida: psicoanálisis en la poesía de elina wechsler
+  título original: Palabra Herida: Psicoanálisis En La Poesía De Elina Wechsler
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU770200972] Metapsicologia una clinica con fundamentos vertzner marucco
+  título original: Metapsicologia Una Clinica Con Fundamentos Vertzner Marucco
+  autor:           —
+  motivos:         sin autor
+
+[MLMU1917895356] Creando una mente psicoanalítica de fred busch
+  título original: Creando Una Mente Psicoanalítica De Fred Busch
+  autor:           —
+  motivos:         sin autor
+
+[MLMU1917036469] Cuestiones disputadas en la teoría y clínica psicoanalítica
+  título original: Cuestiones Disputadas En La Teoría Y Clínica Psicoanalítica
+  autor:           —
+  motivos:         sin autor
+
+[MLMU2015633094] Inconsciente y emergencia ambientalde cosimo schinaia
+  título original: Inconsciente Y Emergencia Ambientalde Cosimo Schinaia
+  autor:           —
+  motivos:         sin autor
+
+[MLMU2063728897] Observación de bebés. El método E. bick de la C. tavistock
+  título original: Observación De Bebés. El Método E. Bick De La C. Tavistock
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU2140113867] Desafios del deseo en las mujeres de neus carbonell
+  título original: Desafios Del Deseo En Las Mujeres De Neus Carbonell
+  autor:           —
+  motivos:         sin autor
+
+[MLMU2219430034] La adolescencia en los tiempos que corren deguillermo Lopez
+  título original: La Adolescencia En Los Tiempos Que Corren Deguillermo Lopez
+  autor:           —
+  motivos:         sin autor
+
+[MLMU2977431811] El acompañamiento terapéutico en las patologias graves, sali
+  título original: El Acompañamiento Terapéutico En Las Patologias Graves, Sali
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU499011127] Temores y fobias de emilce dío bleichmar 4a reimp
+  título original: Temores Y Fobias De Emilce Dío Bleichmar 4a Reimp
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU739096325] El sujeto y los cortes en el cuerpo dartiguelongue josefin
+  título original: El Sujeto Y Los Cortes En El Cuerpo Dartiguelongue Josefin
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU3051740173] La trasferencia en la clínica psicoanalítica degérard bonnet
+  título original: La Trasferencia En La Clínica Psicoanalítica Degérard Bonnet
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU3064854904] Relectura del psicodiagnóstico volumen 1 de helena lunazzi
+  título original: Relectura Del Psicodiagnóstico Volumen 1  De Helena Lunazzi
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU3066608836] Tratamiento de esquizofrenias, psicosis y otras yerbas
+  título original: Tratamiento De Esquizofrenias, Psicosis Y Otras Yerbas
+  autor:           —
+  motivos:         sin autor
+
+[MLMU3171467136] De un enfoque heterosexual de la joven homosexual hacia una
+  título original: De Un Enfoque Heterosexual De La Joven Homosexual Hacia Una
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU3174094652] Multilingüismo en la clínica psicoanalítica y la escritura
+  título original: Multilingüismo En La Clínica Psicoanalítica Y La Escritura
+  autor:           —
+  motivos:         sin autor
+
+[MLMU3827220201] Bion and meltzer's expeditions into unmapped mental life
+  título original: Bion And Meltzer's Expeditions Into Unmapped Mental Life
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU942132751] La represión ¿por qué y cómo?, de pommier y landman
+  título original: La Represión ¿por Qué Y Cómo?, De Pommier Y Landman
+  autor:           —
+  motivos:         sin autor
+
+[MLMU973774860] Sentir de otro modo, de iuale, lutereau, thompson
+  título original: Sentir De Otro Modo, De Iuale, Lutereau, Thompson
+  autor:           —
+  motivos:         sin autor
+
+[MLMU2051062283] La sexualidad y sus diferentes expresiones, marilé truscello
+  título original: La Sexualidad Y Sus Diferentes Expresiones, Marilé Truscello
+  autor:           —
+  motivos:         sin autor
+
+[MLMU692740113] De la ansiedad al método en las ciencias del comportamiento
+  título original: De La Ansiedad Al Método En Las Ciencias Del Comportamiento
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU725665640] El idioma de los niños lo infantil en nuestra época lutereau
+  título original: El Idioma De Los Niños Lo Infantil En Nuestra Época Lutereau
+  autor:           —
+  motivos:         sin autor
+
+[MLMU725749629] Pasión por la nada. La anorexia en la enseñanza de Lacan
+  título original: Pasión Por La Nada. La Anorexia En La Enseñanza De Lacan
+  autor:           —
+  motivos:         sin autor
+
+[MLMU2195859182] Fragmentos de una vida psicoanalitica de bernardino horne
+  título original: Fragmentos De Una Vida Psicoanalitica De Bernardino Horne
+  autor:           —
+  motivos:         sin autor
+
+[MLMU3057514923] La sexualidad y el vínculo amoroso de yako román adissi
+  título original: La Sexualidad Y El Vínculo Amoroso De Yako Román Adissi
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU499018197] Clínica del significado. El vértice Bion/ Meltzer, C. tabbia
+  título original: Clínica Del Significado. El Vértice Bion/ Meltzer, C. Tabbia
+  autor:           —
+  motivos:         sin autor; el título aún tiene restos (editorial, edición, guion o paréntesis); posible título cortado por Mercado Libre
+
+[MLMU583925943] El trabajo del goce de samo tomsic
+  título original: El Trabajo Del Goce De Samo Tomsic
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU725177796] Herencia y variación un puente entre genotipo y fenotipo
+  título original: Herencia Y Variación Un Puente Entre Genotipo Y Fenotipo
+  autor:           —
+  motivos:         sin autor
+
+[MLMU752392940] Las funciones del psicoanalista y otros ensayos, gennari
+  título original: Las Funciones Del Psicoanalista Y Otros Ensayos, Gennari
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU752656982] El juego de las múltiples transformaciones de Miramón
+  título original: El Juego De Las Múltiples Transformaciones De Miramón
+  autor:           —
+  motivos:         sin autor
+
+[MLMU1884397163] Comunicación en sesion, de issaharoff y winograd
+  título original: Comunicación En Sesion, De Issaharoff Y Winograd
+  autor:           —
+  motivos:         sin autor
+
+[MLMU1969013686] El pesebre de los locos de cosimo schinaia
+  título original: El Pesebre De Los Locos De Cosimo Schinaia
+  autor:           —
+  motivos:         sin autor
+
+[MLMU2045411599] La APA que he vivido: bitácora psicoanalítica, Gimenez Noble
+  título original: La Apa Que He Vivido: Bitácora Psicoanalítica, Gimenez Noble
+  autor:           —
+  motivos:         sin autor
+
+[MLMU2187519080] El rechazo de lo femenino del horror al coraje. De lejbowicz
+  título original: El Rechazo De Lo Femenino Del Horror Al Coraje. De Lejbowicz
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU2247700575] Leer y escribir en psicoanálisis de salman, tarrab
+  título original: Leer Y Escribir En Psicoanálisis De Salman, Tarrab
+  autor:           —
+  motivos:         sin autor
+
+[MLMU2274265559] Los niños amos de adela fryd
+  título original: Los Niños Amos De Adela Fryd
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU3063128498] Movimientos y dislocaciones en psicoanálisis vincular-abadi
+  título original: Movimientos Y Dislocaciones En Psicoanálisis Vincular-abadi
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU3166730189] Filiación al otro de yanina ariela López
+  título original: Filiación Al Otro De Yanina Ariela López
+  autor:           —
+  motivos:         sin autor
+
+[MLMU2986981326] Relatos para volver de la noche y sergio zabalza
+  título original: Relatos Para Volver De La Noche Y Sergio Zabalza
+  autor:           —
+  motivos:         sin autor
+
+[MLMU4152090959] Fortalecimiento de la práctica profesional en salud mental
+  título original: Fortalecimiento De La Práctica Profesional En Salud Mental
+  autor:           —
+  motivos:         sin autor
+
+[MLMU3655046473] Campo practica y experiencia de una clinica entre varios
+  título original: Campo Practica Y Experiencia De Una Clinica Entre Varios
+  autor:           —
+  motivos:         sin autor
+
+[MLMU3408929377] Lacanian psychoanalysis: shlomit yadlin-gadot, uri hadar
+  título original: Lacanian Psychoanalysis - Shlomit Yadlin-gadot, Uri Hadar
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU3409020798] Bitácora de una práctica psicoanalítica con niños y adolesce
+  título original: Bitácora De Una Práctica Psicoanalítica Con Niños Y Adolesce
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU2010783361] Identificación proyectiva creatividad criptomnesia, Battista
+  título original: Identificación Proyectiva Creatividad Criptomnesia, Battista
+  autor:           —
+  motivos:         sin autor
+
+[MLMU2106550523] Virtualidad, migracion y duelos en el covid 19 de santamaría
+  título original: Virtualidad, Migracion Y Duelos En El Covid 19 De Santamaría
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU2277920968] Lo heteroclito del falo de kuky mildiner
+  título original: Lo Heteroclito Del Falo De Kuky Mildiner
+  autor:           —
+  motivos:         sin autor
+
+[MLMU2279618194] Monologo compartido con la locura de guy briole
+  título original: Monologo Compartido Con La Locura De Guy Briole
+  autor:           —
+  motivos:         sin autor
+
+[MLMU2982698084] Angustia y objeto a en la práctica psicoanaliticastella mari
+  título original: Angustia Y Objeto A En La Práctica Psicoanaliticastella Mari
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU3049150483] El desarrollo libidinal de bernard brusset
+  título original: El Desarrollo Libidinal De Bernard Brusset
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU3062589930] Introducción al psicoanálisis y a la psicopatología psicoana
+  título original: Introducción Al Psicoanálisis Y A La Psicopatología Psicoana
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU3057456387] La pareja y sus anudamientos de janine puget
+  título original: La Pareja Y Sus Anudamientos De Janine Puget
+  autor:           —
+  motivos:         sin autor
+
+[MLMU3090355264] El poder de la forma estética de gilbert J. rose
+  título original: El Poder De La Forma Estética De Gilbert J. Rose
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU3092774750] La angustia en la dirección de la cura de bembibre y otros
+  título original: La Angustia En La Dirección De La Cura De Bembibre Y Otros
+  autor:           —
+  motivos:         sin autor
+
+[MLMU499018243] Lecciones del cuerpo de roger gentis
+  título original: Lecciones Del Cuerpo De Roger Gentis
+  autor:           —
+  motivos:         sin autor
+
+[MLMU723408169] La salud mental atravesada por la época, Colegio Psicólogos
+  título original: La Salud Mental Atravesada Por La Época, Colegio Psicólogos
+  autor:           —
+  motivos:         sin autor
+
+[MLMU2095960882] Sexualidad, exceso y representacion de jozef perelberg
+  título original: Sexualidad, Exceso Y Representacion De Jozef Perelberg
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU2138513332] A cada uno de anibal leserre
+  título original: A Cada Uno De Anibal Leserre, Grama Ediciones
+  autor:           —
+  motivos:         sin autor
+
+[MLMU2147620746] El campo uniano de bernardino horne
+  título original: El Campo Uniano De Bernardino Horne
+  autor:           —
+  motivos:         sin autor
+
+[MLMU2187016546] El psicoanálisis y los discursos en la ciudad, S. serniotti
+  título original: El Psicoanálisis Y Los Discursos En La Ciudad, S. Serniotti
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU2183240057] El rechazo de lo inconsciente en las neurociencias actuales
+  título original: El Rechazo De Lo Inconsciente En Las Neurociencias Actuales
+  autor:           —
+  motivos:         sin autor
+
+[MLMU2813861887] La histeria y lo obsesivo de alfredor capellá
+  título original: La Histeria Y Lo Obsesivo De Alfredor Capellá, Herder
+  autor:           —
+  motivos:         sin autor
+
+[MLMU2986921770] Recorridos teoricos y clinicos en psicoanalisis de dolgopol
+  título original: Recorridos Teoricos Y Clinicos En Psicoanalisis De Dolgopol
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU3061343118] El dolor social de nuestro tiempo de carlisky, falcone
+  título original: El Dolor Social De Nuestro Tiempo De Carlisky, Falcone
+  autor:           —
+  motivos:         sin autor
+
+[MLMU3088873954] Algunas posibles lecturas sobre un caso de masud khan
+  título original: Algunas Posibles Lecturas Sobre Un Caso De Masud Khan
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU3408584485] Pregnancy: the inside story. Joan raphael-leff
+  título original: Pregnancy: The Inside Story - Joan Raphael-leff (inglés)
+  autor:           —
+  motivos:         sin autor
+
+[MLMU2066789950] Los duelos de marile truscello de manson
+  título original: Los Duelos De  Marile Truscello De Manson
+  autor:           —
+  motivos:         sin autor
+
+[MLMU960163677] Psicología clínica de la infancia y de la adolescencia
+  título original: Psicología Clínica De La Infancia Y De La Adolescencia
+  autor:           —
+  motivos:         sin autor
+
+[MLMU960236639] Introducción a los métodos de investigación de la psicología
+  título original: Introducción A Los Métodos De Investigación De La Psicología
+  autor:           —
+  motivos:         sin autor
+
+[MLMU502405856] Métodos, diseños y técnicas de investigación psicológica
+  título original: Métodos, Diseños Y Técnicas De Investigación Psicológica
+  autor:           —
+  motivos:         sin autor
+
+[MLMU960251245] Historia de la psicología 1 introducción. García vega, moya
+  título original: Historia De La Psicología 1 Introducción. García Vega, Moya
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU960253213] Teorías de la psicoterapia, conceptos, ejercicios y casos
+  título original: Teorías De La Psicoterapia, Conceptos, Ejercicios Y Casos
+  autor:           —
+  motivos:         sin autor
+
+[MLMU494312798] Psicología social de los procesos grupales, sánchez/troyano
+  título original: Psicología Social De Los Procesos Grupales, Sánchez/troyano
+  autor:           —
+  motivos:         sin autor; el título aún tiene restos (editorial, edición, guion o paréntesis); posible título cortado por Mercado Libre
+
+[MLMU960170555] El 8° hábito de la efectividad a la grandeza. Stephen covey
+  título original: El 8° Hábito De La Efectividad A La Grandeza. Stephen Covey
+  autor:           —
+  motivos:         sin autor
+
+[MLMU938865024] Una teoría de todo de ken wilber
+  título original: Una Teoría De Todo De Ken Wilber
+  autor:           —
+  motivos:         sin autor
+
+[MLMU492151903] Psicología de la salud. Arrivillaga, correa y salazar
+  título original: Psicología De La Salud. Arrivillaga, Correa Y Salazar
+  autor:           —
+  motivos:         sin autor
+
+[MLMU502408948] Liderazgo claro de gervase R. bushe
+  título original: Liderazgo Claro De Gervase R. Bushe
+  autor:           —
+  motivos:         sin autor
+
+[MLMU500203537] Narcocapitalismo de laurent de sutter
+  título original: Narcocapitalismo De Laurent De Sutter
+  autor:           —
+  motivos:         sin autor
+
+[MLMU960249509] Safety instrumented systems. Paul Gruhn and harry L. cheddie
+  título original: Safety Instrumented Systems. Paul Gruhn And Harry L. Cheddie
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU963776924] Babok guide v 3.0. international institute for learning
+  título original: Babok Guide V 3.0. International Institute For Learning
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU495268096] Cuestiones cuánticas, escritos místicos, ken wilber
+  título original: Cuestiones Cuánticas, Escritos Místicos, Ken Wilber
+  autor:           —
+  motivos:         sin autor
+
+[MLMU510703554] Diagnóstico intervención investigación en psicología humanís
+  título original: Diagnóstico Intervención Investigación En Psicología Humanís
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU500673565] 3 números de revista internacional de gestalt 1988
+  título original: 3 Números De Revista Internacional De Gestalt 1988
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU961180087] Trabajar en equipo: talento y talante. Trechera
+  título original: Trabajar En Equipo: Talento Y Talante. Trechera
+  autor:           —
+  motivos:         sin autor
+
+[MLMU964747262] Técnicas para la animación de grupos. Urbano y yuni
+  título original: Técnicas Para La Animación De Grupos. Urbano Y Yuni
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU500203531] Resiliencia desde el corazón de gregg braden
+  título original: Resiliencia Desde El Corazón De Gregg Braden
+  autor:           —
+  motivos:         sin autor
+
+[MLMU932429809] Innovación sostenible, judy estrin
+  título original: Innovación Sostenible, Judy Estrin
+  autor:           —
+  motivos:         sin autor
+
+[MLMU935955096] Enfoques y metodologías investigación empirica capitalsocial
+  título original: Enfoques Y Metodologías Investigación Empirica Capitalsocial
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU473362922] La conciencia transpersonal Manuel Almendro, grof, walsh
+  título original: La Conciencia Transpersonal Manuel Almendro, Grof, Walsh
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU963763976] Management. Leading & collaborating in a competitive world
+  título original: Management. Leading & Collaborating In A Competitive World
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU960202247] Business Analysis Best Practices for Success. Steven P. Blais
+  título original: Business Analysis Best Practices For Success.steven P. Blais
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU963764066] Business analysis competency model v4. Iiba
+  título original: Business Analysis Competency Model V4. Iiba
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU963764148] La 3ra alternativa. Stephen R. covey
+  título original: La 3ra Alternativa. Stephen R. Covey (usado)
+  autor:           —
+  motivos:         sin autor
+
+[MLMU961206545] Psicología clínica institucional: intervención
+  título original: Psicología Clínica Institucional: Intervención
+  autor:           —
+  motivos:         sin autor; tramo suelto en el título («Intervención»)
+
+[MLMU500262109] Desarrollo de la personalidad en el niño de mussen, conger
+  título original: Desarrollo De La Personalidad En El Niño De Mussen, Conger
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU964749304] Test de lógica e inteligencia. Arache vivas
+  título original: Test De Lógica E Inteligencia. Arache Vivas
+  autor:           —
+  motivos:         sin autor
+
+[MLMU495258708] Start with why de simon sinek
+  título original: Start With Why De Simon Sinek (versión En Inglés)
+  autor:           —
+  motivos:         sin autor
+
+[MLMU502459060] Métodos de investigación en psicología y educación, gambara
+  título original: Métodos De Investigación En Psicología Y Educación, Gambara
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU596407300] Libres para elegir de jack novick y kerry kelly novick
+  título original: Libres Para Elegir De Jack Novick Y Kerry Kelly Novick
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU3305772920] La interpretación psicoanalítica, entre sonido y sentido
+  título original: La Interpretación Psicoanalítica, Entre Sonido Y Sentido
+  autor:           —
+  motivos:         sin autor
+
+[MLMU2986823760] Nuevas perspectivas enpsicodiagnóstico derorschach, gherardi
+  título original: Nuevas Perspectivas Enpsicodiagnóstico Derorschach, Gherardi
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+[MLMU2986813910] Nuevas perspectivas del psicoanálisis frente a los síntomas
+  título original: Nuevas Perspectivas Del Psicoanálisis Frente A Los Síntomas
+  autor:           —
+  motivos:         sin autor
+
+[MLMU3092819390] La culpa fraterna de paulina landolfi
+  título original: La Culpa Fraterna De Paulina Landolfi
+  autor:           —
+  motivos:         sin autor; posible título cortado por Mercado Libre
+
+════════ TÍTULO DUDOSO (61) ════════
+
+[MLM40071003] ¿Existe el autismo en la niñez?: nadie sabe lo que pueden las infancias cuando gritan
+  título original: ¿existe El Autismo En La Niñez?: Nadie Sabe Lo Que Pueden Las Infancias Cuando Gritan, De Levin Esteban. N/a, Vol. Volumen Unico. Editorial Noveduc, Tapa Blanda, Edición 1 En Español, 2024
+  autor:           Esteban Levin   (original: Levin Esteban. N/a)
+  motivos:         título muy largo
+
+[MLM50940753] Miedos en juego: cartografías de ansiedades y temores en las infancias y adol
+  título original: Miedos En Juego: Cartografías De Ansiedades Y Temores En Las Infancias Y Adol, De Gisela Untoiglich. Editorial Noveduc, Edición 1 En Español, 2025
+  autor:           Gisela Untoiglich
+  motivos:         posible título cortado por Mercado Libre
+
+[MLM39240907] Inside Lives Psychoanalysis and the Growth of the Personali
+  título original: Inside Lives Psychoanalysis And The Growth Of The Personali, De Waddell, Margot. Editorial Routledge, Tapa Blanda En Inglés, 2002
+  autor:           Margot Waddell   (original: Waddell, Margot)
+  motivos:         posible título cortado por Mercado Libre
+
+[MLM24240392] De Freud a Lacan el descubrimiento del objeto a
+  título original: De Freud A Lacan El Descubrimiento Del Objeto A, De Jorge Marugán Krau. Editorial Xoroi Edicions, Tapa Blanda En Español, 2022
+  autor:           Jorge Marugán Krau
+  motivos:         posible título cortado por Mercado Libre
+
+[MLM22059318] La rebeldia de la infancia: byn
+  título original: Rebeldia De La Infancia, La - Byn - Esteban Levin
+  autor:           Esteban Levin
+  motivos:         tramo suelto en el título («Byn»)
+
+[MLM41478753] Abuso sexual contra niñas, niños, y adolescentes: impacto subjetivo y encrucijadas legales
+  título original: Abuso Sexual Contra Niñas, Niños, Y Adolescentes.fernandez: Impacto Subjetivo Y Encrucijadas Legales, De Osvaldo Fernández Santos., Vol. 1. Editorial Topia, Tapa Blanda En Español
+  autor:           Osvaldo Fernández Santos   (original: Osvaldo Fernández Santos.)
+  motivos:         título muy largo
+
+[MLM29856939] El malestar del futuro: dialogos. Weisse
+  título original: El Malestar Del Futuro - Dialogos - Rodriguez - Weisse, de Rodriguez, Beatriz M.. Topía Editorial, tapa blanda en español, 2023
+  autor:           Beatriz M. Rodriguez   (original: Weisse, de Rodriguez, Beatriz M.. Topía Editorial, tapa blanda en español, 2023)
+  motivos:         tramo suelto en el título («Dialogos»); tramo suelto en el título («Weisse»)
+
+[MLM41519516] Levin la función del hijo espejos laberintos de la infanci: espejos y laberintos de la infancia
+  título original: Levin La Función Del Hijo Espejos Laberintos De La Infanci: Espejos Y Laberintos De La Infancia, De Levin. Colección Conjunciones, Vol. 1. Editorial Noveduc En Español
+  autor:           Levin   (original: Levin. Colección Conjunciones)
+  motivos:         autor con un solo nombre («Levin»); título muy largo
+
+[MLM44917693] Perspectivas esquizo-queer: aportes del esquizoanálisis y la teoría queer a una escucha
+  título original: Perspectivas Esquizo-queer: Aportes Del Esquizoanálisis Y La Teoría Queer A Una Escucha, De Colángelo Juliana. N/a, Vol. Volumen Unico. Editorial Letra Viva, Tapa Blanda, Edición 1 En Español
+  autor:           Juliana Colángelo   (original: Colángelo Juliana. N/a)
+  motivos:         título muy largo
+
+[MLM40218528] Experiencias psicoanaliticas en la actualidad sociocultural: como nos cambia un mundo que cambia
+  título original: Experiencias Psicoanaliticas En La Actualidad Sociocultural: Como Nos Cambia Un Mundo Que Cambia, De Marcelo Viñar., Vol. 1. Editorial Novedades Educativas, Tapa Blanda, Edición 1 En Español
+  autor:           Marcelo Viñar   (original: Marcelo Viñar.)
+  motivos:         título muy largo
+
+[MLM33162248] Lo psicotico: Rosenfeld, david
+  título original: Lo Psicotico - Rosenfeld, David, De Rosenfeld, Da. Editorial Routledge En Español
+  autor:           Rosenfeld, da   (original: Rosenfeld, Da)
+  motivos:         orden del autor dudoso («Rosenfeld, da»); posible nombre de persona en el título («Rosenfeld, David»)
+
+[MLM38784142] El psicoanálisis hoy: conversaciones en la radio sobre la actualidad del psicoanál
+  título original: El Psicoanálisis Hoy: Conversaciones En La Radio Sobre La Actualidad Del Psicoanál, De Levato Mabel. N/a, Vol. Volumen Unico. Editorial Letra Viva, Tapa Blanda, Edición 1 En Español
+  autor:           Mabel Levato   (original: Levato Mabel. N/a)
+  motivos:         título muy largo
+
+[MLM40466164] Lo disruptivo de la era etérea: el mundo cambia, el humano se transforma. Analizando al homo
+  título original: Lo Disruptivo De La Era Etérea: El Mundo Cambia, El Humano Se Transforma. Analizando Al Homo, De Benyakar Moty. N/a, Vol. Volumen Unico. Editorial Letra Viva, Tapa Blanda, Edición 1 En Español, 2024
+  autor:           Moty Benyakar   (original: Benyakar Moty. N/a)
+  motivos:         posible título cortado por Mercado Libre; título muy largo
+
+[MLM40529162] Catástrofe, gestión y cambio: algunas aplicaciones del pensamiento de Bion en una historia
+  título original: Catástrofe, Gestión Y Cambio: Algunas Aplicaciones Del Pensamiento De Bion En Una Historia, De Lisondo Héctor Rafael. N/a, Vol. Volumen Unico. Editorial Biebel, Tapa Blanda, Edición 1 En Español
+  autor:           Héctor Rafael Lisondo   (original: Lisondo Héctor Rafael. N/a)
+  motivos:         título muy largo
+
+[MLM40080199] Psicopatologia de la virtualidad cotidiana: del sujeto de la representación al usuario de las representaciones
+  título original: Psicopatologia De La Virtualidad Cotidiana: Del Sujeto De La Representación Al Usuario De Las Representaciones, De Santiago J. Blanco. Editorial Letra Viva, Tapa Blanda En Español, 2024
+  autor:           Santiago J. Blanco
+  motivos:         título muy largo
+
+[MLM24060709] Entrecruzamientos freudianos: cuerpo, fantasia y sintoma en una practica analitica
+  título original: Entrecruzamientos Freudianos: Cuerpo, Fantasia Y Sintoma En Una Practica Analitica, De Faccendini Jorge., Vol. Volumen Unico. Editorial Letra Viva, Tapa Blanda, Edición 1 En Español
+  autor:           Jorge Faccendini   (original: Faccendini Jorge.)
+  motivos:         título muy largo
+
+[MLM24816808] Infancias en psicoanalisis vol. 2
+  título original: Infancias En Psicoanalisis Vol. 2, De Garcia, Walter. Editorial S/d, Tapa Tapa Blanda En Español
+  autor:           Walter García   (original: Garcia, Walter)
+  motivos:         el título aún tiene restos (editorial, edición, guion o paréntesis)
+
+[MLM24774934] Sentir lo que sentimos (reimpresión con corrección)
+  título original: Sentir Lo Que Sentimos (reimpresión Con Corrección), De Domingo Boari. Editorial Biebel, Tapa Blanda En Español, 2015
+  autor:           Domingo Boari
+  motivos:         el título aún tiene restos (editorial, edición, guion o paréntesis)
+
+[MLM40802913] Adopcion de niños y niñas mayores: reflexión constructiva para la formación exitosa de las nuevas familias
+  título original: Adopcion De Niños Y Niñas Mayores.russo, Monica: Reflexión Constructiva Para La Formación Exitosa De Las Nuevas Familias, De Russo, Monica., Vol. 1. Editorial Letra Viva, Tapa Blanda En Español
+  autor:           Monica Russo   (original: Russo, Monica.)
+  motivos:         título muy largo
+
+[MLM39845083] Paralisis cerebral y constitucion subjetiva: el vínculo materno y el proceso de separación-individuación
+  título original: Paralisis Cerebral Y Constitucion Subjetiva: El Vínculo Materno Y El Proceso De Separación-individuación, De Lucia Farias., Vol. 1. Editorial Letra Viva, Tapa Blanda En Español, 2024
+  autor:           Lucia Farias   (original: Lucia Farias.)
+  motivos:         título muy largo
+
+[MLM31619937] Psychotherapy with Families: An Analytic Approach
+  título original: Psychotherapy With Families: An Analytic Approach, De Box, Sally. Editorial Routledge, Tapa Blanda En Inglés
+  autor:           Sally Box   (original: Box, Sally)
+  motivos:         posible título cortado por Mercado Libre
+
+[MLM41524722] La dimensión estética de la mente (II): cine y psicoanálisis en diálogo
+  título original: La Dimensión Estética De La Mente (ii): Cine Y Psicoanálisis En Diálogo, De Pistiner De Cortiñas Lia. N/a, Vol. Volumen Unico. Editorial Biebel, Tapa Blanda, Edición 1 En Español
+  autor:           Lia Pistiner de Cortiñas   (original: Pistiner De Cortiñas Lia. N/a)
+  motivos:         el título aún tiene restos (editorial, edición, guion o paréntesis)
+
+[MLM40373180] Herbert Rosenfeld: A Contemporary Introduction
+  título original: Herbert Rosenfeld: A Contemporary Introduction, De Hinshelwood, Robert. Editorial Routledge, Tapa Blanda En Inglés
+  autor:           Robert Hinshelwood   (original: Hinshelwood, Robert)
+  motivos:         posible nombre de persona en el título («A Contemporary Introduction»)
+
+[MLM38821352] El dispositivo psicodiagnóstico: prácticas, encuentros, construcciones y lazos en el ámbito h
+  título original: El Dispositivo Psicodiagnóstico: Prácticas, Encuentros, Construcciones Y Lazos En El Ámbito H, De Zapata Analía. N/a, Vol. Volumen Unico. Editorial Letra Viva, Tapa Blanda, Edición 1 En Español
+  autor:           Analía Zapata   (original: Zapata Analía. N/a)
+  motivos:         título muy largo
+
+[MLM38718937] La esclavitud del yo: Raíces y consecuencias subjetivas de un modelo cultural fáli
+  título original: La Esclavitud Del Yo: Raíces Y Consecuencias Subjetivas De Un Modelo Cultural Fáli, De Lara Claudia. N/a, Vol. Volumen Unico. Editorial Letra Viva, Tapa Blanda, Edición 1 En Español
+  autor:           Claudia Lara   (original: Lara Claudia. N/a)
+  motivos:         posible título cortado por Mercado Libre; título muy largo
+
+[MLM38729647] Teorías de un lawfare: instituciones cerradas y medios masivos de comunicación: dos
+  título original: Teorías De Un Lawfare: Instituciones Cerradas Y Medios Masivos De Comunicación: Dos, De Cheja Luciano A. N/a, Vol. Volumen Unico. Editorial Letra Viva, Tapa Blanda, Edición 1 En Español
+  autor:           Luciano A Cheja   (original: Cheja Luciano A. N/a)
+  motivos:         tramo suelto en el título («Dos»); posible título cortado por Mercado Libre; título muy largo
+
+[MLM20979757] La apuesta etica/estetica de Lacan
+  título original: La Apuesta Etica/estetica De Lacan - Guillermo Belaga
+  autor:           Guillermo Belaga
+  motivos:         el título aún tiene restos (editorial, edición, guion o paréntesis)
+
+[MLM37130391] Los pacientes de Freud: destinos
+  título original: Los Pacientes De Freud: Destinos, De Borch-jacobsen, Mikkel. N/a, Vol. Volumen Unico. Editorial Grama, Tapa Blanda, Edición 1 En Español
+  autor:           Mikkel Borch-Jacobsen   (original: Borch-jacobsen, Mikkel. N/a)
+  motivos:         tramo suelto en el título («Destinos»)
+
+[MLMU2197517094] Homoanalizantes
+  título original: Homoanalizantes De Herve Castanet
+  autor:           Hervé Castanet   (original: —)
+  motivos:         autor deducido del título («Herve Castanet»); título de una palabra tras quitar «de Autor»: confirmar que no era parte del título
+
+[MLMU3011968649] Test de apercepción temática (TAT
+  título original: Test De Apercepción Temática (tat) De Susana Torres De Lugea
+  autor:           Susana Torres de Lugea   (original: —)
+  motivos:         autor deducido del título («Susana Torres De Lugea»); el título aún tiene restos (editorial, edición, guion o paréntesis)
+
+[MLMU2298986631] Psicopatia
+  título original: Psicopatia De Barros Marcelo
+  autor:           Marcelo Barros   (original: —)
+  motivos:         autor deducido del título («Barros Marcelo»); título de una palabra tras quitar «de Autor»: confirmar que no era parte del título
+
+[MLMU3408763381] Melanie Klein: A Contemporary Introduction
+  título original: Melanie Klein: A Contemporary Introduction - Penelope Garvey
+  autor:           Penelope Garvey
+  motivos:         posible nombre de persona en el título («A Contemporary Introduction»)
+
+[MLMU2882586883] La sublimación (problemáticas III
+  título original: La Sublimación (problemáticas Iii) De Jean Laplanche
+  autor:           Jean Laplanche   (original: —)
+  motivos:         autor deducido del título («Jean Laplanche»); el título aún tiene restos (editorial, edición, guion o paréntesis)
+
+[MLMU697641173] (Per)versiones de amor y de odio
+  título original: (per)versiones De Amor Y De Odio De Renata Salecl
+  autor:           Renata Salecl   (original: —)
+  motivos:         autor deducido del título («Renata Salecl»); el título aún tiene restos (editorial, edición, guion o paréntesis)
+
+[MLMU2011606172] Epistemología y psicoánalisis vol. 1 y 2
+  título original: Epistemología Y Psicoánalisis Vol. 1 Y 2 Gregorio Klimovsky
+  autor:           Gregorio Klimovsky   (original: —)
+  motivos:         autor deducido del título («Gregorio Klimovsky»); el título aún tiene restos (editorial, edición, guion o paréntesis)
+
+[MLMU3417964786] The W.R. Bion Tradition Edited
+  título original: The W.r. Bion Tradition Edited - Levine (tapa Dura)
+  autor:           Levine   (original: Levine (tapa Dura))
+  motivos:         autor con un solo nombre («Levine»); el título aún tiene restos (editorial, edición, guion o paréntesis)
+
+[MLMU603015387] Autismo
+  título original: Autismo De Juan Pablo Lucchelli
+  autor:           Juan Pablo Lucchelli   (original: —)
+  motivos:         autor deducido del título («Juan Pablo Lucchelli»); título de una palabra tras quitar «de Autor»: confirmar que no era parte del título
+
+[MLMU3049533793] La boca del inconciente de Michel de m'uzan
+  título original: La Boca Del Inconciente De Michel De M'uzan
+  autor:           Michel de M'Uzan   (original: —)
+  motivos:         autor deducido del título («Michel De M'uzan»); posible título cortado por Mercado Libre
+
+[MLMU2873845819] Depresión
+  título original: Depresión De Edith Jacobson
+  autor:           Edith Jacobson   (original: —)
+  motivos:         autor deducido del título («Edith Jacobson»); título de una palabra tras quitar «de Autor»: confirmar que no era parte del título
+
+[MLMU585493645] Infancias
+  título original: Infancias De Liora Stavchansky Y Gisela Untoiglich
+  autor:           Liora Stavchansky y Gisela Untoiglich   (original: —)
+  motivos:         autor deducido del título («Liora Stavchansky Y Gisela Untoiglich»); título de una palabra tras quitar «de Autor»: confirmar que no era parte del título
+
+[MLMU809105524] Entre seducción e inspiración: el hombre
+  título original: Entre Seducción E Inspiración: El Hombre, De Jean, Laplanche
+  autor:           Jean Laplanche   (original: —)
+  motivos:         autor deducido del título («Jean, Laplanche»); posible título cortado por Mercado Libre
+
+[MLMU2291589197] Ornicar? 2: creer
+  título original: Ornicar? 2: Creer De Jacques-alain Miller Y Deborah Guterman
+  autor:           Jacques-Alain Miller y Deborah Guterman   (original: —)
+  motivos:         autor deducido del título («Jacques-alain Miller Y Deborah Guterman»); tramo suelto en el título («Creer»)
+
+[MLMU3011316883] Infans
+  título original: Infans De Liora Stavchansky
+  autor:           Liora Stavchansky   (original: —)
+  motivos:         autor deducido del título («Liora Stavchansky»); título de una palabra tras quitar «de Autor»: confirmar que no era parte del título
+
+[MLMU3066580258] Transformaciones
+  título original: Transformaciones De Mirta Goldstein
+  autor:           Mirta Goldstein   (original: —)
+  motivos:         autor deducido del título («Mirta Goldstein»); título de una palabra tras quitar «de Autor»: confirmar que no era parte del título
+
+[MLMU473767941] Textos
+  título original: Textos De Susana Toté, Editorial Letra Viva
+  autor:           Susana Toté   (original: —)
+  motivos:         autor deducido del título («Susana Toté»); título de una palabra tras quitar «de Autor»: confirmar que no era parte del título
+
+[MLMU497715552] Por qué asusta una casa? De d'onofrio Facundo
+  título original: Por Qué Asusta Una Casa? De D'onofrio Facundo
+  autor:           Facundo D'Onofrio   (original: —)
+  motivos:         autor deducido del título («D'onofrio Facundo»); el título podría seguir incluyendo al autor
+
+[MLMU748681951] Odio y lazo social: odiosincracia
+  título original: Odio Y Lazo Social : Odiosincracia De Cosaka, Juan Carlos
+  autor:           Juan Carlos Cosaka   (original: —)
+  motivos:         autor deducido del título («Cosaka, Juan Carlos»); tramo suelto en el título («Odiosincracia»)
+
+[MLMU2088361547] Psicoanalizando
+  título original: Psicoanalizando De Rafael Paz, Biebel
+  autor:           Rafael Paz   (original: —)
+  motivos:         autor deducido del título («Rafael Paz»); título de una palabra tras quitar «de Autor»: confirmar que no era parte del título
+
+[MLMU3059161435] Polimorfismos
+  título original: Polimorfismos De Jean Marc Tauszik, Leticia Glocer Fiorini
+  autor:           Jean Marc Tauszik y Leticia Glocer Fiorini   (original: —)
+  motivos:         autor deducido del título («Jean Marc Tauszik, Leticia Glocer Fiorini»); título de una palabra tras quitar «de Autor»: confirmar que no era parte del título
+
+[MLMU3418280078] Beginning Analysis: B. Reith, M. Møller
+  título original: Beginning Analysis - B. Reith, M. Møller, J. Boots (inglés)
+  autor:           B. Reith, M. Møller y J. Boots   (original: B. Reith, M. Møller, J. Boots (inglés))
+  motivos:         posible nombre de persona en el título («B. Reith, M. Møller»)
+
+[MLMU970245377] Paso a pase con Lacan edición completa
+  título original: Paso A Pase Con Lacan Edición Completa, Isidoro Vegh
+  autor:           Isidoro Vegh   (original: —)
+  motivos:         autor deducido del título («Isidoro Vegh»); el título aún tiene restos (editorial, edición, guion o paréntesis)
+
+[MLMU3408957331] The Unconscious: A Contemporary Introduction
+  título original: The Unconscious: A Contemporary Introduction - J. Newirth
+  autor:           J. Newirth
+  motivos:         posible nombre de persona en el título («A Contemporary Introduction»)
+
+[MLMU708128619] Adolescencia/s: aportes fundamentales
+  título original: Adolescencia/s - Aportes Fundamentales De Firpo Stella Maris
+  autor:           Stella Maris Firpo   (original: Aportes Fundamentales De Firpo Stella Maris)
+  motivos:         autor sacado de un texto mezclado («Aportes Fundamentales De Firpo Stella Maris»); el título aún tiene restos (editorial, edición, guion o paréntesis)
+
+[MLMU2292200725] Perversion
+  título original: Perversion De Silvia Elena Tendlarz
+  autor:           Silvia Elena Tendlarz   (original: —)
+  motivos:         autor deducido del título («Silvia Elena Tendlarz»); título de una palabra tras quitar «de Autor»: confirmar que no era parte del título
+
+[MLMU2874026399] El inconciente y el ello (problemáticas IV
+  título original: El Inconciente Y El Ello (problemáticas Iv) Jean Laplanche
+  autor:           Jean Laplanche   (original: —)
+  motivos:         autor deducido del título («Jean Laplanche»); el título aún tiene restos (editorial, edición, guion o paréntesis)
+
+[MLMU3059217312] Adoptarnos
+  título original: Adoptarnos De Leonor Wainer Y Silvana Bloch
+  autor:           Leonor Wainer y Silvana Bloch   (original: —)
+  motivos:         autor deducido del título («Leonor Wainer Y Silvana Bloch»); título de una palabra tras quitar «de Autor»: confirmar que no era parte del título
+
+[MLMU3063290496] Parentalidades
+  título original: Parentalidades De Eva Rotenberg
+  autor:           Eva Rotenberg   (original: —)
+  motivos:         autor deducido del título («Eva Rotenberg»); título de una palabra tras quitar «de Autor»: confirmar que no era parte del título
+
+[MLMU3088905402] Bion conocido/desconocido
+  título original: Bion Conocido/desconocido De Elizabeth T. De Bianchedi
+  autor:           Elizabeth T. de Bianchedi   (original: —)
+  motivos:         autor deducido del título («Elizabeth T. De Bianchedi»); el título aún tiene restos (editorial, edición, guion o paréntesis)
+
+[MLMU737635447] Silencio
+  título original: Silencio De Valls Jose Luis
+  autor:           José Luis Valls   (original: —)
+  motivos:         autor deducido del título («Valls Jose Luis»); título de una palabra tras quitar «de Autor»: confirmar que no era parte del título
+
+[MLMU486055982] Corpus
+  título original: Corpus De Jean Luc Nancy (versión En Inglés)
+  autor:           Jean Luc Nancy   (original: —)
+  motivos:         autor deducido del título («Jean Luc Nancy»); título de una palabra tras quitar «de Autor»: confirmar que no era parte del título
+
+[MLMU3062558010] Homoparentalidades
+  título original: Homoparentalidades De Eva Rotenberg Y Beatriz Agrest Wainer
+  autor:           Eva Rotenberg y Beatriz Agrest Wainer   (original: —)
+  motivos:         autor deducido del título («Eva Rotenberg Y Beatriz Agrest Wainer»); título de una palabra tras quitar «de Autor»: confirmar que no era parte del título
+
+════════ AUTOR DUDOSO (45) ════════
+
+[MLM52958392] Desafios en la clinica psicoanalitica
+  título original: Desafios En La Clinica Psicoanalitica, De Boz-wernick. Editorial Lugar, Tapa Blanda, Edición 1 En Español, 2025
+  autor:           Boz-Wernick   (original: Boz-wernick)
+  motivos:         autor con un solo nombre («Boz-Wernick»)
+
+[MLM58980049] Suicidio, salud mental y deseo de vivir. Una clínica psicoanalítica posible
+  título original: Libro Suicidio, Salud Mental Y Deseo De Vivir. Una Clínica Psicoanalítica Posible, De Gallo. Editorial Xoroi Edicions, Tapa Blanda (2025)
+  autor:           Gallo
+  motivos:         autor con un solo nombre («Gallo»)
+
+[MLM21190899] Cosas que tu psiquiatra nunca te dijo
+  título original: Cosas Que Tu Psiquiatra Nunca Te Dijo - Carreño, Mantilla
+  autor:           Carreño, Mantilla
+  motivos:         orden del autor dudoso («Carreño, Mantilla»)
+
+[MLM21242921] La respuesta de Heraclito
+  título original: La Respuesta De Heraclito - Rodrigue Emilio - #w
+  autor:           Emilio Rodrigue   (original: #w)
+  motivos:         autor no fiable, descartado («#w»); autor deducido del título («Rodrigue Emilio»)
+
+[MLM21097597] La voz ese instrumento
+  título original: La voz ese instrumento - Gómez, Ana María - Gedisa
+  autor:           Ana María Gómez   (original: Gedisa)
+  motivos:         autor no fiable, descartado («Gedisa»); autor deducido del título («Gómez, Ana María»)
+
+[MLM79657867] La perversion ordinaria
+  título original: LA PERVERSION ORDINARIA - Jean Pierre Lebrun - POR EL GUSTO DE SABER AC - Blanda
+  autor:           Jean Pierre Lebrun   (original: Blanda)
+  motivos:         autor no fiable, descartado («Blanda»); autor deducido del título («Jean Pierre Lebrun»)
+
+[MLM63964976] Abordaje del autismo en centros educativos terapeuticos
+  título original: Libro Abordaje Del Autismo En Centros Educativos Terapeuticos, De Fernandez, Amado Marcela, Vol. 1. Editorial Letra Viva Ediciones, Tapa Blanda (2025)
+  autor:           Fernandez, Amado Marcela
+  motivos:         orden del autor dudoso («Fernandez, Amado Marcela»)
+
+[MLM65833934] Psicologia decolonial
+  título original: Libro Psicologia Decolonial, De Luciani, Conde Leandro, Vol. 1. Editorial Letra Viva Ediciones, Tapa Blanda (2026)
+  autor:           Luciani, Conde Leandro
+  motivos:         orden del autor dudoso («Luciani, Conde Leandro»)
+
+[MLM67251606] El paciente límite y su locura privada
+  título original: Libro El paciente límite y su locura privada, de Gradiva, vol. 1. Editorial Xoroi Edicions, tapa blanda (2015)
+  autor:           Gradiva
+  motivos:         autor con un solo nombre («Gradiva»)
+
+[MLM26493287] El laberinto edípico
+  título original: Libro El laberinto edípico, de Gradiva. Editorial Xoroi Edicions, tapa blanda (2021)
+  autor:           Gradiva
+  motivos:         autor con un solo nombre («Gradiva»)
+
+[MLM22011630] La niñez infectada
+  título original: La Niñez Infectada - Juego, Educacion Y Clinica En Tiempo De Aislamiento. Levin, Esteban. Español. Novedades educativas
+  autor:           Esteban Levin   (original: Juego, Educacion Y Clinica En Tiempo De Aislamiento. Levin, Esteban. Español. Novedades educativas)
+  motivos:         autor no fiable, descartado («Juego, Educacion Y Clinica En Tiempo De Aislamiento. Levin, Esteban. Español. Novedades educativas»); autor deducido del título («Levin, Esteban»)
+
+[MLM22112422] De aceptación amorosa y otros ensayos
+  título original: De Aceptación Amorosa Y Otros Ensayos Ricardo Klein - Topía
+  autor:           Ricardo Klein   (original: Topía)
+  motivos:         autor no fiable, descartado («Topía»); autor deducido del título («Ricardo Klein»)
+
+[MLM23713689] Espejos rotos: lo vivido y lo representable del sujeto
+  título original: Espejos Rotos: Lo Vivido Y Lo Representable Del Sujeto, De Rozitchner, Aa. Vv.. Editorial Topia, Edición 1 En Español
+  autor:           Rozitchner, Aa. Vv   (original: Rozitchner, Aa. Vv.)
+  motivos:         orden del autor dudoso («Rozitchner, Aa. Vv»)
+
+[MLM33509730] La situacion actual de la trasnferencia
+  título original: Situacion Actual De La Trasnferencia,la, De Luis,marina. Editorial Letra Viva (argentina) En Español
+  autor:           Luis, Marina   (original: Luis,marina)
+  motivos:         autor con formato raro («Luis,marina»)
+
+[MLM22094353] Conocimiento y practicas de salud mental
+  título original: Libro Conocimiento Y Practicas De Salud Mental De Emiliano G
+  autor:           Emiliano G   (original: —)
+  motivos:         autor deducido del título («Emiliano G»); autor posiblemente cortado («Emiliano G»)
+
+[MLM21548152] La pareja y su historia
+  título original: Éric Smadja - Pareja Y Su Historia, La.
+  autor:           Éric Smadja   (original: Pareja Y Su Historia, La.)
+  motivos:         autor no fiable, descartado («Pareja Y Su Historia, La.»); autor deducido del título («Éric Smadja»)
+
+[MLM22108053] Violencia en los margenes del psicoanalisis
+  título original: Libro Violencia En Los Margenes Del Psicoanalisis - Rodrigue
+  autor:           Rodrigue
+  motivos:         autor con un solo nombre («Rodrigue»)
+
+[MLM23754404] Aproximaciones al psicodrama
+  título original: Aproximaciones Al Psicodrama, De Damian E. Kaplan, Tapa Blanda (2023)
+  autor:           Damian e   (original: —)
+  motivos:         autor deducido del título («Damian E»); autor posiblemente cortado («Damian e»)
+
+[MLM73238203] Lo que no calla huellas del abuso sexual
+  título original: Libro Lo Que No Calla Huellas Del Abuso Sexual - Fernandez
+  autor:           Fernández   (original: Fernandez)
+  motivos:         autor con un solo nombre («Fernandez»)
+
+[MLM72390650] Hablar con el niño
+  título original: Libro HABLAR CON EL NIÑO, de Jacques Miller Alain, vol. 1. Editorial Grama Ediciones, tapa blanda (2026)
+  autor:           Jacques Miller Alain
+  motivos:         orden del autor dudoso («Jacques Miller Alain»)
+
+[MLM21132967] Sé mi cuerpo
+  título original: Sé mi cuerpo - Butler, Judith - Paradiso Editores - Tapa Blanda
+  autor:           Judith Butler   (original: Tapa Blanda)
+  motivos:         autor no fiable, descartado («Tapa Blanda»); autor deducido del título («Butler, Judith»)
+
+[MLM43998004] Discursos que atrapan cuerpos
+  título original: Discursos Que Atrapan Cuerpos, De Arenas. Editorial Xoroi Edicions, Tapa Blanda, Edición 1 En Español, 2024
+  autor:           Arenas
+  motivos:         autor con un solo nombre («Arenas»)
+
+[MLM21985917] Principios de una psicoterapia de la psicosis
+  título original: Principios De Una Psicoterapia De La Psicosis - Alvarez, ...
+  autor:           Alvarez   (original: Alvarez, ...)
+  motivos:         autor incompleto («Alvarez, ...»); autor con un solo nombre («Alvarez»)
+
+[MLM21097531] La bio-energía
+  título original: La bio-energía. 6a. Edición - Lapassade, Georges - Gedisa
+  autor:           Georges Lapassade   (original: Gedisa)
+  motivos:         autor no fiable, descartado («Gedisa»); autor deducido del título («Lapassade, Georges»)
+
+[MLM79256362] Reading Bion: The New Library of Psychoanalysis: Teaching Series
+  título original: Reading Bion: The New Library of Psychoanalysis: Teaching Series - Rudi Vermote - Routledge - Blanda
+  autor:           Rudi Vermote   (original: Blanda)
+  motivos:         autor no fiable, descartado («Blanda»); autor deducido del título («Rudi Vermote»)
+
+[MLM21060490] Freud
+  título original: Freud - Clancier, Pierre Sylvestre - Gedisa
+  autor:           Pierre Sylvestre Clancier   (original: Gedisa)
+  motivos:         autor no fiable, descartado («Gedisa»); autor deducido del título («Clancier, Pierre Sylvestre»)
+
+[MLM34390967] El síntoma y el saber
+  título original: El síntoma y el saber - Mannoni, Maud - Gedisa
+  autor:           Maud Mannoni   (original: Gedisa)
+  motivos:         autor no fiable, descartado («Gedisa»); autor deducido del título («Mannoni, Maud»)
+
+[MLM64284568] Los 11 unos del 19 más uno. Gerardo
+  título original: Libro Los 11 Unos Del 19 Más Uno. Gerardo Arenas (gr), De Arenas, Vol. 1. Editorial Grama Ediciones, Tapa Blanda (2018)
+  autor:           Arenas
+  motivos:         autor con un solo nombre («Arenas»)
+
+[MLM40716684] La cultura como objeto de psicoanalisis: una lectura freudiana
+  título original: La Cultura Como Objeto de Psicoanalisis: Una lectura freudiana, de MOSQUERA., vol. 1. Editorial LETRA VIVA, tapa blanda en español
+  autor:           Mosquera   (original: MOSQUERA.)
+  motivos:         autor con un solo nombre («Mosquera»)
+
+[MLMU5822348061] El psicoanálisis: aplicaciones clínicas y sociales
+  título original: El Psicoanálisis: Aplicaciones Clínicas Y Sociales - Stefano
+  autor:           Stefano
+  motivos:         autor con un solo nombre («Stefano»)
+
+[MLMU2063127055] Nazismo
+  título original: Nazismo - Mutación Moral Y Religiosa  Rusconi Roberto J.
+  autor:           Roberto J.   (original: Mutación Moral Y Religiosa  Rusconi Roberto J.)
+  motivos:         autor no fiable, descartado («Mutación Moral Y Religiosa  Rusconi Roberto J.»); autor deducido del título («Roberto J.»)
+
+[MLMU5926032345] El autismo en transferencia
+  título original: El Autismo En Transferencia - Slatopolsky
+  autor:           Slatopolsky
+  motivos:         autor con un solo nombre («Slatopolsky»)
+
+[MLMU5966708540] Soñar en análisis: los AE uso y función de los sueños
+  título original: Soñar En Análisis: Los Ae Uso Y Función De Los Sueños - Eol
+  autor:           Eol
+  motivos:         autor con un solo nombre («Eol»)
+
+[MLMU5311574854] Escuchar lo singular: una política psicoanalítica
+  título original: Escuchar Lo Singular: Una Política Psicoanalítica - Meneses
+  autor:           Meneses
+  motivos:         autor con un solo nombre («Meneses»)
+
+[MLMU970255693] El lenguaje corriente y la diferencia sexual
+  título original: El Lenguaje Corriente Y La Diferencia Sexual - Safouan
+  autor:           Safouan
+  motivos:         autor con un solo nombre («Safouan»)
+
+[MLMU5065973025] La promoción de resiliencia en niños y adolescentes
+  título original: La Promoción De Resiliencia En Niños Y Adolescentes - Llobet
+  autor:           Llobet
+  motivos:         autor con un solo nombre («Llobet»)
+
+[MLMU5983037104] The Body and Compulsion from Infancy to Young Adult
+  título original: The Body And Compulsion From Infancy To Young Adult - Anzieu
+  autor:           Anzieu
+  motivos:         autor con un solo nombre («Anzieu»)
+
+[MLMU495534949] Reinventar el psicoanálisis
+  título original: Reinventar El Psicoanálisis - Lutereau, Slomianski
+  autor:           Lutereau, Slomianski
+  motivos:         orden del autor dudoso («Lutereau, Slomianski»)
+
+[MLMU2989043856] La tragedia de las instituciones de salud mental
+  título original: La Tragedia De Las Instituciones De Salud Mental - Garralda
+  autor:           Garralda
+  motivos:         autor con un solo nombre («Garralda»)
+
+[MLMU3548123214] Crisis organizacional y educación del psicoanalisis
+  título original: Crisis Organizacional Y Educación Del Psicoanalisis - Garza
+  autor:           Garza
+  motivos:         autor con un solo nombre («Garza»)
+
+[MLMU3173409737] Liderazgo y poder en la institución psicoanalítica
+  título original: Liderazgo Y Poder En La Institución Psicoanalítica - Elvira
+  autor:           Elvira
+  motivos:         autor con un solo nombre («Elvira»)
+
+[MLMU3309757070] Una vuelta en torno al autismo en psicoanálisis
+  título original: Una Vuelta En Torno Al Autismo En Psicoanálisis - Fernández
+  autor:           Fernández
+  motivos:         autor con un solo nombre («Fernández»)
+
+[MLMU3858764825] Cincuentones y cincuentonas una generación innombrada
+  título original: Cincuentones Y Cincuentonas Una Generación Innombrada - Smud
+  autor:           Smud
+  motivos:         autor con un solo nombre («Smud»)
+
+[MLMU487988022] Psicología de la salud en la infancia y adolescencia
+  título original: Psicología De La Salud En La Infancia Y Adolescencia, Rosa A
+  autor:           Rosa A   (original: —)
+  motivos:         autor deducido del título («Rosa A»); autor posiblemente cortado («Rosa A»)
+
+[MLMU3420193400] Parents and toddlers in groups
+  título original: Parents And Toddlers In Groups - M. Zaphiriou, Pretorius
+  autor:           M. Zaphiriou, Pretorius
+  motivos:         orden del autor dudoso («M. Zaphiriou, Pretorius»)
+
+════════ AUTOR SACADO DEL TÍTULO ORIGINAL (probablemente bien; confirmar) (320) ════════
+
+[MLM72137563] Elaboraciones lacanianas sobre la psicosis
+  título original: Elaboraciones Lacanianas Sobre La Psicosis.schejtman, Fabian
+  autor:           Fabián Schejtman   (original: —)
+  motivos:         autor deducido del título («schejtman, Fabian»)
+
+[MLM22499342] La ansiedad que no cesa
+  título original: Ansiedad Que No Cesa, La.aduriz, Fernando Martin
+  autor:           Fernando Martin Aduriz   (original: —)
+  motivos:         autor deducido del título («aduriz, Fernando Martin»)
+
+[MLM21128184] Del trauma a la resiliencia
+  título original: Del Trauma A La Resiliencia (jorge A. Goldberg) Ed Topía
+  autor:           Jorge A. Goldberg   (original: —)
+  motivos:         autor deducido del título («jorge A. Goldberg»)
+
+[MLM71829894] Bella durmiente despierta
+  título original: Bella Durmiente Despierta - Regina Bayo-borras
+  autor:           Regina Bayo-Borras   (original: —)
+  motivos:         autor deducido del título («Regina Bayo-borras»)
+
+[MLM71349532] De cine somos
+  título original: Libro De Cine Somos, De Héctor Freire, Vol. 1
+  autor:           Héctor Freire   (original: —)
+  motivos:         autor deducido del título («Héctor Freire»)
+
+[MLM30194802] Del temor a ser tocado: masa y subjetividad
+  título original: Del Temor A Ser Tocado: Masa Y Subjetividad, De Sucksdorf, Cristián. Serie N/a, Vol. Volumen Unico. Topía Editorial, Tapa Blanda, Edición 1 En Español, 2011
+  autor:           Cristián Sucksdorf   (original: —)
+  motivos:         autor deducido del título («Sucksdorf, Cristián»)
+
+[MLM47731926] El malestar de los varones en tiempos de oscuridad
+  título original: El Malestar de los Varones en Tiempos de Oscuridad de Vainer Alejandro Editorial Topía Editorial Tapa Blanda en Español 2025
+  autor:           Alejandro Vainer   (original: —)
+  motivos:         autor deducido del título («Vainer Alejandro»)
+
+[MLM22174414] Hablemos de la locura
+  título original: Hablemos De La Locura.alvarez, Jose Maria
+  autor:           José María Álvarez   (original: —)
+  motivos:         autor deducido del título («alvarez, Jose Maria»)
+
+[MLM22029068] Autismos: ¿espectro o diversidad?
+  título original: Autismos: ¿espectro o diversidad? -Vasen, Juan
+  autor:           Juan Vasen   (original: —)
+  motivos:         autor deducido del título («Vasen, Juan»)
+
+[MLM67222269] Trauma y transmisión
+  título original: Trauma Y Transmisión, De Anna Miñarro Y Teresa Morandi
+  autor:           Anna Miñarro y Teresa Morandi   (original: —)
+  motivos:         autor deducido del título («Anna Miñarro Y Teresa Morandi»)
+
+[MLM23760414] El cine como texto
+  título original: Libro El Cine Como Texto, de Maria Jose Rossi, vol. Unico, tapa blanda
+  autor:           Maria Jose Rossi   (original: —)
+  motivos:         autor deducido del título («Maria Jose Rossi»)
+
+[MLM23743427] Ideologãâa y maltrato infantil
+  título original: Ideologãâa Y Maltrato Infantil, De Martín Hernández, Javier. Editorial Herder Editorial S.l., Tapa Blanda En Español
+  autor:           Javier Martín Hernández   (original: Martín Hernández, Javier)
+  motivos:         caracteres dañados en el original (p. ej. «ãâ»): corregir a mano
+
+[MLM26860021] La trama de los grupos
+  título original: Libro La Trama de los Grupos, de Graciela Jasiner. Lugar Editorial, tapa blanda
+  autor:           Graciela Jasiner   (original: —)
+  motivos:         autor deducido del título («Graciela Jasiner»)
+
+[MLM70817388] A proposito de la pubertad
+  título original: Libro A PROPOSITO DE LA PUBERTAD, de Dario Gigena, vol. 1, tapa blanda (2026)
+  autor:           Dario Gigena   (original: —)
+  motivos:         autor deducido del título («Dario Gigena»)
+
+[MLM22126056] Niños y púberes la dirección de la cura
+  título original: Niños Y Púberes La Dirección De La Cura Liliana Donzis (lu)
+  autor:           Liliana Donzis   (original: —)
+  motivos:         autor deducido del título («Liliana Donzis»)
+
+[MLM37374207] Ascenso y caida del padre,historia paterna a traves
+  título original: Ascenso Y Caida Del Padre,historia Paterna A Traves, De Sampre Pablo
+  autor:           Pablo Sampre   (original: —)
+  motivos:         autor deducido del título («Sampre Pablo»)
+
+[MLM71181584] Devenir adolescente
+  título original: Devenir Adolescente, De Liliana Palazzini, Vol. 1, Tapa Blanda (2026)
+  autor:           Liliana Palazzini   (original: —)
+  motivos:         autor deducido del título («Liliana Palazzini»)
+
+[MLM32587375] Bien-malestar en la cultura
+  título original: Bien-malestar En La Cultura, De Beatriz Zelcer. Lugar Editorial, Tapa Blanda, Edición 2012 En Español
+  autor:           Beatriz Zelcer   (original: —)
+  motivos:         autor deducido del título («Beatriz Zelcer»)
+
+[MLM71647761] Inconsciente frente al protocolo
+  título original: Inconsciente Frente Al Protocolo Alejandra Glaze (gr)
+  autor:           Alejandra Glaze   (original: —)
+  motivos:         autor deducido del título («Alejandra Glaze»)
+
+[MLM22060715] La educación imposible
+  título original: La Educación Imposible, Maud Mannoni, Ed. Siglo Xxi
+  autor:           Maud Mannoni   (original: —)
+  motivos:         autor deducido del título («Maud Mannoni»)
+
+[MLM74374254] Ilusión y grupalidad
+  título original: Ilusión Y Grupalidad De Fernando M. González
+  autor:           Fernando M. González   (original: —)
+  motivos:         autor deducido del título («Fernando M. González»)
+
+[MLM22438583] Eros, familia y cambios sistémicos
+  título original: Eros, Familia Y Cambios Sistémicos, Jorge Brodsky
+  autor:           Jorge Brodsky   (original: —)
+  motivos:         autor deducido del título («Jorge Brodsky»)
+
+[MLM30166621] La mujer es un ser humano
+  título original: La Mujer Es Un Ser Humano, De Rodríguez, Nora. Topía Editorial, Tapa Blanda, Edición 1.0 En Español, 2013
+  autor:           Nora Rodríguez   (original: —)
+  motivos:         autor deducido del título («Rodríguez, Nora»)
+
+[MLM32180365] Montajes y desmontajes en el campo de la locura: ¡bienvenida casandra!
+  título original: Montajes Y Desmontajes En El Campo De La Locura: ¡bienvenida Casandra!, De López Rosa Beatriz. Serie N/a, Vol. Volumen Unico. Topía Editorial, Tapa Blanda, Edición 1 En Español
+  autor:           Rosa Beatriz López   (original: —)
+  motivos:         autor deducido del título («López Rosa Beatriz»)
+
+[MLM67650324] Estudios de metapsicología
+  título original: Estudios De Metapsicología, De Luis Sales
+  autor:           Luis Sales   (original: —)
+  motivos:         autor deducido del título («Luis Sales»)
+
+[MLM43970390] La significación vacía en la interpretación y la transferencia
+  título original: La Significación Vacía En La Interpretación Y La Transferencia: Tiene, De Juan Carlos Indart. Tiene Editorial Grama Ediciones, Tapa Blanda En Español, 2023
+  autor:           Juan Carlos Indart   (original: —)
+  motivos:         autor deducido del título («Juan Carlos Indart»)
+
+[MLM21265537] Intervenciones en el nombre del padre
+  título original: Intervenciones En El Nombre Del Padre Marcelo Barros (gr)
+  autor:           Marcelo Barros   (original: —)
+  motivos:         autor deducido del título («Marcelo Barros»)
+
+[MLM21246722] Elogio del azar en la vida sexual
+  título original: Elogio Del Azar En La Vida Sexual - David-menard, Monique
+  autor:           Monique David-Menard   (original: —)
+  motivos:         autor deducido del título («David-menard, Monique»)
+
+[MLM22050063] Afectos el pudor y lo femenino
+  título original: Afectos El Pudor Y Lo Femenino Alma Pérez Abella (gr)
+  autor:           Alma Pérez Abella   (original: —)
+  motivos:         autor deducido del título («Alma Pérez Abella»)
+
+[MLM22045694] Soñar la realidad
+  título original: Soñar La Realidad, De Lia Pistiner De Cortiñas
+  autor:           Lia Pistiner de Cortiñas   (original: —)
+  motivos:         autor deducido del título («Lia Pistiner De Cortiñas»)
+
+[MLM22175727] La batalla del autismo
+  título original: Libro La Batalla Del Autismo Éric Laurent Ed Grama
+  autor:           Éric Laurent   (original: —)
+  motivos:         autor deducido del título («Éric Laurent»)
+
+[MLM30492685] ¿Qué hay en un nombre?
+  título original: ¿QUÉ HAY EN UN NOMBRE? Barral, Elizabeth. Editorial Letra Viva. Tapa Blanda En Español
+  autor:           Elizabeth Barral   (original: —)
+  motivos:         autor deducido del título («Barral, Elizabeth»)
+
+[MLM33861718] Figuras en goce vertiginoso: ensayos de invencion psicoanalitica
+  título original: Figuras En Goce Vertiginoso: Ensayos De Invencion Psicoanalitica, De Bolotin, Silvia Beatriz. Serie N/a, Vol. Volumen Unico. Lugar Editorial, Tapa Blanda, Edición 1 En Español, 2004
+  autor:           Silvia Beatriz Bolotin   (original: —)
+  motivos:         autor deducido del título («Bolotin, Silvia Beatriz»)
+
+[MLM21978902] Los sonidos del silencio en el abuso
+  título original: Libro Los Sonidos Del Silencio En El Abuso De Bettina Calvi
+  autor:           Bettina Calvi   (original: —)
+  motivos:         autor deducido del título («Bettina Calvi»)
+
+[MLMU589003686] La aprehensión de la belleza
+  título original: La Aprehensión De La Belleza De Donald Meltzer Y Meg Harris
+  autor:           Donald Meltzer y Meg Harris   (original: —)
+  motivos:         autor deducido del título («Donald Meltzer Y Meg Harris»)
+
+[MLMU880110183] El yo y el ello
+  título original: El Yo Y El Ello De Sigmund Freud
+  autor:           Sigmund Freud   (original: —)
+  motivos:         autor deducido del título («Sigmund Freud»)
+
+[MLMU3972005057] PRAD: perfil relacional para adolescentes
+  título original: Prad: Perfil Relacional Para Adolescentes Roberto Vargas
+  autor:           Roberto Vargas   (original: —)
+  motivos:         autor deducido del título («Roberto Vargas»)
+
+[MLMU752098176] Arqueología de la femineidad
+  título original: Arqueología De La Femineidad De Rosenthal Gela Y Hojvat Nidi
+  autor:           Gela Rosenthal y Hojvat Nidi   (original: —)
+  motivos:         autor deducido del título («Rosenthal Gela Y Hojvat Nidi»)
+
+[MLMU2142216036] Coordenadas para la psicosis ordinaria
+  título original: Coordenadas Para La Psicosis Ordinaria De Jeanclaude Maleval
+  autor:           Jeanclaude Maleval   (original: —)
+  motivos:         autor deducido del título («Jeanclaude Maleval»)
+
+[MLMU596619228] Lo ridículo sublime
+  título original: Lo Ridículo Sublime De Slavoj Zizek
+  autor:           Slavoj Zizek   (original: —)
+  motivos:         autor deducido del título («Slavoj Zizek»)
+
+[MLMU603972036] Sobre la comedia
+  título original: Sobre La Comedia De Alenka Zupancic
+  autor:           Alenka Zupancic   (original: —)
+  motivos:         autor deducido del título («Alenka Zupancic»)
+
+[MLMU2882813807] Vida y muerte en psicoanálisis
+  título original: Vida Y Muerte En Psicoanálisis 2a Ed De Jean Laplanche
+  autor:           Jean Laplanche   (original: —)
+  motivos:         autor deducido del título («Jean Laplanche»)
+
+[MLMU586665572] Entre dos: psicoanálisis e historia
+  título original: Entre Dos: Psicoanálisis E Historia De Alberto Litmanovich
+  autor:           Alberto Litmanovich   (original: —)
+  motivos:         autor deducido del título («Alberto Litmanovich»)
+
+[MLMU475868840] Los afectos lacanianos
+  título original: Los Afectos Lacanianos 3a Ed. Colette Soler
+  autor:           Colette Soler   (original: —)
+  motivos:         autor deducido del título («Colette Soler»)
+
+[MLMU627377431] Los retratos del deseo
+  título original: Los Retratos Del Deseo De Massimo Recalcati
+  autor:           Massimo Recalcati   (original: —)
+  motivos:         autor deducido del título («Massimo Recalcati»)
+
+[MLMU2878652250] Cómo se llama James Joyce?
+  título original: Cómo Se Llama James Joyce? De  Roberto Harari
+  autor:           Roberto Harari   (original: —)
+  motivos:         autor deducido del título («Roberto Harari»)
+
+[MLMU3099587899] El mito de la enfermedad mental
+  título original: El Mito De La Enfermedad Mental De Thomas S. Szasz
+  autor:           Thomas S. Szasz   (original: —)
+  motivos:         autor deducido del título («Thomas S. Szasz»)
+
+[MLMU773485104] El otro en la trama intersubjetiva
+  título original: El Otro En La Trama Intersubjetiva De Leticia Glocer Fiorini
+  autor:           Leticia Glocer Fiorini   (original: —)
+  motivos:         autor deducido del título («Leticia Glocer Fiorini»)
+
+[MLMU1872064747] W. R. Bion, la obra compleja
+  título original: W. R. Bion, La Obra Compleja, Arnaldo Chuster; Gustavo Soare
+  autor:           Arnaldo Chuster y Gustavo Soare   (original: —)
+  motivos:         autor deducido del título («Arnaldo Chuster; Gustavo Soare»)
+
+[MLMU2275310895] Neurología versus psicoanálisis
+  título original: Neurología Versus Psicoanálisis De Hervé Castanet
+  autor:           Hervé Castanet   (original: —)
+  motivos:         autor deducido del título («Hervé Castanet»)
+
+[MLMU2977633921] Bulimia y anorexia nerviosa
+  título original: Bulimia Y Anorexia Nerviosa De  Claudia Maria Contreras
+  autor:           Claudia Maria Contreras   (original: —)
+  motivos:         autor deducido del título («Claudia Maria Contreras»)
+
+[MLMU3061318143] Una introducción a Lacan de Alberto Marchilli, d'angelo
+  título original: Una Introducción A Lacan De Alberto Marchilli, D'angelo
+  autor:           Alberto Marchilli, D'Angelo   (original: —)
+  motivos:         autor deducido del título («Alberto Marchilli, D'angelo»)
+
+[MLMU529892539] De la neurología al psicoanálisis
+  título original: De La Neurología Al Psicoanálisis De Lynn Gamwell Y Solms
+  autor:           Lynn Gamwell y Solms   (original: —)
+  motivos:         autor deducido del título («Lynn Gamwell Y Solms»)
+
+[MLMU586885320] Exploraciones del autismo
+  título original: Exploraciones Del Autismo De Donald Meltzer
+  autor:           Donald Meltzer   (original: —)
+  motivos:         autor deducido del título («Donald Meltzer»)
+
+[MLMU587332847] Las estructuras clínicas
+  título original: Las Estructuras Clínicas De Miguel Ángel Sierra Rubio
+  autor:           Miguel Ángel Sierra Rubio   (original: —)
+  motivos:         autor deducido del título («Miguel Ángel Sierra Rubio»)
+
+[MLMU3052958423] Toxicomanías y psicoanálisis
+  título original: Toxicomanías Y Psicoanálisis De Sylvie Le Poulichet
+  autor:           Sylvie le Poulichet   (original: —)
+  motivos:         autor deducido del título («Sylvie Le Poulichet»)
+
+[MLMU2134352433] Actualidad del odio
+  título original: Actualidad Del Odio De Leonardo Gorostiza
+  autor:           Leonardo Gorostiza   (original: —)
+  motivos:         autor deducido del título («Leonardo Gorostiza»)
+
+[MLMU2983732665] Saltar de la cuna
+  título original: Saltar De La Cuna De Gabriela Insua 4a Ed
+  autor:           Gabriela Insua   (original: —)
+  motivos:         autor deducido del título («Gabriela Insua»)
+
+[MLMU727058278] Locuras silenciosas
+  título original: Locuras Silenciosas De Ignacio Neffen
+  autor:           Ignacio Neffen   (original: —)
+  motivos:         autor deducido del título («Ignacio Neffen»)
+
+[MLMU2882606755] La transición adolescente
+  título original: La Transición Adolescente De Peter Blos
+  autor:           Peter Blos   (original: —)
+  motivos:         autor deducido del título («Peter Blos»)
+
+[MLMU2882731729] Las envolturas psíquicas
+  título original: Las Envolturas Psíquicas De Didier Anzieu, D. Houzel
+  autor:           Didier Anzieu y D. Houzel   (original: —)
+  motivos:         autor deducido del título («Didier Anzieu, D. Houzel»)
+
+[MLMU481826204] Un dique contra la madre
+  título original: Un Dique Contra La Madre 2a Ed, María Soledad Miloz
+  autor:           María Soledad Miloz   (original: —)
+  motivos:         autor deducido del título («María Soledad Miloz»)
+
+[MLMU554926832] El dolor y sus enigmas
+  título original: El Dolor Y Sus Enigmas De Marilia Aisenstein
+  autor:           Marilia Aisenstein   (original: —)
+  motivos:         autor deducido del título («Marilia Aisenstein»)
+
+[MLMU605264976] ¿Por qué el psicoanálisis?
+  título original: ¿por Qué El Psicoanálisis? De Alenka Zupancic
+  autor:           Alenka Zupancic   (original: —)
+  motivos:         autor deducido del título («Alenka Zupancic»)
+
+[MLMU2251212892] Lacan ayer y hoy
+  título original: Lacan Ayer Y Hoy De Jacques-alain Miller
+  autor:           Jacques-Alain Miller   (original: —)
+  motivos:         autor deducido del título («Jacques-alain Miller»)
+
+[MLMU3049117561] El cuerpo habla
+  título original: El Cuerpo Habla De James Griffith Y Melissa Elioth Griffith
+  autor:           James Griffith y Melissa Elioth Griffith   (original: —)
+  motivos:         autor deducido del título («James Griffith Y Melissa Elioth Griffith»)
+
+[MLMU3059306389] Psicoanálisis vincular
+  título original: Psicoanálisis Vincular De Adriana Zadunaisky, Carlos Pachuk
+  autor:           Adriana Zadunaisky y Carlos Pachuk   (original: —)
+  motivos:         autor deducido del título («Adriana Zadunaisky, Carlos Pachuk»)
+
+[MLMU1883813725] Clínica psicoanalítica. Teoría y práctica
+  título original: Clínica Psicoanalítica. Teoría Y Práctica De Oscar A. Elvira
+  autor:           Oscar A. Elvira   (original: —)
+  motivos:         autor deducido del título («Oscar A. Elvira»)
+
+[MLMU3051610695] La psicología del yo y las psicosis
+  título original: La Psicología Del Yo Y Las Psicosis De Paul Federn
+  autor:           Paul Federn   (original: —)
+  motivos:         autor deducido del título («Paul Federn»)
+
+[MLMU3051959167] Psicoanálisis para niños
+  título original: Psicoanálisis Para Niños De Silvia Fendrik
+  autor:           Silvia Fendrik   (original: —)
+  motivos:         autor deducido del título («Silvia Fendrik»)
+
+[MLMU486461898] Lacan
+  título original: Lacan - Paul-laurent Assoun
+  autor:           Paul-Laurent Assoun   (original: —)
+  motivos:         autor deducido del título («Paul-laurent Assoun»)
+
+[MLMU597320348] Sobre el vacío
+  título original: Sobre El Vacío De David Pavón-cuéllar
+  autor:           David Pavón-Cuéllar   (original: —)
+  motivos:         autor deducido del título («David Pavón-cuéllar»)
+
+[MLMU2247939801] Leyendo a Freud desde un diván lacaniano
+  título original: Leyendo A Freud Desde Un Diván Lacaniano De Osvaldo Delgado
+  autor:           Osvaldo Delgado   (original: —)
+  motivos:         autor deducido del título («Osvaldo Delgado»)
+
+[MLMU3057949067] Paradigma borderline
+  título original: Paradigma Borderline De Yago Franco
+  autor:           Yago Franco   (original: —)
+  motivos:         autor deducido del título («Yago Franco»)
+
+[MLMU3089916217] Trastornos psicosomáticos en la infancia
+  título original: Trastornos Psicosomáticos En La Infancia De Haydeé Toronchik
+  autor:           Haydeé Toronchik   (original: —)
+  motivos:         autor deducido del título («Haydeé Toronchik»)
+
+[MLMU2089045091] El seminario de Wilfred Bion en Paris
+  título original: El Seminario De Wilfred Bion En Paris, Rafael Lopez-corvo
+  autor:           Rafael Lopez-Corvo   (original: —)
+  motivos:         autor deducido del título («Rafael Lopez-corvo»)
+
+[MLMU484322311] Maldecir la psicosis
+  título original: Maldecir La Psicosis 3a Ed, De Leibson Leonardo.
+  autor:           Leonardo Leibson   (original: —)
+  motivos:         autor deducido del título («Leibson Leonardo.»)
+
+[MLMU970248481] Pierre Marty y la psicosomatica
+  título original: Pierre Marty Y La Psicosomatica De Marta Tenorio De Calatron
+  autor:           Marta Tenorio de Calatron   (original: —)
+  motivos:         autor deducido del título («Marta Tenorio De Calatron»)
+
+[MLMU4277019466] Freud en México
+  título original: Freud En México - Raúl Páramo-ortega
+  autor:           Raúl Páramo-Ortega   (original: —)
+  motivos:         autor deducido del título («Raúl Páramo-ortega»)
+
+[MLMU531455367] Desarrollo kleiniano 1, 2 y 3
+  título original: Desarrollo Kleiniano 1, 2 Y 3 De Donald Meltzer
+  autor:           Donald Meltzer   (original: —)
+  motivos:         autor deducido del título («Donald Meltzer»)
+
+[MLMU3016498582] Depresión y suicidio en la adolescencia
+  título original: Depresión Y Suicidio En La Adolescencia De Philippe Gutton
+  autor:           Philippe Gutton   (original: —)
+  motivos:         autor deducido del título («Philippe Gutton»)
+
+[MLMU1918998510] Crítica de la razón individualista
+  título original: Crítica De La Razón Individualista De Oscar Galfré
+  autor:           Oscar Galfré   (original: —)
+  motivos:         autor deducido del título («Oscar Galfré»)
+
+[MLMU3057071076] Límite y espacio
+  título original: Límite Y Espacio De Madeleine Davis Y David Wallbridge
+  autor:           Madeleine Davis y David Wallbridge   (original: —)
+  motivos:         autor deducido del título («Madeleine Davis Y David Wallbridge»)
+
+[MLMU2882782055] Nuevos fundamentos para el psicoanálisis
+  título original: Nuevos Fundamentos Para El Psicoanálisis De Jean Laplanche
+  autor:           Jean Laplanche   (original: —)
+  motivos:         autor deducido del título («Jean Laplanche»)
+
+[MLMU3554646042] Entrevista historia clínica patología frecuente
+  título original: Entrevista Historia Clínica Patología Frecuente- Luisa Rossi
+  autor:           Luisa Rossi   (original: —)
+  motivos:         autor deducido del título («Luisa Rossi»)
+
+[MLMU602631631] Uno se divide en dos
+  título original: Uno Se Divide En Dos De Mladen Dolar
+  autor:           Mladen Dolar   (original: —)
+  motivos:         autor deducido del título («Mladen Dolar»)
+
+[MLMU478579743] El sacrificio de ser adicto
+  título original: El Sacrificio De Ser Adicto De Pamela Aguirre
+  autor:           Pamela Aguirre   (original: —)
+  motivos:         autor deducido del título («Pamela Aguirre»)
+
+[MLMU484605682] Lacan la muerte de un héroe intelectual
+  título original: Lacan La Muerte De Un Héroe Intelectual  Stuart Schneiderman
+  autor:           Stuart Schneiderman   (original: —)
+  motivos:         autor deducido del título («Stuart Schneiderman»)
+
+[MLMU585442234] El espanto de las lágrimas reales
+  título original: El Espanto De Las Lágrimas Reales De Slavoj Zizek
+  autor:           Slavoj Zizek   (original: —)
+  motivos:         autor deducido del título («Slavoj Zizek»)
+
+[MLMU605394492] ¿Qué es el sexo?
+  título original: ¿qué Es El Sexo? De Alenka Zupancic
+  autor:           Alenka Zupancic   (original: —)
+  motivos:         autor deducido del título («Alenka Zupancic»)
+
+[MLMU2251431122] Lacan psiquiatra, un estilo
+  título original: Lacan Psiquiatra, Un Estilo De Gerardo Arenas
+  autor:           Gerardo Arenas   (original: —)
+  motivos:         autor deducido del título («Gerardo Arenas»)
+
+[MLMU2977608009] Bordes del amor
+  título original: Bordes Del Amor De Leopoldo Kligmann
+  autor:           Leopoldo Kligmann   (original: —)
+  motivos:         autor deducido del título («Leopoldo Kligmann»)
+
+[MLMU3049580557] La obra del tiempo en psicoanálisis
+  título original: La Obra Del Tiempo En Psicoanálisis De Sylvie Le Poulichet
+  autor:           Sylvie le Poulichet   (original: —)
+  motivos:         autor deducido del título («Sylvie Le Poulichet»)
+
+[MLMU3135470405] La palabra y el vinculo
+  título original: La Palabra Y El Vinculo De Rene Kaes
+  autor:           Rene Kaes   (original: —)
+  motivos:         autor deducido del título («Rene Kaes»)
+
+[MLMU499401459] Psicoanálisis de una niña pequeña
+  título original: Psicoanálisis De Una Niña Pequeña De D. W. Winnicott
+  autor:           D. W. Winnicott   (original: —)
+  motivos:         autor deducido del título («D. W. Winnicott»)
+
+[MLMU2184348171] El silencio de la sexualidad femenina
+  título original: El Silencio De La Sexualidad Femenina De Sofia De Castro
+  autor:           Sofia de Castro   (original: —)
+  motivos:         autor deducido del título («Sofia De Castro»)
+
+[MLMU2982899018] Clínica y psicopatología psicoanalítica
+  título original: Clínica Y Psicopatología Psicoanalítica De José Barrionuevo
+  autor:           José Barrionuevo   (original: —)
+  motivos:         autor deducido del título («José Barrionuevo»)
+
+[MLMU2983832503] La topología en la clínica psicoanalítica
+  título original: La Topología En La Clínica Psicoanalítica De A. Eidelsztein
+  autor:           A. Eidelsztein   (original: —)
+  motivos:         autor deducido del título («A. Eidelsztein»)
+
+[MLMU3090114986] Descifrando psicoanálisis con Lacan
+  título original: Descifrando Psicoanálisis Con Lacan De Diana Etinger
+  autor:           Diana Etinger   (original: —)
+  motivos:         autor deducido del título («Diana Etinger»)
+
+[MLMU3168514350] Adolescentes que ejercen la violencia sexual
+  título original: Adolescentes Que Ejercen La Violencia Sexual -laura Capacete
+  autor:           Laura Capacete   (original: —)
+  motivos:         autor deducido del título («laura Capacete»)
+
+[MLMU2215384561] La aventura de un analisis
+  título original: La Aventura De Un Analisis De Luis Dario Salamone
+  autor:           Luis Darío Salamone   (original: —)
+  motivos:         autor deducido del título («Luis Dario Salamone»)
+
+[MLMU499013039] Sigmund Freud: partes de guerra
+  título original: Sigmund Freud: Partes De Guerra De John Forrester
+  autor:           John Forrester   (original: —)
+  motivos:         autor deducido del título («John Forrester»)
+
+[MLMU724291430] Fracasos del amor
+  título original: Fracasos Del Amor 2a Ed De Stella Maris Rivadero
+  autor:           Stella Maris Rivadero   (original: —)
+  motivos:         autor deducido del título («Stella Maris Rivadero»)
+
+[MLMU2878950114] El cascarón protector en niños y adultos
+  título original: El Cascarón Protector En Niños Y Adultos De Frances Tustin
+  autor:           Frances Tustin   (original: —)
+  motivos:         autor deducido del título («Frances Tustin»)
+
+[MLMU3054197474] Aprender del paciente
+  título original: Aprender Del Paciente De Patrick Casement
+  autor:           Patrick Casement   (original: —)
+  motivos:         autor deducido del título («Patrick Casement»)
+
+[MLMU3051894231] Principios del psicoanálisis
+  título original: Principios Del Psicoanálisis De Hermann Nunberg
+  autor:           Hermann Nunberg   (original: —)
+  motivos:         autor deducido del título («Hermann Nunberg»)
+
+[MLMU3064737188] Psicopatología psicoanalítica
+  título original: Psicopatología Psicoanalítica De Ruth Kazez, Sebastián Plut
+  autor:           Ruth Kazez y Sebastián Plut   (original: —)
+  motivos:         autor deducido del título («Ruth Kazez, Sebastián Plut»)
+
+[MLMU3094385846] Lacan efectos en la clínica de la neurosis
+  título original: Lacan Efectos En La Clínica De La Neurosis -sergio Rodríguez
+  autor:           Sergio Rodríguez   (original: —)
+  motivos:         autor deducido del título («sergio Rodríguez»)
+
+[MLMU970357439] La diacronia en psicoanalisis
+  título original: La Diacronia En Psicoanalisis De André Green
+  autor:           André Green   (original: —)
+  motivos:         autor deducido del título («André Green»)
+
+[MLMU3057374417] La diferencia sexual en debate
+  título original: La Diferencia Sexual En Debate De Leticia Glocer Fiorini
+  autor:           Leticia Glocer Fiorini   (original: —)
+  motivos:         autor deducido del título («Leticia Glocer Fiorini»)
+
+[MLMU727526550] Mi educación sentimental
+  título original: Mi Educación Sentimental De Jorge N. Reitter
+  autor:           Jorge N. Reitter   (original: —)
+  motivos:         autor deducido del título («Jorge N. Reitter»)
+
+[MLMU2983913613] Volver al metodo
+  título original: Volver Al Metodo De Gabriela Insua
+  autor:           Gabriela Insua   (original: —)
+  motivos:         autor deducido del título («Gabriela Insua»)
+
+[MLMU589250904] La máquina sumatoria
+  título original: La Máquina Sumatoria De William S. Burroughs
+  autor:           William S. Burroughs   (original: —)
+  motivos:         autor deducido del título («William S. Burroughs»)
+
+[MLMU750658634] Arte a la luz del psicoanálisis
+  título original: Arte A La Luz Del Psicoanálisis De Hojvat, Marta Nidia
+  autor:           Marta Nidia Hojvat   (original: —)
+  motivos:         autor deducido del título («Hojvat, Marta Nidia»)
+
+[MLMU2874087825] En los orígenes del sujeto psíquico
+  título original: En Los Orígenes Del Sujeto Psíquico De Silvia Bleichmar
+  autor:           Silvia Bleichmar   (original: —)
+  motivos:         autor deducido del título («Silvia Bleichmar»)
+
+[MLMU3057333427] La adicción al juego. ¿No va más?
+  título original: La Adicción Al Juego. ¿no Va Más...? De Débora Blanca
+  autor:           Débora Blanca   (original: —)
+  motivos:         autor deducido del título («Débora Blanca»)
+
+[MLMU3084758269] Cuando el juego no es juego ¿es una adicción?
+  título original: Cuando El Juego No Es Juego ¿es Una Adicción?- Débora Blanca
+  autor:           Débora Blanca   (original: —)
+  motivos:         autor deducido del título («Débora Blanca»)
+
+[MLMU3092654826] Filosofía y psicoanálisis
+  título original: Filosofía Y Psicoanálisis De Alfredo Carluccio
+  autor:           Alfredo Carluccio   (original: —)
+  motivos:         autor deducido del título («Alfredo Carluccio»)
+
+[MLMU3171340988] De amores de bordes y de límites
+  título original: De Amores De Bordes Y De Límites De Yanela Duimich
+  autor:           Yanela Duimich   (original: —)
+  motivos:         autor deducido del título («Yanela Duimich»)
+
+[MLMU596978904] Los nuevos heridos
+  título original: Los Nuevos Heridos De Catherine Malabou
+  autor:           Catherine Malabou   (original: —)
+  motivos:         autor deducido del título («Catherine Malabou»)
+
+[MLMU695421646] Cuerpo y agresividad
+  título original: Cuerpo Y Agresividad De Francisco Pereña
+  autor:           Francisco Pereña   (original: —)
+  motivos:         autor deducido del título («Francisco Pereña»)
+
+[MLMU767990863] Las formas del abuso
+  título original: Las Formas Del Abuso De Zelcer Beatriz
+  autor:           Beatriz Zelcer   (original: —)
+  motivos:         autor deducido del título («Zelcer Beatriz»)
+
+[MLMU3020376267] Psicoanálisis y mundo virtual
+  título original: Psicoanálisis Y Mundo Virtual De Francisco Saavedra
+  autor:           Francisco Saavedra   (original: —)
+  motivos:         autor deducido del título («Francisco Saavedra»)
+
+[MLMU3049004313] El bebé del psicoanalista
+  título original: El Bebé Del Psicoanalista De Philippe Gutton
+  autor:           Philippe Gutton   (original: —)
+  motivos:         autor deducido del título («Philippe Gutton»)
+
+[MLMU3057175478] Pesadillas en vigilia
+  título original: Pesadillas En Vigilia De David Maldavsky
+  autor:           David Maldavsky   (original: —)
+  motivos:         autor deducido del título («David Maldavsky»)
+
+[MLMU3057582283] Letra, sonidos y dibujos
+  título original: Letra, Sonidos Y Dibujos De Liliana Donzis
+  autor:           Liliana Donzis   (original: —)
+  motivos:         autor deducido del título («Liliana Donzis»)
+
+[MLMU3059366569] Psicoanálisis y cultura
+  título original: Psicoanálisis Y Cultura De Darío Groel Y Ricardo Mauro
+  autor:           Darío Groel y Ricardo Mauro   (original: —)
+  motivos:         autor deducido del título («Darío Groel Y Ricardo Mauro»)
+
+[MLMU3094492962] Lacan efectos en la clínica de la psicosis
+  título original: Lacan Efectos En La Clínica De La Psicosis- Sergio Rodríguez
+  autor:           Sergio Rodríguez   (original: —)
+  motivos:         autor deducido del título («Sergio Rodríguez»)
+
+[MLMU587142109] La piel y la huella
+  título original: La Piel Y La Huella De David Le Breton
+  autor:           David le Breton   (original: —)
+  motivos:         autor deducido del título («David Le Breton»)
+
+[MLMU1874144586] Bion en Buenos Aires. Seminarios, casos
+  título original: Bion En Buenos Aires. Seminarios, Casos. Lia Pistiner
+  autor:           Lía Pistiner   (original: —)
+  motivos:         autor deducido del título («Lia Pistiner»)
+
+[MLMU474074377] Nuevas formas de sintomas
+  título original: Nuevas Formas De Sintomas De Mabel Levato
+  autor:           Mabel Levato   (original: —)
+  motivos:         autor deducido del título («Mabel Levato»)
+
+[MLMU495530999] Psicosis y lazo social
+  título original: Psicosis Y Lazo Social 2a Ed. Antonio Quinet
+  autor:           Antonio Quinet   (original: —)
+  motivos:         autor deducido del título («Antonio Quinet»)
+
+[MLMU474070907] Pesadillas, sonambulismos y bruxismos
+  título original: Pesadillas, Sonambulismos Y Bruxismos, María Cecilia Anton
+  autor:           María Cecilia Anton   (original: —)
+  motivos:         autor deducido del título («María Cecilia Anton»)
+
+[MLMU474074319] El sueño y el afecto
+  título original: El Sueño Y El Afecto De M. Sami Ali
+  autor:           M. Sami Ali   (original: —)
+  motivos:         autor deducido del título («M. Sami Ali»)
+
+[MLMU479868964] De la pere version a la creatividad
+  título original: De La Pere Version A La Creatividad, Eduardo García Dupont
+  autor:           Eduardo García Dupont   (original: —)
+  motivos:         autor deducido del título («Eduardo García Dupont»)
+
+[MLMU700074026] Notas sobre el proyecto de psicología
+  título original: Notas Sobre El Proyecto De Psicología De Sigmund Freud
+  autor:           Sigmund Freud   (original: —)
+  motivos:         autor deducido del título («Sigmund Freud»)
+
+[MLMU2010001231] Humor: recurso privilegiado
+  título original: Humor: Recurso Privilegiado De Ana María Giner
+  autor:           Ana María Giner   (original: —)
+  motivos:         autor deducido del título («Ana María Giner»)
+
+[MLMU2219147152] Introducción al objeto a de Lacan
+  título original: Introducción Al Objeto A De Lacan De Juan Pablo Lucchelli
+  autor:           Juan Pablo Lucchelli   (original: —)
+  motivos:         autor deducido del título («Juan Pablo Lucchelli»)
+
+[MLMU2291945731] Pensar la psicosis
+  título original: Pensar La Psicosis De Enrique Rivas
+  autor:           Enrique Rivas   (original: —)
+  motivos:         autor deducido del título («Enrique Rivas»)
+
+[MLMU2312280513] Sobre la tumba de Freud
+  título original: Sobre La Tumba De Freud De Gerardo Arenas
+  autor:           Gerardo Arenas   (original: —)
+  motivos:         autor deducido del título («Gerardo Arenas»)
+
+[MLMU2814746953] Psicoanálisis, procesos de duelo y psicosis
+  título original: Psicoanálisis, Procesos De Duelo Y Psicosis De Jorge Tizón
+  autor:           Jorge Tizón   (original: —)
+  motivos:         autor deducido del título («Jorge Tizón»)
+
+[MLMU3054904469] Cruces entre psicoanálisis y otras ciencias
+  título original: Cruces Entre Psicoanálisis Y Otras Ciencias De Carlos Názara
+  autor:           Carlos Názara   (original: —)
+  motivos:         autor deducido del título («Carlos Názara»)
+
+[MLMU3057314201] Jugando con un analista
+  título original: Jugando Con Un Analista De Claudio Steckler
+  autor:           Claudio Steckler   (original: —)
+  motivos:         autor deducido del título («Claudio Steckler»)
+
+[MLMU707977913] A consultorio abierto
+  título original: A Consultorio Abierto De Carlos Romero
+  autor:           Carlos Romero   (original: —)
+  motivos:         autor deducido del título («Carlos Romero»)
+
+[MLMU772523150] Los laberintos de la violencia
+  título original: Los Laberintos De La Violencia De Leticia Glocer Fiorini
+  autor:           Leticia Glocer Fiorini   (original: —)
+  motivos:         autor deducido del título («Leticia Glocer Fiorini»)
+
+[MLMU2103769185] Técnicas gráficas en psicodiagnóstico
+  título original: Técnicas Gráficas En Psicodiagnóstico De Nélida Álvarez
+  autor:           Nélida Álvarez   (original: —)
+  motivos:         autor deducido del título («Nélida Álvarez»)
+
+[MLMU2142104717] El amor es vacío
+  título original: El Amor Es Vacío De Luis Darío Salamone
+  autor:           Luis Darío Salamone   (original: —)
+  motivos:         autor deducido del título («Luis Darío Salamone»)
+
+[MLMU2983771581] Silencio y psicoanálisis
+  título original: Silencio Y Psicoanálisis De Alfonso Herrera
+  autor:           Alfonso Herrera   (original: —)
+  motivos:         autor deducido del título («Alfonso Herrera»)
+
+[MLMU3148378242] La escuela eslovena
+  título original: La Escuela Eslovena De Ricardo Espinoza Lolas Y Slavoj Zizek
+  autor:           Ricardo Espinoza Lolas y Slavoj Zizek   (original: —)
+  motivos:         autor deducido del título («Ricardo Espinoza Lolas Y Slavoj Zizek»)
+
+[MLMU3660170834] El acompañamiento terapéutico como dispositivo
+  título original: El Acompañamiento Terapéutico Como Dispositivo -susana Kuras
+  autor:           Susana Kuras   (original: —)
+  motivos:         autor deducido del título («susana Kuras»)
+
+[MLMU482492951] Somática familiar
+  título original: Somática Familiar De Analia Kornblit
+  autor:           Analia Kornblit   (original: —)
+  motivos:         autor deducido del título («Analia Kornblit»)
+
+[MLMU477945091] Psicoanálisis. Una cita con el síntoma
+  título original: Psicoanálisis. Una Cita Con El Síntoma De Dominique Miller
+  autor:           Dominique Miller   (original: —)
+  motivos:         autor deducido del título («Dominique Miller»)
+
+[MLMU769482994] Perspectivas actuales del inconsciente
+  título original: Perspectivas Actuales Del Inconsciente Gómez Fernando Martín
+  autor:           Fernando Martín Gómez   (original: —)
+  motivos:         autor deducido del título («Gómez Fernando Martín»)
+
+[MLMU1870795096] Autismo. Una perspectiva psicoanalítica
+  título original: Autismo. Una Perspectiva Psicoanalítica, Lia Pistiner Cortiñ
+  autor:           Lia Pistiner Cortiñ   (original: —)
+  motivos:         autor deducido del título («Lia Pistiner Cortiñ»)
+
+[MLMU2086737869] Pacientes con síndrome de down
+  título original: Pacientes Con Síndrome De Down De Alicia Fagliano
+  autor:           Alicia Fagliano   (original: —)
+  motivos:         autor deducido del título («Alicia Fagliano»)
+
+[MLMU552404235] Deseo, dolor, pensamiento
+  título original: Deseo, Dolor, Pensamiento De Aisenstein, Marilia
+  autor:           Marilia Aisenstein   (original: —)
+  motivos:         autor deducido del título («Aisenstein, Marilia»)
+
+[MLMU741803007] El superyó. La elaboración freudiana
+  título original: El Superyó. La Elaboración Freudiana De Omar Mosquera
+  autor:           Omar Mosquera   (original: —)
+  motivos:         autor deducido del título («Omar Mosquera»)
+
+[MLMU2245028317] La locura de cada uno
+  título original: La Locura De Cada Uno De Gabriela Camaly Y Alejandra Glaze
+  autor:           Gabriela Camaly y Alejandra Glaze   (original: —)
+  motivos:         autor deducido del título («Gabriela Camaly Y Alejandra Glaze»)
+
+[MLMU2312785183] Sueños y despertares
+  título original: Sueños Y Despertares De Carolina Koretzky
+  autor:           Carolina Koretzky   (original: —)
+  motivos:         autor deducido del título («Carolina Koretzky»)
+
+[MLMU3084908463] Cuerpo, vínculo, lenguaje
+  título original: Cuerpo, Vínculo, Lenguaje De Oscar De Cristóforis
+  autor:           Oscar de Cristóforis   (original: —)
+  motivos:         autor deducido del título («Oscar De Cristóforis»)
+
+[MLMU3827271845] Long-term psychoanalytic supervision with
+  título original: Long-term Psychoanalytic Supervision With Donald Meltzer
+  autor:           Donald Meltzer   (original: —)
+  motivos:         autor deducido del título («Donald Meltzer»)
+
+[MLMU970248333] Órgano, cuerpo, rasgo
+  título original: Órgano, Cuerpo, Rasgo De Adriana Lassalle
+  autor:           Adriana Lassalle   (original: —)
+  motivos:         autor deducido del título («Adriana Lassalle»)
+
+[MLMU495538633] Secretos familiares
+  título original: Secretos Familiares De Rivadero, Stella Maris
+  autor:           Stella Maris Rivadero   (original: —)
+  motivos:         autor deducido del título («Rivadero, Stella Maris»)
+
+[MLMU554940768] El alma, la mente y el psicoanalista
+  título original: El Alma, La Mente Y El Psicoanalista De Rosenfeld, David
+  autor:           David Rosenfeld   (original: —)
+  motivos:         autor deducido del título («Rosenfeld, David»)
+
+[MLMU709077721] Clínica de la sordera del yo
+  título original: Clínica De La Sordera Del Yo De Norberto H. Demarco
+  autor:           Norberto H. Demarco   (original: —)
+  motivos:         autor deducido del título («Norberto H. Demarco»)
+
+[MLMU718328448] Estrategias ante lo real
+  título original: Estrategias Ante Lo Real De Claudio Di Pinto
+  autor:           Claudio di Pinto   (original: —)
+  motivos:         autor deducido del título («Claudio Di Pinto»)
+
+[MLMU747086348] Vivir con finitud
+  título original: Vivir Con Finitud 2a Ed De Silvina Dulitzky
+  autor:           Silvina Dulitzky   (original: —)
+  motivos:         autor deducido del título («Silvina Dulitzky»)
+
+[MLMU770083834] La herramienta psicoanalitica hoy
+  título original: La Herramienta Psicoanalitica Hoy Alejandra Vertzner Marucco
+  autor:           Alejandra Vertzner Marucco   (original: —)
+  motivos:         autor deducido del título («Alejandra Vertzner Marucco»)
+
+[MLMU845160879] De guerra y de muerte
+  título original: De Guerra Y De Muerte De Sigmund Freud
+  autor:           Sigmund Freud   (original: —)
+  motivos:         autor deducido del título («Sigmund Freud»)
+
+[MLMU1933354011] Diccionario de psicopatologia fantastica
+  título original: Diccionario De Psicopatologia Fantastica De José Retik
+  autor:           José Retik   (original: —)
+  motivos:         autor deducido del título («José Retik»)
+
+[MLMU2105245815] Tramas de psicoanalisis
+  título original: Tramas De Psicoanalisis De  Raul Levin
+  autor:           Raul Levin   (original: —)
+  motivos:         autor deducido del título («Raul Levin»)
+
+[MLMU2154777907] El decir y lo real
+  título original: El Decir Y Lo Real De Mauricio Tarrab
+  autor:           Mauricio Tarrab   (original: —)
+  motivos:         autor deducido del título («Mauricio Tarrab»)
+
+[MLMU2185128718] El movimiento trans
+  título original: El Movimiento Trans De Silvia Ons
+  autor:           Silvia Ons   (original: —)
+  motivos:         autor deducido del título («Silvia Ons»)
+
+[MLMU2212640931] Infancias de la biopolítica
+  título original: Infancias De La Biopolítica De Camila Candioti
+  autor:           Camila Candioti   (original: —)
+  motivos:         autor deducido del título («Camila Candioti»)
+
+[MLMU2252886752] Lo femenino en debate
+  título original: Lo Femenino En Debate De Inés Sotelo
+  autor:           Inés Sotelo   (original: —)
+  motivos:         autor deducido del título («Inés Sotelo»)
+
+[MLMU2298702389] Problemas de aprendizaje y psicoanálisis
+  título original: Problemas De Aprendizaje Y Psicoanálisis De Ana Ruth Najles
+  autor:           Ana Ruth Najles   (original: —)
+  motivos:         autor deducido del título («Ana Ruth Najles»)
+
+[MLMU2321432236] Un final inexorable
+  título original: Un Final Inexorable De Jorge Chamorro
+  autor:           Jorge Chamorro   (original: —)
+  motivos:         autor deducido del título («Jorge Chamorro»)
+
+[MLMU2977453651] Acompañamiento terapéutico y psicosis
+  título original: Acompañamiento Terapéutico Y Psicosis De Mauricio Castejón
+  autor:           Mauricio Castejón   (original: —)
+  motivos:         autor deducido del título («Mauricio Castejón»)
+
+[MLMU3049422031] Introducción a la obra de Françoise Dolto
+  título original: Introducción A La Obra De Françoise Dolto De Michel H Ledoux
+  autor:           Michel H Ledoux   (original: —)
+  motivos:         autor deducido del título («Michel H Ledoux»)
+
+[MLMU3056984948] La represión
+  título original: La Represión De Claude Le Guen
+  autor:           Claude le Guen   (original: —)
+  motivos:         autor deducido del título («Claude Le Guen»)
+
+[MLMU3056937364] La psicopatología de la vida sexual
+  título original: La Psicopatología De La Vida Sexual Catherine Desprats-pequi
+  autor:           Catherine Desprats-Pequi   (original: —)
+  motivos:         autor deducido del título («Catherine Desprats-pequi»)
+
+[MLMU3060008214] Cómo se hace un psicoanalista
+  título original: Cómo Se Hace Un Psicoanalista De Marta Rietti
+  autor:           Marta Rietti   (original: —)
+  motivos:         autor deducido del título («Marta Rietti»)
+
+[MLMU3088841712] Adopción construyendo nuestra familia
+  título original: Adopción Construyendo Nuestra Familia De Eva Rotenberg
+  autor:           Eva Rotenberg   (original: —)
+  motivos:         autor deducido del título («Eva Rotenberg»)
+
+[MLMU3083603105] Ciegos el maravilloso mundo de la percepción
+  título original: Ciegos El Maravilloso Mundo De La Percepción De C. Oyarzabal
+  autor:           C. Oyarzabal   (original: —)
+  motivos:         autor deducido del título («C. Oyarzabal»)
+
+[MLMU3090316158] El fenómeno de excitación corporal
+  título original: El Fenómeno De Excitación Corporal De Beatriz Mónaco
+  autor:           Beatriz Mónaco   (original: —)
+  motivos:         autor deducido del título («Beatriz Mónaco»)
+
+[MLMU3089794463] Psicoanálisis vincular en niños y adolescentes
+  título original: Psicoanálisis Vincular En Niños Y Adolescentes- Peggy Rubiño
+  autor:           Peggy Rubiño   (original: —)
+  motivos:         autor deducido del título («Peggy Rubiño»)
+
+[MLMU3164010785] Camille claudel: la fragilidad en lo sublime
+  título original: Camille Claudel: La Fragilidad En Lo Sublime -camila Roytman
+  autor:           Camila Roytman   (original: —)
+  motivos:         autor deducido del título («camila Roytman»)
+
+[MLMU497861576] Conceptos fundamentales en la obra
+  título original: Conceptos Fundamentales En La Obra De Sigmund Freud, Levatom
+  autor:           Sigmund Freud, Levatom   (original: —)
+  motivos:         autor deducido del título («Sigmund Freud, Levatom»)
+
+[MLMU586007556] El precipitado simbólico
+  título original: El Precipitado Simbólico De Tappan, José Eduardo
+  autor:           José Eduardo Tappan   (original: —)
+  motivos:         autor deducido del título («Tappan, José Eduardo»)
+
+[MLMU728336238] Objeto enigmatico objetos enloquecedores
+  título original: Objeto Enigmatico Objetos Enloquecedores De Ricardo Rey
+  autor:           Ricardo Rey   (original: —)
+  motivos:         autor deducido del título («Ricardo Rey»)
+
+[MLMU1964193335] El modelo de los otros cine y psicoanálisis
+  título original: El Modelo De Los Otros Cine Y Psicoanálisis, Ricardo Jarast
+  autor:           Ricardo Jarast   (original: —)
+  motivos:         autor deducido del título («Ricardo Jarast»)
+
+[MLMU2061688803] La traumática desolación de los niños
+  título original: La Traumática Desolación De Los Niños, Rafael E. López-corvo
+  autor:           Rafael e. López-Corvo   (original: —)
+  motivos:         autor deducido del título («Rafael E. López-corvo»)
+
+[MLMU2107518098] Sobre el crecimiento mental
+  título original: Sobre El Crecimiento Mental De Lia Pistiner De Cortiñas
+  autor:           Lia Pistiner de Cortiñas   (original: —)
+  motivos:         autor deducido del título («Lia Pistiner De Cortiñas»)
+
+[MLMU2188157602] El sexo del sintoma
+  título original: El Sexo Del Sintoma De Silvia Ines Ons
+  autor:           Silvia Ines Ons   (original: —)
+  motivos:         autor deducido del título («Silvia Ines Ons»)
+
+[MLMU2217469654] Intermitencias de la práctica psicoanalitica
+  título original: Intermitencias De La Práctica Psicoanalitica De Luis Erneta
+  autor:           Luis Erneta   (original: —)
+  motivos:         autor deducido del título («Luis Erneta»)
+
+[MLMU2977681879] Clínica psicoanalítica vincular
+  título original: Clínica Psicoanalítica Vincular De Susana Mauer, Sara Moscon
+  autor:           Susana Mauer y Sara Moscon   (original: —)
+  motivos:         autor deducido del título («Susana Mauer, Sara Moscon»)
+
+[MLMU3061395002] Familia: enfoque interdisciplinario
+  título original: Familia: Enfoque Interdisciplinario De Aurora Pérez
+  autor:           Aurora Pérez   (original: —)
+  motivos:         autor deducido del título («Aurora Pérez»)
+
+[MLMU3063163216] Noches de psicoanálisis
+  título original: Noches De Psicoanálisis De César Corvalán, Gabriela Cuoma
+  autor:           César Corvalán y Gabriela Cuoma   (original: —)
+  motivos:         autor deducido del título («César Corvalán, Gabriela Cuoma»)
+
+[MLMU3059251219] Psicoanálisis en movimiento
+  título original: Psicoanálisis En Movimiento De Carlos Guzzetti
+  autor:           Carlos Guzzetti   (original: —)
+  motivos:         autor deducido del título («Carlos Guzzetti»)
+
+[MLMU3085252251] Etica y psicoanálisis
+  título original: Etica Y Psicoanálisis De Enrique Loffreda
+  autor:           Enrique Loffreda   (original: —)
+  motivos:         autor deducido del título («Enrique Loffreda»)
+
+[MLMU3085104261] El psicoanálisis interrogado
+  título original: El Psicoanálisis Interrogado De Julio Moreno
+  autor:           Julio Moreno   (original: —)
+  motivos:         autor deducido del título («Julio Moreno»)
+
+[MLMU3171922931] La maldición eterna
+  título original: La Maldición Eterna - Rafael E. López-corvo
+  autor:           Rafael e. López-Corvo   (original: —)
+  motivos:         autor deducido del título («Rafael E. López-corvo»)
+
+[MLMU750299910] Pensar y decidir
+  título original: Pensar Y Decidir De Jaime Lutenberg
+  autor:           Jaime Lutenberg   (original: —)
+  motivos:         autor deducido del título («Jaime Lutenberg»)
+
+[MLMU529173771] Ardillas a las bellotas
+  título original: Ardillas A Las Bellotas De Mladen Dolar, Slavoj Zizek,alenka
+  autor:           Mladen Dolar, Slavoj Zizek, Alenka   (original: —)
+  motivos:         autor deducido del título («Mladen Dolar, Slavoj Zizek,alenka»)
+
+[MLMU942129311] Lógicas de la castración
+  título original: Lógicas De La Castración De Alicia Lowenstein
+  autor:           Alicia Lowenstein   (original: —)
+  motivos:         autor deducido del título («Alicia Lowenstein»)
+
+[MLMU473776327] Mentir y colonizar
+  título original: Mentir Y Colonizar De Nora Merlin
+  autor:           Nora Merlin   (original: —)
+  motivos:         autor deducido del título («Nora Merlin»)
+
+[MLMU497857728] Para leer R.S.i
+  título original: Para Leer R.s.i. 2a Ed, De Pura Cancina, Jean-jaques Moscovi
+  autor:           Pura Cancina y Jean-Jaques Moscovi   (original: —)
+  motivos:         autor deducido del título («Pura Cancina, Jean-jaques Moscovi»)
+
+[MLMU2876176665] La fundación de lo inconciente
+  título original: La Fundación De Lo Inconciente De Silvia Bleichmar
+  autor:           Silvia Bleichmar   (original: —)
+  motivos:         autor deducido del título («Silvia Bleichmar»)
+
+[MLMU483517508] El Edipo en cuestión
+  título original: El Edipo En Cuestión De María Laura Trotta
+  autor:           María Laura Trotta   (original: —)
+  motivos:         autor deducido del título («María Laura Trotta»)
+
+[MLMU766896967] De panicos y furias
+  título original: De Panicos Y Furias De Vertzner Marucco Alejandra
+  autor:           Alejandra Vertzner Marucco   (original: —)
+  motivos:         autor deducido del título («Vertzner Marucco Alejandra»)
+
+[MLMU1832199601] Acerca de la naturaleza del psicoanálisis
+  título original: Acerca De La Naturaleza Del Psicoanálisis De Gregorio Kohon
+  autor:           Gregorio Kohon   (original: —)
+  motivos:         autor deducido del título («Gregorio Kohon»)
+
+[MLMU1884837079] Contactando al niño autista
+  título original: Contactando Al Niño Autista De Luisa Busch Y Jorge Ahumada
+  autor:           Luisa Busch y Jorge Ahumada   (original: —)
+  motivos:         autor deducido del título («Luisa Busch Y Jorge Ahumada»)
+
+[MLMU1933906461] El aparato psíquico y la realidad
+  título original: El Aparato Psíquico Y La Realidad De Ricardo Avenburg
+  autor:           Ricardo Avenburg   (original: —)
+  motivos:         autor deducido del título («Ricardo Avenburg»)
+
+[MLMU2000551507] El primer modelo de aparato psíquico de adolfo
+  título original: El Primer Modelo De Aparato Psíquico De Adolfo Miguel Zonis
+  autor:           Miguel Zonis   (original: —)
+  motivos:         autor deducido del título («Miguel Zonis»)
+
+[MLMU2247248999] Las mujeres
+  título original: Las Mujeres De Chamorro Jorge
+  autor:           Jorge Chamorro   (original: —)
+  motivos:         autor deducido del título («Chamorro Jorge»)
+
+[MLMU2981492031] Leonel o la escalera infinita
+  título original: Leonel O La Escalera Infinita De Cristina Daneri
+  autor:           Cristina Daneri   (original: —)
+  motivos:         autor deducido del título («Cristina Daneri»)
+
+[MLMU3011534885] Un día, el crímen
+  título original: Un Día, El Crímen De J. B. Pontalis
+  autor:           J. B. Pontalis   (original: —)
+  motivos:         autor deducido del título («J. B. Pontalis»)
+
+[MLMU3060040512] Coordinando grupos
+  título original: Coordinando Grupos De Graciela Jasiner
+  autor:           Graciela Jasiner   (original: —)
+  motivos:         autor deducido del título («Graciela Jasiner»)
+
+[MLMU3059117159] Pichon-rivière como autor latinoamericano
+  título original: Pichon-rivière Como Autor Latinoamericano De Fernando Fabris
+  autor:           Fernando Fabris   (original: —)
+  motivos:         autor deducido del título («Fernando Fabris»)
+
+[MLMU3084825057] Discursos del cuerpo
+  título original: Discursos Del Cuerpo De David Szyniak
+  autor:           David Szyniak   (original: —)
+  motivos:         autor deducido del título («David Szyniak»)
+
+[MLMU3089298785] Las palabras como «acto
+  título original: Las Palabras Como «acto» De Esther Romano
+  autor:           Esther Romano   (original: —)
+  motivos:         autor deducido del título («Esther Romano»)
+
+[MLMU3089656627] Lo familiar parentalidades en la diversidad
+  título original: Lo Familiar Parentalidades En La Diversidad- Diana Bluementh
+  autor:           Diana Bluementh   (original: —)
+  motivos:         autor deducido del título («Diana Bluementh»)
+
+[MLMU500930438] Jugar-gozar
+  título original: Jugar-gozar De Gennie Y Paul Lemoine
+  autor:           Gennie y Paul Lemoine   (original: —)
+  motivos:         autor deducido del título («Gennie Y Paul Lemoine»)
+
+[MLMU501211738] La capacitación psicológica del médico
+  título original: La Capacitación Psicológica Del Médico De Michael Balint
+  autor:           Michael Balint   (original: —)
+  motivos:         autor deducido del título («Michael Balint»)
+
+[MLMU692895483] Ficcionario de psicoanálisis
+  título original: Ficcionario De Psicoanálisis De  Néstor Braunstein
+  autor:           Néstor Braunstein   (original: —)
+  motivos:         autor deducido del título («Néstor Braunstein»)
+
+[MLMU740501131] El superyó productivo
+  título original: El Superyó Productivo De Omar Mosquera
+  autor:           Omar Mosquera   (original: —)
+  motivos:         autor deducido del título («Omar Mosquera»)
+
+[MLMU773080646] Mitos y psicoanálisis
+  título original: Mitos Y Psicoanálisis De Gustavo Corra
+  autor:           Gustavo Corra   (original: —)
+  motivos:         autor deducido del título («Gustavo Corra»)
+
+[MLMU767817369] Actualizando la clinica lacaniana
+  título original: Actualizando La Clinica Lacaniana De Goldstein Mirta
+  autor:           Mirta Goldstein   (original: —)
+  motivos:         autor deducido del título («Goldstein Mirta»)
+
+[MLMU1923932326] Desde la clínica hacia la teoría psicoanalítica
+  título original: Desde La Clínica Hacia La Teoría Psicoanalítica,jorge Maldon
+  autor:           Jorge Maldon   (original: —)
+  motivos:         autor deducido del título («jorge Maldon»)
+
+[MLMU1964395661] El niño de las hormigas
+  título original: El Niño De Las Hormigas De María Del Rosario Sanchez Grillo
+  autor:           María del Rosario Sanchez Grillo   (original: —)
+  motivos:         autor deducido del título («María Del Rosario Sanchez Grillo»)
+
+[MLMU2135219655] ¿Cómo aman las mujeres?
+  título original: ¿cómo Aman Las Mujeres? De Bettina Quiroga
+  autor:           Bettina Quiroga   (original: —)
+  motivos:         autor deducido del título («Bettina Quiroga»)
+
+[MLMU2140461534] Construcciones sobre lo imposible
+  título original: Construcciones Sobre Lo Imposible De Ana Viganó
+  autor:           Ana Viganó   (original: —)
+  motivos:         autor deducido del título («Ana Viganó»)
+
+[MLMU2225697370] La clínica y lo real
+  título original: La Clínica Y Lo Real De Graciela Brodsky
+  autor:           Graciela Brodsky   (original: —)
+  motivos:         autor deducido del título («Graciela Brodsky»)
+
+[MLMU3059195146] Adopciones cambios y complejidades
+  título original: Adopciones Cambios Y Complejidades De Eva Rotenberg
+  autor:           Eva Rotenberg   (original: —)
+  motivos:         autor deducido del título («Eva Rotenberg»)
+
+[MLMU3056018625] Del juego a Winnicott
+  título original: Del Juego A Winnicott De Alfredo Tagle
+  autor:           Alfredo Tagle   (original: —)
+  motivos:         autor deducido del título («Alfredo Tagle»)
+
+[MLMU3061447798] Freud íntimo
+  título original: Freud Íntimo De Beatriz Rodríguez
+  autor:           Beatriz Rodríguez   (original: —)
+  motivos:         autor deducido del título («Beatriz Rodríguez»)
+
+[MLMU3056063089] El legado de Sigmund Freud
+  título original: El Legado De Sigmund Freud De Manuel Pombo Sánchez
+  autor:           Manuel Pombo Sánchez   (original: —)
+  motivos:         autor deducido del título («Manuel Pombo Sánchez»)
+
+[MLMU3056008429] Curvaturas ensayos psicoanalíticos
+  título original: Curvaturas Ensayos Psicoanalíticos De Ricardo Rodulfo
+  autor:           Ricardo Rodulfo   (original: —)
+  motivos:         autor deducido del título («Ricardo Rodulfo»)
+
+[MLMU3059215961] Procesos terciarios
+  título original: Procesos Terciarios De Raquel Zonis Zukerfeld, Rubén Zukerfe
+  autor:           Raquel Zonis Zukerfeld y Rubén Zukerfe   (original: —)
+  motivos:         autor deducido del título («Raquel Zonis Zukerfeld, Rubén Zukerfe»)
+
+[MLMU3059602899] Sentimiento, pasión y afecto en la transferencia
+  título original: Sentimiento, Pasión Y Afecto En La Transferencia De I. Vegh
+  autor:           I. Vegh   (original: —)
+  motivos:         autor deducido del título («I. Vegh»)
+
+[MLMU3066553444] Transexualismos en psicosis y no psicosis
+  título original: Transexualismos En Psicosis Y No Psicosis De Adriana Zanón
+  autor:           Adriana Zanón   (original: —)
+  motivos:         autor deducido del título («Adriana Zanón»)
+
+[MLMU3085199625] Emociones conflictivas de d'angelo
+  título original: Emociones Conflictivas De D'angelo, Juan Norberto
+  autor:           Juan Norberto D'Angelo   (original: —)
+  motivos:         autor deducido del título («D'angelo, Juan Norberto»)
+
+[MLMU3090190012] El cansancio de las pasiones
+  título original: El Cansancio De Las Pasiones De Bettina Calvi
+  autor:           Bettina Calvi   (original: —)
+  motivos:         autor deducido del título («Bettina Calvi»)
+
+[MLMU3148399540] La palabra, sus límites y su más allá
+  título original: La Palabra, Sus Límites Y Su Más Allá De Luis Izcovich
+  autor:           Luis Izcovich   (original: —)
+  motivos:         autor deducido del título («Luis Izcovich»)
+
+[MLMU482498039] Teoría del psicodrama
+  título original: Teoría Del Psicodrama De Lemoine, Gennie Y P.
+  autor:           Lemoine, Gennie y P.   (original: —)
+  motivos:         autor deducido del título («Lemoine, Gennie Y P.»)
+
+[MLMU483227557] El cuenco vacio
+  título original: El Cuenco Vacio De Sergio Stern Editorial Gedisa
+  autor:           Sergio Stern   (original: —)
+  motivos:         autor deducido del título («Sergio Stern»)
+
+[MLMU710431145] Diversas adolescencias
+  título original: Diversas Adolescencias. 4° Edición De Stella Maris Firpo
+  autor:           Stella Maris Firpo   (original: —)
+  motivos:         autor deducido del título («Stella Maris Firpo»)
+
+[MLMU714105989] El sujeto y su ex-sistencia
+  título original: El Sujeto Y Su Ex-sistencia De José María Borlle
+  autor:           José María Borlle   (original: —)
+  motivos:         autor deducido del título («José María Borlle»)
+
+[MLMU724578168] La función de la repetición
+  título original: La Función De La Repetición De Alicia Lowenstein
+  autor:           Alicia Lowenstein   (original: —)
+  motivos:         autor deducido del título («Alicia Lowenstein»)
+
+[MLMU1916247037] Crítica de la razón natural
+  título original: Crítica De La Razón Natural De Rodolfo Moguillansky Y Szpilk
+  autor:           Rodolfo Moguillansky y Szpilk   (original: —)
+  motivos:         autor deducido del título («Rodolfo Moguillansky Y Szpilk»)
+
+[MLMU1968314936] El iusam de apdeba
+  título original: El Iusam De Apdeba De Héctor A. Ferrari
+  autor:           Héctor A. Ferrari   (original: —)
+  motivos:         autor deducido del título («Héctor A. Ferrari»)
+
+[MLMU2054682546] La indagacion psicoanalitica
+  título original: La Indagacion Psicoanalitica De Ahumada, Jorge L.
+  autor:           Jorge L. Ahumada   (original: —)
+  motivos:         autor deducido del título («Ahumada, Jorge L.»)
+
+[MLMU2181340967] El padre en cuestión
+  título original: El Padre En Cuestión De Juan Carlos Indart
+  autor:           Juan Carlos Indart   (original: —)
+  motivos:         autor deducido del título («Juan Carlos Indart»)
+
+[MLMU2299286041] Retazos de transmisión
+  título original: Retazos De Transmisión De Hugo Piciana
+  autor:           Hugo Piciana   (original: —)
+  motivos:         autor deducido del título («Hugo Piciana»)
+
+[MLMU2298351473] ¿Por qué la histeria hoy?
+  título original: ¿por Qué La Histeria Hoy? De Silvia Perassi
+  autor:           Silvia Perassi   (original: —)
+  motivos:         autor deducido del título («Silvia Perassi»)
+
+[MLMU2982304906] La cuerda floja: ensayos psicoanalíticos
+  título original: La Cuerda Floja: Ensayos Psicoanalíticos De Nestor M. Toyos
+  autor:           Nestor M. Toyos   (original: —)
+  motivos:         autor deducido del título («Nestor M. Toyos»)
+
+[MLMU2977876929] Cuanto antes mejor
+  título original: Cuanto Antes Mejor De Mauricio Demarco
+  autor:           Mauricio Demarco   (original: —)
+  motivos:         autor deducido del título («Mauricio Demarco»)
+
+[MLMU2986499392] Goce deseo vicisitudes de la pulsion
+  título original: Goce Deseo Vicisitudes De La Pulsion De Claudio Di Pinto
+  autor:           Claudio di Pinto   (original: —)
+  motivos:         autor deducido del título («Claudio Di Pinto»)
+
+[MLMU3011735117] El lugar del sujeto
+  título original: El Lugar Del Sujeto De José E. Milmaniene
+  autor:           José e. Milmaniene   (original: —)
+  motivos:         autor deducido del título («José E. Milmaniene»)
+
+[MLMU3053849829] Adole-ser transiciones en desarrollo
+  título original: Adole-ser Transiciones En Desarrollo De Daniel Duek
+  autor:           Daniel Duek   (original: —)
+  motivos:         autor deducido del título («Daniel Duek»)
+
+[MLMU3059038400] Abuso sexual en la infancia
+  título original: Abuso Sexual En La Infancia De Bettina Calvi
+  autor:           Bettina Calvi   (original: —)
+  motivos:         autor deducido del título («Bettina Calvi»)
+
+[MLMU3054655985] Anorexias y bulimias
+  título original: Anorexias Y Bulimias De Liliana Mato
+  autor:           Liliana Mato   (original: —)
+  motivos:         autor deducido del título («Liliana Mato»)
+
+[MLMU3062796158] La piel
+  título original: La Piel De Eva Rotenberg
+  autor:           Eva Rotenberg   (original: —)
+  motivos:         autor deducido del título («Eva Rotenberg»)
+
+[MLMU3092709644] Hurgando en el desván del psicoanálisis
+  título original: Hurgando En El Desván Del Psicoanálisis De Alejandro Fonzi
+  autor:           Alejandro Fonzi   (original: —)
+  motivos:         autor deducido del título («Alejandro Fonzi»)
+
+[MLMU3087614647] La escena inmóvil
+  título original: La Escena Inmóvil De Raúl E. Levín
+  autor:           Raúl e. Levín   (original: —)
+  motivos:         autor deducido del título («Raúl E. Levín»)
+
+[MLMU3095013592] Metapsicología y modernidad
+  título original: Metapsicología Y Modernidad De José Luis Valls
+  autor:           José Luis Valls   (original: —)
+  motivos:         autor deducido del título («José Luis Valls»)
+
+[MLMU3089743451] Post-mocositos?
+  título original: Post-mocositos? De Juan Vasen
+  autor:           Juan Vasen   (original: —)
+  motivos:         autor deducido del título («Juan Vasen»)
+
+[MLMU3089891901] Tramas del lenguaje infantil
+  título original: Tramas Del Lenguaje Infantil De Juana G. Levin
+  autor:           Juana G. Levin   (original: —)
+  motivos:         autor deducido del título («Juana G. Levin»)
+
+[MLMU3089942261] Universal singular
+  título original: Universal Singular De Silvina Czerniecki Y Valeria Defranchi
+  autor:           Silvina Czerniecki y Valeria Defranchi   (original: —)
+  motivos:         autor deducido del título («Silvina Czerniecki Y Valeria Defranchi»)
+
+[MLMU511309432] Aprender a decrecer
+  título original: Aprender A Decrecer De Luis Tamayo
+  autor:           Luis Tamayo   (original: —)
+  motivos:         autor deducido del título («Luis Tamayo»)
+
+[MLMU746618260] Un dolor sin sujeto
+  título original: Un Dolor Sin Sujeto De Juan Eduardo Tesone
+  autor:           Juan Eduardo Tesone   (original: —)
+  motivos:         autor deducido del título («Juan Eduardo Tesone»)
+
+[MLMU1923437516] Depresiones y suicidios la unánime noche
+  título original: Depresiones Y Suicidios La Unánime Noche, Sergio Rojtenberg
+  autor:           Sergio Rojtenberg   (original: —)
+  motivos:         autor deducido del título («Sergio Rojtenberg»)
+
+[MLMU2052284884] La imperfecta realidad humana
+  título original: La Imperfecta Realidad Humana De Samuel Arbiser
+  autor:           Samuel Arbiser   (original: —)
+  motivos:         autor deducido del título («Samuel Arbiser»)
+
+[MLMU2104663207] Tiempos dificiles
+  título original: Tiempos Dificiles De Ricardo Jarast
+  autor:           Ricardo Jarast   (original: —)
+  motivos:         autor deducido del título («Ricardo Jarast»)
+
+[MLMU2135562741] Cómo terminan los análisis
+  título original: Cómo Terminan Los Análisis De Jacques-alain Miller
+  autor:           Jacques-Alain Miller   (original: —)
+  motivos:         autor deducido del título («Jacques-alain Miller»)
+
+[MLMU2134809243] Brisas clínicas de Andrea Cucagna, Liliana Ávola
+  título original: Brisas Clínicas De Andrea Cucagna, Liliana Ávola, A Yacoi
+  autor:           A Yacoi   (original: —)
+  motivos:         autor deducido del título («A Yacoi»)
+
+[MLMU2882707937] Las disipaciones de lo inconciente
+  título original: Las Disipaciones De Lo Inconciente De Roberto Harari
+  autor:           Roberto Harari   (original: —)
+  motivos:         autor deducido del título («Roberto Harari»)
+
+[MLMU2981613253] El niño y el deseo de la madre
+  título original: El Niño Y El Deseo De La Madre De  Verónica Lagamma
+  autor:           Verónica Lagamma   (original: —)
+  motivos:         autor deducido del título («Verónica Lagamma»)
+
+[MLMU3053937855] Amor: un enigma radical
+  título original: Amor: Un Enigma Radical De Hugo Lerner
+  autor:           Hugo Lerner   (original: —)
+  motivos:         autor deducido del título («Hugo Lerner»)
+
+[MLMU3056162417] Hacer camino con Freud
+  título original: Hacer Camino Con Freud De Eduardo Braier
+  autor:           Eduardo Braier   (original: —)
+  motivos:         autor deducido del título («Eduardo Braier»)
+
+[MLMU3061373392] El psiquismo creador
+  título original: El Psiquismo Creador  De Héctor Juan Fiorini
+  autor:           Héctor Juan Fiorini   (original: —)
+  motivos:         autor deducido del título («Héctor Juan Fiorini»)
+
+[MLMU3061379497] Vínculos en crisis
+  título original: Vínculos En Crisis De Carlos Pachuk, Diana Kordon, Lucila
+  autor:           Carlos Pachuk, Diana Kordon y Lucila   (original: —)
+  motivos:         autor deducido del título («Carlos Pachuk, Diana Kordon, Lucila»)
+
+[MLMU3061488049] Vínculos en entornos virtuales
+  título original: Vínculos En Entornos Virtuales De Aldana Neme, Federico
+  autor:           Federico Aldana Neme   (original: —)
+  motivos:         autor deducido del título («Aldana Neme, Federico»)
+
+[MLMU3061199783] Tiempo y trauma: continuidades rotas
+  título original: Tiempo Y Trauma: Continuidades Rotas De Julio Moreno
+  autor:           Julio Moreno   (original: —)
+  motivos:         autor deducido del título («Julio Moreno»)
+
+[MLMU3084946455] El desafío de la vivencia
+  título original: El Desafío De La Vivencia De Mario Cóccaro Y Sara Hodara
+  autor:           Mario Cóccaro y Sara Hodara   (original: —)
+  motivos:         autor deducido del título («Mario Cóccaro Y Sara Hodara»)
+
+[MLMU3090499042] El sacrificio de irène
+  título original: El Sacrificio De Irène De Carola Sepliarsky De Kuschnir
+  autor:           Carola Sepliarsky de Kuschnir   (original: —)
+  motivos:         autor deducido del título («Carola Sepliarsky De Kuschnir»)
+
+[MLMU3092968412] La función paterna en la clínica freudiana
+  título original: La Función Paterna En La Clínica Freudiana De Daniel Schoffe
+  autor:           Daniel Schoffe   (original: —)
+  motivos:         autor deducido del título («Daniel Schoffe»)
+
+[MLMU3087514615] La eficacia terapéutica del psicoanálisis
+  título original: La Eficacia Terapéutica Del Psicoanálisis De Osvaldo Maltz
+  autor:           Osvaldo Maltz   (original: —)
+  motivos:         autor deducido del título («Osvaldo Maltz»)
+
+[MLMU3095111968] Psicoanálisis del discurso político
+  título original: Psicoanálisis Del Discurso Político De Sebastián Plut
+  autor:           Sebastián Plut   (original: —)
+  motivos:         autor deducido del título («Sebastián Plut»)
+
+[MLMU3094988496] Lo escrito en el inconsciente
+  título original: Lo Escrito En El Inconsciente De Norma Alberro
+  autor:           Norma Alberro   (original: —)
+  motivos:         autor deducido del título («Norma Alberro»)
+
+[MLMU2821298812] Psicoanálisis y religión en el Siglo XXI
+  título original: Psicoanálisis Y Religión En El Siglo Xxi De David Black
+  autor:           David Black   (original: —)
+  motivos:         autor deducido del título («David Black»)
+
+[MLMU2980024617] El encuadre psicoanalítico
+  título original: El Encuadre Psicoanalítico De Analía Inés Ungaro
+  autor:           Analía Inés Ungaro   (original: —)
+  motivos:         autor deducido del título («Analía Inés Ungaro»)
+
+[MLMU2299618990] Philip Dick con Jacques Lacan
+  título original: Philip Dick Con Jacques Lacan De Fabián Schejtman
+  autor:           Fabián Schejtman   (original: —)
+  motivos:         autor deducido del título («Fabián Schejtman»)
+
+[MLMU2280138960] Nuevos retoquecitos
+  título original: Nuevos Retoquecitos De Gerardo Arenas
+  autor:           Gerardo Arenas   (original: —)
+  motivos:         autor deducido del título («Gerardo Arenas»)
+
+[MLMU494320278] Psicología 1, bachillerato
+  título original: Psicología 1, Bachillerato, Eva Marcuschamer
+  autor:           Eva Marcuschamer   (original: —)
+  motivos:         autor deducido del título («Eva Marcuschamer»)
+
+[MLMU500210291] Tests psicologicos
+  título original: Tests Psicologicos De Anne Anastasi
+  autor:           Anne Anastasi   (original: —)
+  motivos:         autor deducido del título («Anne Anastasi»)
+
+[MLMU500205049] Evaluación y tratamiento de delincuentes
+  título original: Evaluación Y Tratamiento De Delincuentes De Santiago Redondo
+  autor:           Santiago Redondo   (original: —)
+  motivos:         autor deducido del título («Santiago Redondo»)
+
+[MLMU3704950333] El nacimiento de la inteligencia en el niño
+  título original: El Nacimiento De La Inteligencia En El Niño De Jean Piaget
+  autor:           Jean Piaget   (original: —)
+  motivos:         autor deducido del título («Jean Piaget»)
+
+[MLMU500205055] En el juego del deseo
+  título original: En El Juego Del Deseo De Francoise Dolto
+  autor:           Francoise Dolto   (original: —)
+  motivos:         autor deducido del título («Francoise Dolto»)
+
+[MLMU487981298] Psicología y epistemología
+  título original: Psicología Y Epistemología De Jean Piaget
+  autor:           Jean Piaget   (original: —)
+  motivos:         autor deducido del título («Jean Piaget»)
+
+[MLMU494314692] El mundo de la psicología
+  título original: El Mundo De La Psicología. Rubén Ardila
+  autor:           Rubén Ardila   (original: —)
+  motivos:         autor deducido del título («Rubén Ardila»)
+
+[MLMU500677805] Trastornos del desarrollo infantil
+  título original: Trastornos Del Desarrollo Infantil De María Dolores López
+  autor:           María Dolores López   (original: —)
+  motivos:         autor deducido del título («María Dolores López»)
+
+[MLMU502466036] Abnormal psychology
+  título original: Abnormal Psychology 5a Ed, Richard Halgin + Discos Mind Map
+  autor:           Richard Halgin + Discos Mind Map   (original: —)
+  motivos:         autor deducido del título («Richard Halgin + Discos Mind Map»)
+
+[MLMU960247699] The Unsticker
+  título original: The Unsticker. Peter Freeth (usado)
+  autor:           Peter Freeth   (original: —)
+  motivos:         autor deducido del título («Peter Freeth»)
+
+[MLMU960197905] Metodología de la investigación
+  título original: Metodología De La Investigación. Eugenia Contreras (usado)
+  autor:           Eugenia Contreras   (original: —)
+  motivos:         autor deducido del título («Eugenia Contreras»)
+
+[MLMU934451669] La práctica integral de vida
+  título original: La Práctica Integral De Vida De Wilber, Patten, Leonard
+  autor:           Wilber, Patten y Leonard   (original: —)
+  motivos:         autor deducido del título («Wilber, Patten, Leonard»)
+
+[MLMU494298148] Diccionario de psicología
+  título original: Diccionario De Psicología De Benjamin B. Wolman
+  autor:           Benjamin B. Wolman   (original: —)
+  motivos:         autor deducido del título («Benjamin B. Wolman»)
+
+[MLMU938863782] Animarse a emprender
+  título original: Animarse A Emprender De Darío Poncio
+  autor:           Darío Poncio   (original: —)
+  motivos:         autor deducido del título («Darío Poncio»)
+
+[MLMU487658392] Psicología de la personalidad
+  título original: Psicología De La Personalidad De José Manuel Otero-lópez
+  autor:           José Manuel Otero-López   (original: —)
+  motivos:         autor deducido del título («José Manuel Otero-lópez»)
+
+[MLMU492153925] Psicología del despertar
+  título original: Psicología Del Despertar, John Welwood
+  autor:           John Welwood   (original: —)
+  motivos:         autor deducido del título («John Welwood»)
+
+[MLMU500203583] Psicología de la personalidad vol 2
+  título original: Psicología De La Personalidad Vol 2, José Bermúdez
+  autor:           José Bermúdez   (original: —)
+  motivos:         autor deducido del título («José Bermúdez»)
+
+[MLMU495269402] Reflexiones sobre el yo
+  título original: Reflexiones Sobre El Yo De J. Krishnamurti
+  autor:           J. Krishnamurti   (original: —)
+  motivos:         autor deducido del título («J. Krishnamurti»)
+
+[MLMU510712690] Técnicas de trabajo en grupo, Patricio Fuentes
+  título original: Técnicas De Trabajo En Grupo, Patricio Fuentes, Amalia Ayala
+  autor:           Amalia Ayala   (original: —)
+  motivos:         autor deducido del título («Amalia Ayala»)
+
+[MLMU2818254920] Compendio de técnica psicoanalítica
+  título original: Compendio De Técnica Psicoanalítica De Juan Manzano
+  autor:           Juan Manzano   (original: —)
+  motivos:         autor deducido del título («Juan Manzano»)
+
+[MLMU1968091560] Grupo interno, psiquis y cultura
+  título original: Grupo Interno, Psiquis Y Cultura De Samuel Arbiser
+  autor:           Samuel Arbiser   (original: —)
+  motivos:         autor deducido del título («Samuel Arbiser»)
+
+[MLMU2323505610] Vigencia de las psicosis
+  título original: Vigencia De Las Psicosis De Oscar Zack
+  autor:           Oscar Zack   (original: —)
+  motivos:         autor deducido del título («Oscar Zack»)
+
+[MLMU2010006470] En los desfiladeros de la psiquis
+  título original: En Los Desfiladeros De La Psiquis De Juan Gennaro
+  autor:           Juan Gennaro   (original: —)
+  motivos:         autor deducido del título («Juan Gennaro»)
+
+[MLMU2186551580] El pase, antes del pase... Y después
+  título original: El Pase, Antes Del Pase... Y Después De Irene Kuperwajs
+  autor:           Irene Kuperwajs   (original: —)
+  motivos:         autor deducido del título («Irene Kuperwajs»)
+
+[MLMU2189436000] El sinsentido del sintoma
+  título original: El Sinsentido Del Sintoma De Gerardo Arenas
+  autor:           Gerardo Arenas   (original: —)
+  motivos:         autor deducido del título («Gerardo Arenas»)
+
+[MLMU3415619750] Reading Freud
+  título original: Reading Freud -  Jean-michel Quinodoz (inglés)
+  autor:           Jean-Michel Quinodoz   (original: —)
+  motivos:         autor deducido del título («Jean-michel Quinodoz»)

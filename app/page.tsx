@@ -1,3 +1,4 @@
+import { availabilityRank } from "@/lib/format";
 import BookShelf from "@/components/book-shelf";
 import EditorialUpdates from "@/components/editorial-updates";
 import ExploreTopics from "@/components/explore-topics";
@@ -19,9 +20,9 @@ const childhood = ["Bebés y primera infancia", "Infancia", "Adolescencia"];
 
 export default async function Home() {
   const [books, settings, posts, testimonials] = await Promise.all([getCatalogBooks(), getSiteSettings(), getPublishedPosts(), getVisibleTestimonials()]);
-  const inStockFirst = [...books].sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0));
+  const inStockFirst = [...books].sort((a, b) => availabilityRank(b) - availabilityRank(a));
   // Novedades automáticas: lo último que se dio de alta primero (getCatalogBooks ya apagó las marcas vencidas).
-  const newBooks = inStockFirst.filter((book) => book.isNew).sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0) || byNewest(a, b));
+  const newBooks = inStockFirst.filter((book) => book.isNew).sort((a, b) => availabilityRank(b) - availabilityRank(a) || byNewest(a, b));
   const featured = inStockFirst.filter((book) => book.featured);
   const childhoodBooks = inStockFirst.filter((book) => book.lifeStages.some((stage) => childhood.includes(stage)));
   const heroBooks = [...featured, ...newBooks, ...inStockFirst].filter((book, index, all) => all.findIndex((other) => other.id === book.id) === index);

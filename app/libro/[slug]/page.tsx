@@ -43,7 +43,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
   const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@type": "Book", name: book.title, ...(book.author ? { author: { "@type": "Person", name: book.author } } : {}), ...(book.publisher ? { publisher: { "@type": "Organization", name: book.publisher } } : {}), ...(book.year ? { datePublished: String(book.year) } : {}), image: book.coverImage, ...(book.isbn ? { isbn: book.isbn } : {}), ...(book.pages ? { numberOfPages: book.pages } : {}), ...(book.language ? { inLanguage: book.language } : {}),
     // Solo reseñas reales y aprobadas; sin reseñas no se publica calificación.
     ...(rating ? { aggregateRating: { "@type": "AggregateRating", ratingValue: rating.average, reviewCount: rating.count, bestRating: 5, worstRating: 1 }, review: reviews.slice(0, 5).map((review) => ({ "@type": "Review", author: { "@type": "Person", name: review.displayName }, datePublished: review.createdAt.slice(0, 10), reviewBody: review.body, reviewRating: { "@type": "Rating", ratingValue: review.rating, bestRating: 5 } })) } : {}),
-    offers: { "@type": "Offer", url: `${siteUrl()}/libro/${book.slug}`, priceCurrency: "MXN", price: book.price, availability: book.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" } }).replace(/</g, "\\u003c");
+    offers: { "@type": "Offer", url: `${siteUrl()}/libro/${book.slug}`, priceCurrency: "MXN", price: book.price, availability: book.onDemand ? "https://schema.org/BackOrder" : book.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" } }).replace(/</g, "\\u003c");
 
   const specs = [
     // Libros importados de Mercado Libre pueden llegar sin autor, editorial o año hasta que se completen.
@@ -93,16 +93,16 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
             </header>
 
             <div className="rounded-card border border-line bg-surface p-5 shadow-lift sm:p-7">
-              <BookPurchase book={{ id: book.id, title: book.title, price: book.price, stock: book.stock }} />
+              <BookPurchase book={{ id: book.id, title: book.title, price: book.price, stock: book.stock, onDemand: book.onDemand }} />
               <div className="mt-6 border-t border-line pt-5"><TrustStrip compact /></div>
             </div>
 
-            <section aria-labelledby="sinopsis">
+            {book.description.trim() && <section aria-labelledby="sinopsis">
               <h2 id="sinopsis" className="text-heading flex items-center gap-3"><span aria-hidden="true" className="size-1.5 rotate-45 bg-accent" />Sinopsis</h2>
               <div className="mt-3 grid max-w-prose gap-4 text-[1.0625rem] leading-relaxed text-text">
                 {book.description.split(/\n{2,}/).map((paragraph, index) => <p key={index} className="whitespace-pre-line">{paragraph}</p>)}
               </div>
-            </section>
+            </section>}
 
             <section aria-labelledby="ficha">
               <h2 id="ficha" className="text-heading flex items-center gap-3"><span aria-hidden="true" className="size-1.5 rotate-45 bg-accent" />Ficha técnica</h2>

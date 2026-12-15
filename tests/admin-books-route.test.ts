@@ -36,3 +36,21 @@ describe("POST /api/admin/books ficha técnica", () => {
     expect(saveBook).not.toHaveBeenCalled();
   });
 });
+
+describe("POST /api/admin/books autor, editorial y descripción", () => {
+  beforeEach(() => saveBook.mockClear());
+
+  it("se puede guardar un libro sin autor, editorial ni descripción (vacíos o ausentes)", async () => {
+    expect((await post({ ...base, author: "", publisher: " ", description: "" })).status).toBe(200);
+    const { author: _a, publisher: _p, description: _d, ...bare } = base; void _a; void _p; void _d;
+    expect((await post(bare)).status).toBe(200);
+    expect(saveBook.mock.calls[1][0]).toMatchObject({ author: "", publisher: "", description: "" });
+  });
+
+  it("título y enlace siguen siendo obligatorios", async () => {
+    expect((await post({ ...base, title: " " })).status).toBe(400);
+    expect((await post({ ...base, slug: "" })).status).toBe(400);
+    expect((await post({ ...base, author: 5 })).status).toBe(400);
+    expect(saveBook).not.toHaveBeenCalled();
+  });
+});

@@ -1,3 +1,4 @@
+import { availabilityRank, canOrder } from "@/lib/format";
 import type { Book } from "@/lib/types";
 import { byNewest } from "@/lib/novelty";
 import type { CatalogParams } from "@/lib/catalog-links";
@@ -73,7 +74,7 @@ export function queryCatalog(books: Book[], params: CatalogParams) {
     if (params.corriente && !book.theoreticalOrientations.includes(params.corriente as never)) return false;
     if (min !== undefined && book.price < min) return false;
     if (max !== undefined && book.price > max) return false;
-    if (params.disponible && book.stock <= 0) return false;
+    if (params.disponible && !canOrder(book)) return false; // «Disponibles» incluye «Bajo pedido»
     if (params.novedades && !book.isNew) return false;
     if (params.mexicanos && !book.mexicanAuthor) return false;
     return true;
@@ -90,7 +91,7 @@ export function queryCatalog(books: Book[], params: CatalogParams) {
       default:
         // Relevancia: coincidencias en título/autor, luego disponibles, destacados y novedades.
         return (terms.length ? score(b, terms) - score(a, terms) : 0)
-          || Number(b.stock > 0) - Number(a.stock > 0)
+          || availabilityRank(b) - availabilityRank(a)
           || Number(Boolean(b.featured)) - Number(Boolean(a.featured))
           || Number(b.isNew) - Number(a.isNew)
           || byTitle(a, b);
@@ -115,7 +116,7 @@ export function relatedBooks(book: Book, books: Book[], limit = 4) {
     .filter((other) => other.id !== book.id)
     .map((other) => ({ other, shared: [...other.theoreticalOrientations, ...other.clinicalTopics, ...other.lifeStages].filter((tag) => tags.has(tag)).length + (book.author && other.author === book.author ? 2 : 0) }))
     .filter(({ shared }) => shared > 0)
-    .sort((a, b) => b.shared - a.shared || Number(b.other.stock > 0) - Number(a.other.stock > 0) || a.other.title.localeCompare(b.other.title, "es"))
+    .sort((a, b) => b.shared - a.shared || availabilityRank(b.other) - availabilityRank(a.other) || a.other.title.localeCompare(b.other.title, "es"))
     .slice(0, limit)
     .map(({ other }) => other);
 }

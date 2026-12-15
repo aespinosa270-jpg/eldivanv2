@@ -8,8 +8,10 @@ export async function POST(request: Request) {
   if (!(await hasAdminSession())) return NextResponse.json({ error: "No autorizado." }, { status: 401 });
   try {
     const body = await request.json();
-    const required = ["title", "slug", "author", "publisher", "description"];
-    if (required.some((key) => typeof body[key] !== "string" || !body[key].trim()) || !Number.isFinite(Number(body.price)) || !Number.isFinite(Number(body.year)) || !Number.isFinite(Number(body.stock)) || Number(body.stock) < 0) {
+    // Autor, editorial y descripción son opcionales (los libros importados pueden llegar sin ellos).
+    const required = ["title", "slug"];
+    const optionalText = ["author", "publisher", "description"];
+    if (required.some((key) => typeof body[key] !== "string" || !body[key].trim()) || optionalText.some((key) => body[key] !== undefined && typeof body[key] !== "string") || !Number.isFinite(Number(body.price)) || !Number.isFinite(Number(body.year)) || !Number.isFinite(Number(body.stock)) || Number(body.stock) < 0) {
       return NextResponse.json({ error: "Revisa los campos obligatorios y el precio/año." }, { status: 400 });
     }
     if (Number(body.price) <= 0 || Number(body.price) > 100000 || Number(body.stock) > 100000 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(body.slug.trim())) {
@@ -42,9 +44,9 @@ export async function POST(request: Request) {
     }
     const book = await saveBook({
       ...Object.fromEntries(Object.entries(dims).filter(([, value]) => value !== undefined)),
-      ...(body.id ? { id: String(body.id) } : {}), title: body.title.trim(), slug: body.slug.trim(), author: body.author.trim(), publisher: body.publisher.trim(), description: body.description.trim(),
+      ...(body.id ? { id: String(body.id) } : {}), title: body.title.trim(), slug: body.slug.trim(), author: (body.author ?? "").trim(), publisher: (body.publisher ?? "").trim(), description: (body.description ?? "").trim(),
       ...(typeof body.isbn === "string" ? { isbn: body.isbn.trim().slice(0, 20) } : {}), ...(typeof body.mlItemId === "string" ? { mlItemId: body.mlItemId.trim().slice(0, 30) } : {}),
-      price: Number(body.price), year: Number(body.year), stock: Math.floor(Number(body.stock)), available: Number(body.stock) > 0, isNew: Boolean(body.isNew), featured: Boolean(body.featured), mexicanAuthor: Boolean(body.mexicanAuthor),
+      price: Number(body.price), year: Number(body.year), stock: Math.floor(Number(body.stock)), available: Number(body.stock) > 0, isNew: Boolean(body.isNew), featured: Boolean(body.featured), mexicanAuthor: Boolean(body.mexicanAuthor), onDemand: Boolean(body.onDemand),
       ...(pages ? { pages } : {}), ...(isbn ? { isbn } : {}), ...(language ? { language } : {}),
       ...(body.coverImage ? { coverImage: body.coverImage } : {}), productImages: (body.productImages ?? []).filter((value: unknown): value is string => typeof value === "string"),
       lifeStages: Array.isArray(body.lifeStages) ? body.lifeStages : [], clinicalTopics: Array.isArray(body.clinicalTopics) ? body.clinicalTopics : [], theoreticalOrientations: Array.isArray(body.theoreticalOrientations) ? body.theoreticalOrientations : [],

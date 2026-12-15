@@ -1,5 +1,6 @@
 "use client";
 
+import { ON_DEMAND_DELIVERY_TEXT } from "@/config/site";
 import FreeShippingProgress from "@/components/free-shipping-progress";
 import { freeShippingStatus, type FreeShippingRule } from "@/lib/free-shipping";
 import Link from "next/link";
@@ -18,7 +19,7 @@ import { StockBadge } from "@/components/ui/stock-badge";
 import { cn } from "@/lib/cn";
 import { hasErrors, validateAddress, validateFiscalFields, type AddressFields, type FieldErrors, type FiscalFields } from "@/lib/checkout-validation";
 import { cfdiUses, taxSystems } from "@/lib/fiscal";
-import { formatMXN } from "@/lib/format";
+import { formatMXN, canOrder, maxOrderable } from "@/lib/format";
 import type { Book } from "@/lib/types";
 
 const STATES = ["Aguascalientes", "Baja California", "Baja California Sur", "Campeche", "Chiapas", "Chihuahua", "Ciudad de México", "Coahuila", "Colima", "Durango", "Estado de México", "Guanajuato", "Guerrero", "Hidalgo", "Jalisco", "Michoacán", "Morelos", "Nayarit", "Nuevo León", "Oaxaca", "Puebla", "Querétaro", "Quintana Roo", "San Luis Potosí", "Sinaloa", "Sonora", "Tabasco", "Tamaulipas", "Tlaxcala", "Veracruz", "Yucatán", "Zacatecas"];
@@ -59,7 +60,7 @@ export default function CartPage({ books, customer, onlinePayment, freeShipping 
   const discount = coupon ? Math.round(subtotal * coupon.percent) / 100 : 0;
   const rate = rates.find((item) => item.rateId === rateId);
   const cartKey = lines.map((line) => `${line.bookId}:${line.quantity}`).join(",");
-  const unavailable = lines.filter(({ book, quantity }) => book.stock <= 0 || quantity > book.stock);
+  const unavailable = lines.filter(({ book, quantity }) => !canOrder(book) || (!book.onDemand && quantity > book.stock));
 
   useEffect(() => {
     if (!customer || !lines.length || complete) return;
@@ -202,11 +203,12 @@ export default function CartPage({ books, customer, onlinePayment, freeShipping 
                       <Price amount={book.price * quantity} />
                     </div>
                     <p className="text-sm text-muted">{book.author} · {formatMXN(book.price)} c/u</p>
-                    <StockBadge stock={book.stock} className="mt-1" />
-                    {book.stock > 0 && quantity > book.stock && <p className="text-sm font-medium text-warning">Solo quedan {book.stock}. Ajusta la cantidad.</p>}
-                    {book.stock <= 0 && <p className="text-sm font-medium text-danger">Se agotó. Quítalo para poder pagar.</p>}
+                    <StockBadge stock={book.stock} onDemand={book.onDemand} className="mt-1" />
+                    {book.onDemand && ON_DEMAND_DELIVERY_TEXT && <p className="text-sm text-muted">{ON_DEMAND_DELIVERY_TEXT}</p>}
+                    {!book.onDemand && book.stock > 0 && quantity > book.stock && <p className="text-sm font-medium text-warning">Solo quedan {book.stock}. Ajusta la cantidad.</p>}
+                    {!canOrder(book) && <p className="text-sm font-medium text-danger">Se agotó. Quítalo para poder pagar.</p>}
                     <div className="mt-2 flex flex-wrap items-center gap-3">
-                      <QuantityStepper title={book.title} quantity={quantity} max={Math.max(1, Math.min(10, book.stock))} onChange={(value) => cart.setQuantity(book.id, value)} />
+                      <QuantityStepper title={book.title} quantity={quantity} max={Math.max(1, maxOrderable(book))} onChange={(value) => cart.setQuantity(book.id, value)} />
                       <button type="button" onClick={() => cart.remove(book.id)} className="inline-flex min-h-11 items-center gap-1.5 px-1 text-sm text-muted hover:text-danger"><Trash2 size={16} aria-hidden="true" /> Quitar<span className="sr-only"> {book.title}</span></button>
                     </div>
                   </div>
@@ -326,7 +328,7 @@ export default function CartPage({ books, customer, onlinePayment, freeShipping 
               {lines.map(({ book, quantity }) => (
                 <li key={book.id} className="flex items-center gap-3 text-sm">
                   <span className="w-10 shrink-0"><BookCover title={book.title} src={book.coverImage} sizes="40px" framed={false} /></span>
-                  <span className="grid min-w-0 flex-1"><span className="line-clamp-2 text-text">{book.title}</span><span className="text-muted">Cantidad: {quantity}</span></span>
+                  <span className="grid min-w-0 flex-1"><span className="line-clamp-2 text-text">{book.title}</span><span className="text-muted">Cantidad: {quantity}</span>{book.onDemand && <span className="text-muted">Bajo pedido{ON_DEMAND_DELIVERY_TEXT ? ` · ${ON_DEMAND_DELIVERY_TEXT}` : ""}</span>}</span>
                   <span className="tabular-nums text-text">{formatMXN(book.price * quantity)}</span>
                 </li>
               ))}

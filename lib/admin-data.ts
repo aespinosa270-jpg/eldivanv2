@@ -48,7 +48,8 @@ export type AdminOrder = {
   /** "mercadolibre" = venta hecha en Mercado Libre e importada aquí (sin correo del cliente ni cobro propio). */
   channel?: "web" | "mercadolibre";
   marketplace?: { provider: "mercadolibre"; orderId: string; shippingId?: string; packId?: string };
-  items: { bookId: string; title: string; quantity: number; unitPrice: number }[];
+  /** onDemand: la línea se vendió «bajo pedido» (no apartó existencias; al cancelar no se devuelven). */
+  items: { bookId: string; title: string; quantity: number; unitPrice: number; onDemand?: true }[];
 };
 /** Último intento de pago con la Orders API. Para efectivo/SPEI guarda las instrucciones que se muestran al cliente. */
 export type TrackingStatus = "creada" | "en_camino" | "entregado" | "incidencia";
@@ -508,11 +509,13 @@ async function saveBookImpl(input: Omit<Book, "id"> & { id?: string }) {
   book.createdAt = previous?.createdAt || input.createdAt || new Date().toISOString();
   // Datos de la integración que el editor no maneja: se conservan.
   if (previous) {
-    for (const key of ["mlNoSync", "mlPrice", "mlDiscountPct"] as const) if (input[key] === undefined && previous[key] !== undefined) (book as Record<string, unknown>)[key] = previous[key];
+    for (const key of ["mlNoSync", "mlPrice", "mlDiscountPct", "mlProductId", "coverSource", "importNotes"] as const) if (input[key] === undefined && previous[key] !== undefined) (book as Record<string, unknown>)[key] = previous[key];
     // Un precio cambiado a mano en el editor deja de seguir la regla de Mercado Libre (no se sobrescribe después).
     if (previous.mlItemId && Number(input.price) !== previous.price && input.mlDiscountPct === undefined) book.mlDiscountPct = null;
   }
   if (isbn) book.isbn = isbn; else delete book.isbn;
+  const onDemand = input.onDemand === undefined ? previous?.onDemand : input.onDemand;
+  if (onDemand) book.onDemand = true; else delete book.onDemand;
   if (mlItemId) { book.mlItemId = mlItemId; if (previous?.mlSynced && previous.mlItemId === mlItemId) book.mlSynced = previous.mlSynced; } else delete book.mlItemId;
   const index = store.books.findIndex((item) => item.id === id);
   if (index < 0) store.books.unshift(book); else store.books[index] = book;
@@ -546,6 +549,7 @@ function applyOrderChanges(store: Store, order: AdminOrder, changes: OrderChange
   }
   if (order.stockReserved && (order.status === "Cancelado" || order.paymentStatus === "Reembolsado")) {
     for (const item of order.items) {
+      if (item.onDemand) continue; // bajo pedido: nunca apartó existencias
       const book = store.books.find((entry) => entry.id === item.bookId);
       if (book) { book.stock += item.quantity; book.available = book.stock > 0; }
     }
@@ -586,9 +590,9 @@ async function markOrderPaidImpl(id: string, payment: { paymentId: string; form?
   order.payment = { ...order.payment, provider: "mercadopago", paymentId: payment.paymentId, paidAt, form: payment.form, ...(payment.attempt ? { attempt: payment.attempt } : {}) };
   if (order.status === "Cancelado") {
     // The shop cancelled this order (unpaid timeout) but the customer paid anyway: take the stock back if it is still there.
-    const enough = order.items.every((item) => (store.books.find((book) => book.id === item.bookId)?.stock ?? 0) >= item.quantity);
+    const enough = order.items.every((item) => item.onDemand || (store.books.find((book) => book.id === item.bookId)?.stock ?? 0) >= item.quantity);
     if (enough) {
-      for (const item of order.items) { const book = store.books.find((entry) => entry.id === item.bookId)!; book.stock -= item.quantity; book.available = book.stock > 0; }
+      for (const item of order.items) { if (item.onDemand) continue; const book = store.books.find((entry) => entry.id === item.bookId)!; book.stock -= item.quantity; book.available = book.stock > 0; }
       order.stockReserved = true;
       applyOrderChanges(store, order, { paymentStatus: "Pagado", status: "Procesando", note: "Pago recibido después de la cancelación automática; se reservaron existencias de nuevo." });
     } else {
@@ -860,8 +864,8 @@ export async function priceCartLines(items: { bookId: string; quantity: number }
   for (const [bookId, quantity] of quantities) {
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10) throw new Error("La cantidad solicitada no es válida.");
     const book = store.books.find((item) => item.id === bookId);
-    if (!book || book.stock < quantity) throw new Error(`No hay existencias suficientes de “${book?.title || "un libro"}”.`);
-    lines.push({ bookId: book.id, title: book.title, quantity, unitPrice: book.price });
+    if (!book || (!book.onDemand && book.stock < quantity)) throw new Error(`No hay existencias suficientes de “${book?.title || "un libro"}”.`);
+    lines.push({ bookId: book.id, title: book.title, quantity, unitPrice: book.price, ...(book.onDemand ? { onDemand: true as const } : {}) });
   }
   return lines;
 }
@@ -876,8 +880,8 @@ async function createCheckoutOrderImpl(input: CheckoutInput) {
   for (const [bookId, quantity] of quantities) {
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10) throw new Error("La cantidad solicitada no es válida.");
     const book = store.books.find((item) => item.id === bookId);
-    if (!book || book.stock < quantity) throw new Error(`No hay existencias suficientes de “${book?.title || "un libro"}”.`);
-    orderItems.push({ bookId: book.id, title: book.title, quantity, unitPrice: book.price });
+    if (!book || (!book.onDemand && book.stock < quantity)) throw new Error(`No hay existencias suficientes de “${book?.title || "un libro"}”.`);
+    orderItems.push({ bookId: book.id, title: book.title, quantity, unitPrice: book.price, ...(book.onDemand ? { onDemand: true as const } : {}) });
   }
   const subtotal = orderItems.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
   let coupon: RewardCoupon | undefined;
@@ -897,6 +901,7 @@ async function createCheckoutOrderImpl(input: CheckoutInput) {
   const shippingCost = free ? 0 : Math.max(0, Math.round(input.shipping.cost * 100) / 100);
   const id = `ED-${Date.now().toString().slice(-8)}-${randomUUID().slice(0, 4).toUpperCase()}`;
   for (const line of orderItems) {
+    if (line.onDemand) continue; // bajo pedido: no descuenta existencias
     const book = store.books.find((item) => item.id === line.bookId)!;
     book.stock -= line.quantity;
     book.available = book.stock > 0;

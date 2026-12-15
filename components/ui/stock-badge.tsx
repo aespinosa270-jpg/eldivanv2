@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { stockLabel, stockLevel } from "@/lib/format";
 
-export function StockBadge({ stock, className }: { stock: number; className?: string }) {
-  const level = stockLevel(stock);
-  return <Badge dot tone={level === "available" ? "success" : level === "low" ? "warning" : "danger"} className={className}>{stockLabel[level]}</Badge>;
+export function StockBadge({ stock, onDemand, className }: { stock: number; onDemand?: boolean; className?: string }) {
+  const level = stockLevel(stock, onDemand);
+  return <Badge dot tone={level === "available" ? "success" : level === "low" ? "warning" : level === "onDemand" ? "accent" : "danger"} className={className}>{stockLabel[level]}</Badge>;
 }

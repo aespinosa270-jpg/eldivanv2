@@ -73,6 +73,14 @@ export type Book = {
   /** Grosor (lomo) en cm. */
   heightCm?: number;
 
+  /** ID del producto de catálogo de Mercado Libre (…/p/MLM…) del que salió el libro en la importación masiva.
+   *  No es una publicación propia: no sincroniza nada. Las portadas importadas se llaman /libros/<este id>.webp. */
+  mlProductId?: string;
+  /** «Bajo pedido»: se puede comprar aunque no haya existencias; el pedido no descuenta ni devuelve stock.
+   *  No depende del número de existencias: mientras esté activo, el libro se vende bajo pedido. */
+  onDemand?: boolean;
+  /** Avisos de la importación masiva (scripts/import-catalog.mjs): datos por confirmar o completar. */
+  importNotes?: string[];
   /** ID de la publicación en Mercado Libre (MLM…). Cuando existe, el stock se sincroniza. */
   mlItemId?: string;
   /** Último stock/precio que sabemos que tiene Mercado Libre. Lo usa la sincronización para detectar diferencias. */
