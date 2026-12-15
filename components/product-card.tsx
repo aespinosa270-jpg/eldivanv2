@@ -5,6 +5,7 @@ import RestockForm from "@/components/restock-form";
 import { Badge } from "@/components/ui/badge";
 import { Price } from "@/components/ui/price";
 import { StockBadge } from "@/components/ui/stock-badge";
+import { canOrder } from "@/lib/format";
 import type { Book } from "@/lib/types";
 
 export const CARD_IMAGE_SIZES = "(min-width: 1280px) 220px, (min-width: 768px) 30vw, 45vw";
@@ -27,9 +28,9 @@ export default function ProductCard({ book, preload = false, headingLevel = 3 }:
         <div className="relative z-10 mt-auto grid gap-2.5 pt-3.5">
           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <Price amount={book.price} className="text-base" />
-            <StockBadge stock={book.stock} />
+            <StockBadge stock={book.stock} onDemand={book.onDemand} />
           </div>
-          {book.stock > 0 ? <AddToCartButton bookId={book.id} title={book.title} full /> : <RestockForm bookId={book.id} title={book.title} full short />}
+          {canOrder(book) ? <AddToCartButton bookId={book.id} title={book.title} full /> : <RestockForm bookId={book.id} title={book.title} full short />}
         </div>
       </div>
     </article>

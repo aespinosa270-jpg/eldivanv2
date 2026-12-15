@@ -6,7 +6,7 @@ type StatsOrder = {
   id: string; date: string; createdAt?: string; paymentStatus: string; status: string; channel?: "web" | "mercadolibre";
   total: number; items: { bookId: string; title: string; quantity: number; unitPrice: number }[];
 };
-type StatsBook = { id: string; title: string; author: string; stock: number; mlItemId?: string };
+type StatsBook = { id: string; title: string; author: string; stock: number; mlItemId?: string; onDemand?: boolean };
 type StatsRestock = { bookId: string; createdAt: string; notifiedAt?: string };
 
 export type StatsPeriod = 30 | 90 | 365 | 0; // 0 = todo el historial
@@ -65,6 +65,7 @@ export function computeStats(orders: StatsOrder[], books: StatsBook[], restockRe
     const perDay = unitsSold / spanDays;
     const coverDays = perDay > 0 ? Math.floor(book.stock / perDay) : null;
     let reason: RestockRow["reason"] | null = null;
+    if (book.onDemand) continue; // bajo pedido: no se resurte, se pide al venderse
     if (book.stock <= 0 && demand.pending > 0) reason = "agotado-con-avisos";
     else if (book.stock <= 0 && unitsSold > 0) reason = "agotado-se-vende";
     else if (coverDays !== null && coverDays < LOW_COVER_DAYS) reason = "se-acaba";

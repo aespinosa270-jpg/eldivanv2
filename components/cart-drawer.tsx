@@ -1,5 +1,6 @@
 "use client";
 
+import { ON_DEMAND_DELIVERY_TEXT } from "@/config/site";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ShieldCheck, ShoppingBag, Trash2, Truck } from "lucide-react";
@@ -13,7 +14,7 @@ import { Price } from "@/components/ui/price";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import FreeShippingProgress from "@/components/free-shipping-progress";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatMXN } from "@/lib/format";
+import { formatMXN, canOrder, maxOrderable } from "@/lib/format";
 
 export default function CartDrawer() {
   const cart = useCart();
@@ -83,7 +84,7 @@ export default function CartDrawer() {
           )}
           <ul className="divide-y divide-line px-5">
             {lines.map(({ book, quantity }) => {
-              const max = Math.min(10, book.stock);
+              const max = maxOrderable(book);
               return (
                 <li key={book.id} className="flex gap-4 py-5">
                   <Link href={`/libro/${book.slug}`} onClick={closeDrawer} className="w-16 shrink-0" tabIndex={-1} aria-hidden="true">
@@ -96,8 +97,9 @@ export default function CartDrawer() {
                       <QuantityStepper title={book.title} quantity={quantity} max={max} onChange={(value) => cart.setQuantity(book.id, value)} />
                       <Price amount={book.price * quantity} className="text-[0.9375rem]" />
                     </div>
-                    {book.stock === 0 && <p className="text-sm font-medium text-danger">Este libro se agotó. Quítalo para continuar.</p>}
-                    {book.stock > 0 && quantity > book.stock && <p className="text-sm font-medium text-warning">Solo quedan {book.stock}.</p>}
+                    {book.onDemand && <p className="text-sm text-accent">Bajo pedido{ON_DEMAND_DELIVERY_TEXT ? ` · ${ON_DEMAND_DELIVERY_TEXT}` : ""}</p>}
+                    {!canOrder(book) && <p className="text-sm font-medium text-danger">Este libro se agotó. Quítalo para continuar.</p>}
+                    {!book.onDemand && book.stock > 0 && quantity > book.stock && <p className="text-sm font-medium text-warning">Solo quedan {book.stock}.</p>}
                     <button type="button" onClick={() => cart.remove(book.id)} className="mt-1 inline-flex min-h-11 w-fit items-center gap-1.5 text-sm text-muted hover:text-danger">
                       <Trash2 size={15} aria-hidden="true" /> Quitar<span className="sr-only"> {book.title}</span>
                     </button>

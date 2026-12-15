@@ -6,21 +6,23 @@ import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import RestockForm from "@/components/restock-form";
 import { Price } from "@/components/ui/price";
 import { StockBadge } from "@/components/ui/stock-badge";
-import { LOW_STOCK_THRESHOLD } from "@/lib/format";
+import { ON_DEMAND_DELIVERY_TEXT } from "@/config/site";
+import { LOW_STOCK_THRESHOLD, canOrder, maxOrderable } from "@/lib/format";
 
 /** Precio, existencias, cantidad y botón. En móvil, además, una barra fija con el botón siempre visible. */
-export default function BookPurchase({ book }: { book: { id: string; title: string; price: number; stock: number } }) {
+export default function BookPurchase({ book }: { book: { id: string; title: string; price: number; stock: number; onDemand?: boolean } }) {
   const [quantity, setQuantity] = useState(1);
-  const max = Math.min(10, book.stock);
-  const soldOut = book.stock <= 0;
+  const max = maxOrderable(book);
+  const soldOut = !canOrder(book);
   return (
     <>
       <div className="grid gap-4">
         <div className="flex flex-wrap items-center gap-3">
           <Price amount={book.price} className="text-3xl" />
-          <StockBadge stock={book.stock} />
+          <StockBadge stock={book.stock} onDemand={book.onDemand} />
         </div>
-        {book.stock > 0 && book.stock <= LOW_STOCK_THRESHOLD && <p className="text-sm text-warning">Quedan {book.stock} {book.stock === 1 ? "pieza" : "piezas"}.</p>}
+        {book.onDemand && ON_DEMAND_DELIVERY_TEXT && <p className="text-sm text-muted">{ON_DEMAND_DELIVERY_TEXT}</p>}
+        {!book.onDemand && book.stock > 0 && book.stock <= LOW_STOCK_THRESHOLD && <p className="text-sm text-warning">Quedan {book.stock} {book.stock === 1 ? "pieza" : "piezas"}.</p>}
         {soldOut ? (
           <div className="grid gap-2">
             <p className="text-text">Este libro está agotado por ahora. Déjanos tu correo y te avisamos en cuanto vuelva.</p>

@@ -31,3 +31,10 @@ export const siteContact = {
     { key: "tiktok", label: "TikTok", url: "", env: "TIKTOK_URL", hosts: ["tiktok.com", "www.tiktok.com"] },
   ],
 } as const;
+
+/**
+ * Texto de tiempo de entrega para libros «Bajo pedido» (ficha del libro y carrito).
+ * TODO(Giuly): confirmar el plazo real con las editoriales y escribirlo aquí, p. ej. «Llega en 2 a 3 semanas».
+ * Mientras esté vacío no se muestra ningún plazo (nunca se inventa).
+ */
+export const ON_DEMAND_DELIVERY_TEXT = "";
