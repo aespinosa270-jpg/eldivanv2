@@ -20,8 +20,8 @@ export default function BookPurchase({ book }: { book: { id: string; title: stri
         <div className="flex flex-wrap items-center gap-3">
           <Price amount={book.price} className="text-3xl" />
           <StockBadge stock={book.stock} onDemand={book.onDemand} />
+          {book.onDemand && ON_DEMAND_DELIVERY_TEXT && <span className="text-sm text-muted">{ON_DEMAND_DELIVERY_TEXT}</span>}
         </div>
-        {book.onDemand && ON_DEMAND_DELIVERY_TEXT && <p className="text-sm text-muted">{ON_DEMAND_DELIVERY_TEXT}</p>}
         {!book.onDemand && book.stock > 0 && book.stock <= LOW_STOCK_THRESHOLD && <p className="text-sm text-warning">Quedan {book.stock} {book.stock === 1 ? "pieza" : "piezas"}.</p>}
         {soldOut ? (
           <div className="grid gap-2">

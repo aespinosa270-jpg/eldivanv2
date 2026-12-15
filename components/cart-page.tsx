@@ -328,7 +328,7 @@ export default function CartPage({ books, customer, onlinePayment, freeShipping 
               {lines.map(({ book, quantity }) => (
                 <li key={book.id} className="flex items-center gap-3 text-sm">
                   <span className="w-10 shrink-0"><BookCover title={book.title} src={book.coverImage} sizes="40px" framed={false} /></span>
-                  <span className="grid min-w-0 flex-1"><span className="line-clamp-2 text-text">{book.title}</span><span className="text-muted">Cantidad: {quantity}</span></span>
+                  <span className="grid min-w-0 flex-1"><span className="line-clamp-2 text-text">{book.title}</span><span className="text-muted">Cantidad: {quantity}</span>{book.onDemand && <span className="text-muted">Bajo pedido{ON_DEMAND_DELIVERY_TEXT ? ` · ${ON_DEMAND_DELIVERY_TEXT}` : ""}</span>}</span>
                   <span className="tabular-nums text-text">{formatMXN(book.price * quantity)}</span>
                 </li>
               ))}

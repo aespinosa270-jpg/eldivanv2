@@ -33,8 +33,8 @@ export const siteContact = {
 } as const;
 
 /**
- * Texto de tiempo de entrega para libros «Bajo pedido» (ficha del libro y carrito).
- * TODO(Giuly): confirmar el plazo real con las editoriales y escribirlo aquí, p. ej. «Llega en 2 a 3 semanas».
- * Mientras esté vacío no se muestra ningún plazo (nunca se inventa).
+ * Tiempo de entrega de los libros «Bajo pedido» (total, incluye conseguirlo y enviarlo; confirmado por la dueña, dic 2026).
+ * Se muestra junto al badge en la ficha del libro, en el carrito y en el checkout; no en las tarjetas del catálogo.
+ * Si se deja vacío, no se muestra ningún plazo.
  */
-export const ON_DEMAND_DELIVERY_TEXT = "";
+export const ON_DEMAND_DELIVERY_TEXT = "Entrega estimada: 2 a 5 días hábiles";

@@ -15,6 +15,7 @@ import { logEvent } from "@/lib/events";
 import { settleMercadoPagoOrder, settleMercadoPagoPayment } from "@/lib/order-flow";
 import { refreshTrackingIfStale } from "@/lib/shipment-flow";
 import { ORDER_STEPS, customerOrderStatus, orderProgress } from "@/lib/order-status";
+import { ON_DEMAND_DELIVERY_TEXT } from "@/config/site";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Mi pedido", robots: { index: false } };
@@ -103,7 +104,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
             <ul className="divide-y divide-line">
               {order.items.map((item) => (
                 <li key={item.bookId} className="flex justify-between gap-4 px-5 py-3 text-[0.9375rem]">
-                  <span><span className="text-text">{item.title}</span><span className="block text-sm text-muted">{item.quantity} × {formatMXN(item.unitPrice)}</span></span>
+                  <span><span className="text-text">{item.title}</span><span className="block text-sm text-muted">{item.quantity} × {formatMXN(item.unitPrice)}</span>{item.onDemand && <span className="block text-sm text-muted">Bajo pedido{ON_DEMAND_DELIVERY_TEXT ? ` · ${ON_DEMAND_DELIVERY_TEXT}` : ""}</span>}</span>
                   <span className="tabular-nums text-text">{formatMXN(item.unitPrice * item.quantity)}</span>
                 </li>
               ))}

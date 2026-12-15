@@ -97,12 +97,12 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
               <div className="mt-6 border-t border-line pt-5"><TrustStrip compact /></div>
             </div>
 
-            <section aria-labelledby="sinopsis">
+            {book.description.trim() && <section aria-labelledby="sinopsis">
               <h2 id="sinopsis" className="text-heading flex items-center gap-3"><span aria-hidden="true" className="size-1.5 rotate-45 bg-accent" />Sinopsis</h2>
               <div className="mt-3 grid max-w-prose gap-4 text-[1.0625rem] leading-relaxed text-text">
                 {book.description.split(/\n{2,}/).map((paragraph, index) => <p key={index} className="whitespace-pre-line">{paragraph}</p>)}
               </div>
-            </section>
+            </section>}
 
             <section aria-labelledby="ficha">
               <h2 id="ficha" className="text-heading flex items-center gap-3"><span aria-hidden="true" className="size-1.5 rotate-45 bg-accent" />Ficha técnica</h2>
