@@ -49,3 +49,4 @@ next-env.d.ts
 # Respaldos locales del almacén (contienen cuentas y pedidos): nunca al repositorio
 /data/admin-store.json.antes-de-*
 /data/admin-store.respaldo-*.json
+/data/respaldos/
