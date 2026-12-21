@@ -95,7 +95,7 @@ describe("admin login return path", () => {
   it("returns to the inventory app but never to another site", async () => {
     vi.resetModules();
     vi.doMock("@/lib/security", () => ({ isRateLimited: async () => false }));
-    vi.doMock("@/lib/admin-auth", () => ({ verifyAdminCredentials: () => true, createAdminSession: () => "t", adminCookieName: "c", adminSessionMaxAge: 1 }));
+    vi.doMock("@/lib/admin-auth", () => ({ adminLogin: async () => "t", adminCookieName: "c", adminSessionMaxAge: 1 }));
     const { POST } = await import("@/app/api/admin/login/route");
     const login = (next: string) => { const form = new FormData(); form.set("username", "u"); form.set("password", "p"); form.set("next", next); return POST(new Request("http://localhost/api/admin/login", { method: "POST", body: form })); };
     expect((await login("/administracion/inventario")).headers.get("location")).toBe("http://localhost/administracion/inventario");
