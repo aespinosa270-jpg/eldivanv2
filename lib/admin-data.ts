@@ -81,6 +81,10 @@ export type NewsletterSubscriber = { id: string; email: string; name: string; co
 export type CampaignDraft = { id: string; name: string; kind: "novedades" | "promocion" | "carrito"; subject: string; preheader: string; body: string; status: "borrador" | "enviada"; createdAt: string; sentAt?: string; recipients?: number };
 export type AbandonedCart = { id: string; email: string; customer: string; items: { bookId: string; title: string; quantity: number; unitPrice: number }[]; total: number; updatedAt: string; status: "abierto" | "convertido" | "descartado"; reminderSentAt?: string };
 export type PasswordReset = { tokenHash: string; email: string; expiresAt: number };
+/** Cuenta de administración creada por invitación. La dueña (ADMIN_USERNAME/ADMIN_PASSWORD) no vive aquí. */
+export type AdminUser = { id: string; username: string; name: string; passwordHash: string; createdAt: string; invitedBy: string };
+/** Invitación de un solo uso: solo se guarda el hash del token que va en el enlace. */
+export type AdminInvite = { id: string; tokenHash: string; name: string; createdAt: string; expiresAt: number; invitedBy: string };
 /**
  * Ajustes de la integración con Mercado Libre. Viven aparte de la conexión para no perderse al desconectar.
  * itemOverrides: "excluir" = publicación solo de ML (no se importa ni se vincula); "incluir" = se importa aunque sea usada.
@@ -90,7 +94,7 @@ export type MlSettings = { itemOverrides: Record<string, "excluir" | "incluir">;
 export const defaultMlSettings = (): MlSettings => ({ itemOverrides: {}, pricing: { ...defaultMlPricing } });
 export type MlConnection = { userId: number; nickname: string; accessToken: string; refreshToken: string; expiresAt: number; connectedAt: string; lastOrderPollAt?: string };
 export type MarketplaceOrderInput = { orderId: string; status: string; createdAt: string; customer: string; total: number; shippingId?: string; packId?: string; items: { itemId: string; title: string; quantity: number; unitPrice: number }[] };
-type Store = { mercadolibre?: MlConnection; mlSettings?: MlSettings; reviews?: Review[]; testimonials?: Testimonial[]; books: Book[]; orders: AdminOrder[]; restockRequests: RestockRequest[]; coupons: RewardCoupon[]; promotionCoupons: PromotionCoupon[]; accounts: CustomerAccount[]; siteSettings: SiteSettings; posts: ContentPost[]; subscribers: NewsletterSubscriber[]; campaigns: CampaignDraft[]; carts: AbandonedCart[]; passwordResets: PasswordReset[] };
+type Store = { mercadolibre?: MlConnection; mlSettings?: MlSettings; reviews?: Review[]; testimonials?: Testimonial[]; books: Book[]; orders: AdminOrder[]; restockRequests: RestockRequest[]; coupons: RewardCoupon[]; promotionCoupons: PromotionCoupon[]; accounts: CustomerAccount[]; siteSettings: SiteSettings; posts: ContentPost[]; subscribers: NewsletterSubscriber[]; campaigns: CampaignDraft[]; carts: AbandonedCart[]; passwordResets: PasswordReset[]; adminUsers?: AdminUser[]; adminInvites?: AdminInvite[] };
 
 // Envío gratis desde $500 activo por defecto (decisión de la dueña, dic 2026); se puede apagar o cambiar en Promociones.
 export const defaultShippingSettings: ShippingSettings = { freeEnabled: true, freeThreshold: 500 };
@@ -368,6 +372,8 @@ function migrateStore(store: Store): Store {
   store.campaigns ||= [];
   store.carts ||= [];
   store.passwordResets ||= [];
+  store.adminUsers ||= [];
+  store.adminInvites ||= [];
   store.reviews ||= [];
   store.testimonials ||= [];
   store.books ||= [];
@@ -410,7 +416,7 @@ function customerRows(store: Store): AdminCustomer[] {
   }
   return rows.sort((a,b) => b.purchasedBooks - a.purchasedBooks);
 }
-export async function getAdminSnapshot() { const { mercadolibre: _tokens, ...store } = await readStore(); void _tokens; return { ...store, customers: customerRows(store as Store) }; }
+export async function getAdminSnapshot() { const { mercadolibre: _tokens, adminUsers: _users, adminInvites: _invites, ...store } = await readStore(); void _tokens; void _users; void _invites; return { ...store, customers: customerRows(store as Store) }; }
 
 /** Registra la solicitud. Devuelve needsConfirmation=false si ya estaba activo (no se le vuelve a escribir). */
 async function subscribeNewsletterImpl(email: string, name: string) {
@@ -744,6 +750,67 @@ export async function peekPasswordReset(token: string) {
   const hash = sha256(token);
   return (await readStore(MAIN)).passwordResets.some((item) => item.tokenHash === hash && item.expiresAt > Date.now());
 }
+
+// ---- Cuentas de administración por invitación ----
+const INVITE_DAYS = 7;
+export const ADMIN_USERNAME_RULE = /^[a-z0-9][a-z0-9._-]{2,31}$/;
+export class AdminAccessError extends Error {}
+export async function getAdminUser(id: string) { return (await readStore(MAIN)).adminUsers!.find((user) => user.id === id) || null; }
+export async function findAdminUserByUsername(username: string) {
+  const normalized = username.trim().toLowerCase();
+  return (await readStore(MAIN)).adminUsers!.find((user) => user.username === normalized) || null;
+}
+/** Lo que ve la dueña en el panel: nunca los hashes. */
+export async function listAdminAccess() {
+  const store = await readStore(MAIN); const now = Date.now();
+  return {
+    users: store.adminUsers!.map(({ id, username, name, createdAt, invitedBy }) => ({ id, username, name, createdAt, invitedBy })),
+    invites: store.adminInvites!.filter((invite) => invite.expiresAt > now).map(({ id, name, createdAt, expiresAt, invitedBy }) => ({ id, name, createdAt, expiresAt, invitedBy })),
+  };
+}
+async function createAdminInviteImpl(name: string, invitedBy: string, token: string) {
+  const clean = name.trim().replace(/\s+/g, " ").slice(0, 80);
+  if (!clean) throw new AdminAccessError("Escribe el nombre de la persona que vas a invitar.");
+  const store = await readStore(MAIN); const now = Date.now();
+  store.adminInvites = store.adminInvites!.filter((invite) => invite.expiresAt > now);
+  if (store.adminInvites.length >= 20) throw new AdminAccessError("Hay demasiadas invitaciones pendientes. Cancela alguna antes de crear otra.");
+  const invite: AdminInvite = { id: randomUUID(), tokenHash: sha256(token), name: clean, createdAt: new Date(now).toISOString(), expiresAt: now + INVITE_DAYS * 86400_000, invitedBy };
+  store.adminInvites.push(invite); await save(store);
+  return { id: invite.id, name: invite.name, expiresAt: invite.expiresAt };
+}
+export async function peekAdminInvite(token: string) {
+  const hash = sha256(token);
+  const invite = (await readStore(MAIN)).adminInvites!.find((item) => item.tokenHash === hash && item.expiresAt > Date.now());
+  return invite ? { name: invite.name, expiresAt: invite.expiresAt } : null;
+}
+/** Consume la invitación y crea la cuenta. `reserved` = nombres de usuario que no se pueden tomar (el de la dueña). */
+async function acceptAdminInviteImpl(token: string, input: { username: string; name: string; passwordHash: string }, reserved: string[] = []) {
+  const store = await readStore(MAIN); const hash = sha256(token); const now = Date.now();
+  const invite = store.adminInvites!.find((item) => item.tokenHash === hash && item.expiresAt > now);
+  if (!invite) throw new AdminAccessError("La invitación ya se usó, se canceló o venció. Pide una nueva.");
+  const username = input.username.trim().toLowerCase();
+  if (!ADMIN_USERNAME_RULE.test(username)) throw new AdminAccessError("El usuario debe tener de 3 a 32 caracteres: letras minúsculas, números, punto, guion o guion bajo.");
+  if (reserved.some((item) => item.trim().toLowerCase() === username) || store.adminUsers!.some((user) => user.username === username)) throw new AdminAccessError("Ese nombre de usuario ya está ocupado. Elige otro.");
+  const user: AdminUser = { id: randomUUID(), username, name: input.name.trim().replace(/\s+/g, " ").slice(0, 80) || invite.name, passwordHash: input.passwordHash, createdAt: new Date(now).toISOString(), invitedBy: invite.invitedBy };
+  store.adminUsers!.push(user);
+  store.adminInvites = store.adminInvites!.filter((item) => item.id !== invite.id && item.expiresAt > now);
+  await save(store); return user;
+}
+async function revokeAdminUserImpl(id: string) {
+  const store = await readStore(MAIN); const before = store.adminUsers!.length;
+  store.adminUsers = store.adminUsers!.filter((user) => user.id !== id);
+  if (store.adminUsers.length === before) throw new AdminAccessError("Esa cuenta ya no existe.");
+  await save(store);
+}
+async function cancelAdminInviteImpl(id: string) {
+  const store = await readStore(MAIN);
+  store.adminInvites = store.adminInvites!.filter((invite) => invite.id !== id);
+  await save(store);
+}
+export const createAdminInvite = writer(createAdminInviteImpl);
+export const acceptAdminInvite = writer(acceptAdminInviteImpl);
+export const revokeAdminUser = writer(revokeAdminUserImpl);
+export const cancelAdminInvite = writer(cancelAdminInviteImpl);
 
 // ---- Email automation. "Claim" operations mark work as done before it is sent so overlapping runs never send twice. ----
 async function claimAbandonedCartRemindersImpl(afterHours: number, maxDays = 7) {
