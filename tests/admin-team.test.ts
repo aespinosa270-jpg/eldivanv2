@@ -67,14 +67,28 @@ describe("admin accounts by invitation", () => {
     expect((await ctx.auth.getAdminIdentity())?.role).toBe("owner");
   });
 
-  it("invited admins cannot manage accounts, and revoking one ends their session immediately", async () => {
+  it("invited admins are master accounts: they manage access too, but cannot revoke themselves", async () => {
+    const ctx = await setup();
+    const { accepted } = await inviteAndAccept(ctx);
+    jar.set("eldivan_admin", cookieFrom(accepted));
+
+    const mine = await (await ctx.team.GET()).json();
+    expect(mine.me).toBe(mine.users[0].id);
+    const invited = await (await ctx.team.POST(json({ action: "invite", name: "Pedro" }))).json();
+    expect(invited.ok).toBe(true);
+    expect(invited.link).toMatch(/\/administracion\/invitacion\?token=/);
+    const self = await ctx.team.POST(json({ action: "revoke", id: mine.me }));
+    expect(self.status).toBe(400);
+    expect((await (await ctx.team.GET()).json()).users).toHaveLength(1);
+
+    jar.delete("eldivan_admin");
+    expect((await ctx.team.GET()).status).toBe(401);
+  });
+
+  it("revoking an account ends its session immediately", async () => {
     const ctx = await setup();
     const { accepted } = await inviteAndAccept(ctx);
     const lauraSession = cookieFrom(accepted);
-
-    jar.set("eldivan_admin", lauraSession);
-    expect((await ctx.team.GET()).status).toBe(403);
-    expect((await ctx.team.POST(json({ action: "invite", name: "Intruso" }))).status).toBe(403);
 
     await signInAsOwner(ctx);
     const list = await (await ctx.team.GET()).json();

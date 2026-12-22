@@ -10,8 +10,9 @@ const SESSION_AGE = 60 * 60 * 8;
 
 /**
  * Quién usa el panel.
- * - owner: la dueña, con ADMIN_USERNAME / ADMIN_PASSWORD de Vercel. Es la única que invita o quita cuentas.
- * - admin: una persona invitada desde el panel (Administradores). Usa el resto del panel igual que la dueña.
+ * - owner: la dueña, con ADMIN_USERNAME / ADMIN_PASSWORD de Vercel. No se puede quitar desde el panel.
+ * - admin: una persona invitada desde el panel (Administradores). Es cuenta maestra: controla y edita todo,
+ *   incluso invitar o quitar a otras cuentas (menos a sí misma y a la cuenta principal).
  */
 export type AdminIdentity = { role: "owner"; name: string; username: string } | { role: "admin"; id: string; name: string; username: string };
 
