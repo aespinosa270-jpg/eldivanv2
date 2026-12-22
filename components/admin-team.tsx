@@ -3,13 +3,13 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, Copy, UserPlus, X } from "lucide-react";
 
-type User = { id: string; username: string; name: string; createdAt: string };
+type User = { id: string; username: string; name: string; createdAt: string; invitedBy?: string };
 type Invite = { id: string; name: string; createdAt: string; expiresAt: number };
-type Access = { users: User[]; invites: Invite[] };
+type Access = { users: User[]; invites: Invite[]; me?: string | null };
 
 const date = (value: string | number) => new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeZone: "America/Mexico_City" }).format(new Date(value));
 
-/** Sección «Administradores»: solo la ve la cuenta principal. */
+/** Sección «Administradores»: la ven todas las cuentas; todas son maestras y pueden invitar o quitar accesos. */
 export default function AdminTeam() {
   const [access, setAccess] = useState<Access | null>(null);
   const [name, setName] = useState("");
@@ -34,7 +34,7 @@ export default function AdminTeam() {
       const response = await fetch("/api/admin/team", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const json = await response.json();
       if (!response.ok) throw new Error(json.error || "No se pudo guardar.");
-      setAccess({ users: json.users, invites: json.invites });
+      setAccess({ users: json.users, invites: json.invites, me: json.me });
       return json;
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo guardar."); return null; }
     finally { setBusy(false); }
@@ -55,7 +55,7 @@ export default function AdminTeam() {
   }
 
   return <>
-    <div className="admin-heading"><div><p className="admin-eyebrow">ACCESO AL PANEL</p><h1 className="editorial-serif">Administradores</h1><p className="admin-muted">Invita a otras personas a editar el catálogo y el resto de la tienda. Cada quien entra con su propio usuario y contraseña, y puedes quitarle el acceso cuando quieras.</p></div></div>
+    <div className="admin-heading"><div><p className="admin-eyebrow">ACCESO AL PANEL</p><h1 className="editorial-serif">Administradores</h1><p className="admin-muted">Todas las cuentas son maestras: controlan y editan toda la tienda, y también pueden invitar a otras personas o quitar accesos. Cada quien entra con su propio usuario y contraseña.</p></div></div>
     {error && <p className="admin-error" role="alert">{error}</p>}
 
     <section className="admin-panel" style={{ marginBottom: 18 }}>
@@ -75,9 +75,9 @@ export default function AdminTeam() {
     </section>
 
     <section className="admin-panel admin-table-panel" style={{ marginBottom: 18 }}>
-      <div className="admin-panel-title"><div><h2>Cuentas activas</h2><p>La cuenta principal (la de Vercel) no aparece aquí y no se puede quitar.</p></div></div>
-      <table className="admin-table"><thead><tr><th>PERSONA</th><th>USUARIO</th><th>DESDE</th><th/></tr></thead>
-        <tbody>{access?.users.map((user) => <tr key={user.id}><td><b>{user.name}</b></td><td>{user.username}</td><td>{date(user.createdAt)}</td><td className="admin-actions"><button disabled={busy} onClick={() => revoke(user)}>Quitar acceso</button></td></tr>)}</tbody></table>
+      <div className="admin-panel-title"><div><h2>Cuentas activas</h2><p>Todas tienen control total. La cuenta principal (la de Vercel) no aparece aquí y no se puede quitar; nadie puede quitarse el acceso a sí mismo.</p></div></div>
+      <table className="admin-table"><thead><tr><th>PERSONA</th><th>USUARIO</th><th>PERMISOS</th><th>DESDE</th><th/></tr></thead>
+        <tbody>{access?.users.map((user) => <tr key={user.id}><td><b>{user.name}</b>{user.id === access.me && <small> (tú)</small>}</td><td>{user.username}</td><td><span className="admin-pill green"><i/> Cuenta maestra</span></td><td>{date(user.createdAt)}</td><td className="admin-actions">{user.id === access.me ? <small className="admin-muted">Tu cuenta</small> : <button disabled={busy} onClick={() => revoke(user)}>Quitar acceso</button>}</td></tr>)}</tbody></table>
       {access && !access.users.length && <p className="admin-empty">Todavía no hay cuentas invitadas.</p>}
       {!access && !error && <p className="admin-empty">Cargando…</p>}
     </section>
