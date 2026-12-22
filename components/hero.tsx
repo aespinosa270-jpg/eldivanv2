@@ -17,9 +17,9 @@ const quickLinks = [
   { label: "Clínica con niños", href: catalogHref({ etapa: "Infancia" }) },
 ];
 
-export default function Hero({ settings, books }: { settings: SiteSettings["hero"]; books: Book[] }) {
+/** `available`: títulos que se pueden pedir hoy (con existencias o bajo pedido). */
+export default function Hero({ settings, books, available }: { settings: SiteSettings["hero"]; books: Book[]; available: number }) {
   const covers = books.slice(0, 3);
-  const available = books.filter((book) => book.stock > 0).length;
   return (
     <section aria-labelledby="hero-title" data-on-ink className="grain relative overflow-hidden bg-ink text-on-ink">
       {/* Luz ambiental y filete inferior */}
@@ -41,7 +41,7 @@ export default function Hero({ settings, books }: { settings: SiteSettings["hero
           {available > 0 && (
             <p className="mt-6 flex items-center gap-2 text-sm text-on-ink-muted">
               <span aria-hidden="true" className="size-2 rounded-full bg-[#7fcf9a] shadow-[0_0_0_4px_rgb(127_207_154/0.18)]" />
-              {available} {available === 1 ? "título disponible" : "títulos disponibles"} para envío a todo México
+              {available.toLocaleString("es-MX")} {available === 1 ? "título" : "títulos"} en catálogo con envío a todo México
             </p>
           )}
           <nav aria-label="Accesos rápidos" className="mt-10 border-t border-white/10 pt-6">

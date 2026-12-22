@@ -21,7 +21,7 @@ export default function BookCover({ title, author, src, sizes, preload = false, 
       {/* Lomo y brillo de papel: dan volumen de libro físico. */}
       <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(90deg,rgb(0_0_0/0.28)_0,rgb(255_255_255/0.22)_1.5%,rgb(0_0_0/0.10)_3.5%,transparent_9%),linear-gradient(115deg,rgb(255_255_255/0.14),transparent_38%)]" />
       {src ? (
-        <Image src={src} alt={`Portada de ${title}`} fill sizes={sizes} preload={preload} className="object-contain" />
+        <Image src={src} alt={`Portada de ${title}`} fill sizes={sizes} preload={preload} className="object-cover" />
       ) : (
         <div role="img" aria-label={`Portada de ${title}`} className={cn("absolute inset-0 flex flex-col justify-between p-[9%]", plain.text)}>
           <span aria-hidden="true" className="flex items-center gap-2"><span className={cn("block h-px w-8", plain.rule)} /><span className={cn("block size-1 rotate-45", plain.rule)} /></span>

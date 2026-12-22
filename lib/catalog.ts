@@ -89,11 +89,12 @@ export function queryCatalog(books: Book[], params: CatalogParams) {
       case "titulo": return byTitle(a, b);
       case "novedades": return Number(b.isNew) - Number(a.isNew) || byNewest(a, b) || byTitle(a, b);
       default:
-        // Relevancia: coincidencias en título/autor, luego disponibles, destacados y novedades.
+        // Relevancia: coincidencias en título/autor, luego disponibles, destacados, novedades y con portada.
         return (terms.length ? score(b, terms) - score(a, terms) : 0)
           || availabilityRank(b) - availabilityRank(a)
           || Number(Boolean(b.featured)) - Number(Boolean(a.featured))
           || Number(b.isNew) - Number(a.isNew)
+          || Number(Boolean(b.coverImage)) - Number(Boolean(a.coverImage))
           || byTitle(a, b);
     }
   });
