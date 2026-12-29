@@ -41,7 +41,7 @@ export default function PrivacyNoticePage() {
             "Compra y envío: nombre, correo, teléfono, dirección de entrega, libros, importes, estado del pago y del envío, y número de guía.",
             "Pago: lo procesa Mercado Pago. No recibimos ni guardamos los datos completos de tu tarjeta; solo el identificador y el estado del pago.",
             "Facturación, si la pides: RFC, nombre o razón social, régimen fiscal, código postal, uso del CFDI y correo.",
-            "Comunicación: mensajes que nos envías por el formulario de contacto o WhatsApp, avisos de reposición que solicitas, suscripción al boletín y reseñas que escribes.",
+            "Comunicación: mensajes que nos envías por el formulario de contacto o WhatsApp, avisos de reposición que solicitas, suscripción al boletín, y reseñas, comentarios y votos de utilidad que haces.",
             "Carrito: si escribes tu correo para pagar y no terminas la compra, guardamos ese carrito para poder recordártelo.",
             "Datos técnicos: cookies de sesión, el carrito guardado en tu navegador y, de forma temporal, la dirección IP para prevenir abusos (por ejemplo, demasiados intentos de inicio de sesión).",
           ],
@@ -58,7 +58,7 @@ export default function PrivacyNoticePage() {
               <ul className="grid list-disc gap-1.5 pl-5">
                 <li><strong>Boletín:</strong> novedades y promociones, solo si te suscribes y confirmas desde el correo que te enviamos. Cada envío trae un enlace para darte de baja.</li>
                 <li><strong>Recordatorio de carrito:</strong> un correo si dejaste una compra sin terminar. Puedes pedir que no te lo enviemos.</li>
-                <li><strong>Reseñas:</strong> si escribes una, la publicamos con tu nombre y la inicial de tu apellido, nunca con tu correo.</li>
+                <li><strong>Reseñas y comentarios:</strong> si escribes uno, lo publicamos con tu nombre y la inicial de tu apellido, nunca con tu correo.</li>
               </ul>
               <p>Para oponerte a cualquiera de ellas, {write}.</p>
             </>

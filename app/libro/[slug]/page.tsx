@@ -1,14 +1,16 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import BookGallery from "@/components/book-gallery";
 import BookPurchase from "@/components/book-purchase";
 import ProductCard from "@/components/product-card";
+import Stars from "@/components/reviews/stars";
 import BookReviews from "@/components/reviews/book-reviews";
 import StoreShell from "@/components/store-shell";
 import TrustStrip from "@/components/trust-strip";
 import { Badge } from "@/components/ui/badge";
-import { getApprovedReviews, getCatalogBooks, getReviewableBooks } from "@/lib/admin-data";
+import { getApprovedReviews, getReviewerState, getStorefrontBooks } from "@/lib/admin-data";
 import { getSignedInCustomer } from "@/lib/customer-auth";
 import { ratingSummary } from "@/lib/reviews";
 import { relatedBooks } from "@/lib/catalog";
@@ -17,22 +19,25 @@ import { siteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
+// Los metadatos y la página usan el mismo catálogo: una sola lectura por visita.
+const loadBooks = cache(getStorefrontBooks);
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const book = (await getCatalogBooks()).find((item) => item.slug === slug);
+  const book = (await loadBooks()).find((item) => item.slug === slug);
   if (!book) return {};
   return { title: book.title, description: book.description.slice(0, 160), alternates: { canonical: `/libro/${book.slug}` }, openGraph: { title: book.title, description: book.description.slice(0, 160), images: [book.coverImage || "/opengraph-image"] } };
 }
 
 export default async function BookPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const books = await getCatalogBooks();
+  const books = await loadBooks();
   const book = books.find((item) => item.slug === slug);
   if (!book) notFound();
   const related = relatedBooks(book, books);
-  const [reviews, customer] = await Promise.all([getApprovedReviews(book.id), getSignedInCustomer()]);
-  const reviewable = customer ? (await getReviewableBooks(customer.email)).find((entry) => entry.bookId === book.id) : undefined;
-  const viewer = !customer ? { state: "anonimo" as const } : reviewable ? { state: "puede" as const, review: reviewable.review } : { state: "sin-compra" as const };
+  const customer = await getSignedInCustomer();
+  const [reviews, reviewer] = await Promise.all([getApprovedReviews(book.id, customer?.email), customer ? getReviewerState(customer.email, book.id) : null]);
+  const viewer = reviewer ? { signedIn: true as const, ...reviewer } : { signedIn: false as const };
   const rating = ratingSummary(reviews);
   const primaryTopic = book.theoreticalOrientations[0]
     ? { label: book.theoreticalOrientations[0], href: catalogHref({ corriente: book.theoreticalOrientations[0] }) }
@@ -90,6 +95,9 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
                 {book.author && <Link href={catalogHref({ autor: book.author })} className="inline-flex min-h-11 items-center text-ink underline-offset-2 hover:underline">{book.author}</Link>}
                 {book.author && (book.publisher || book.year > 0) && <span aria-hidden="true"> · </span>}{[book.publisher, book.year || null].filter(Boolean).join(", ")}
               </p>
+              <a href="#resenas" className="inline-flex min-h-11 w-fit items-center gap-2 text-[0.9375rem] text-accent underline-offset-2 hover:underline">
+                {rating ? <><Stars value={rating.average} size={18} /><span className="font-semibold text-ink">{rating.average.toLocaleString("es-MX")}</span>{rating.count} {rating.count === 1 ? "reseña" : "reseñas"}</> : "Escribe la primera reseña"}
+              </a>
             </header>
 
             <div className="rounded-card border border-line bg-surface p-5 shadow-lift sm:p-7">
@@ -116,7 +124,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
               </dl>
             </section>
 
-            <BookReviews bookId={book.id} reviews={reviews} viewer={viewer} />
+            <BookReviews bookId={book.id} slug={book.slug} reviews={reviews} viewer={viewer} />
 
             {tags.length > 0 && (
               <section aria-labelledby="temas">

@@ -82,8 +82,8 @@ export default function TermsPage() {
           ],
         },
         {
-          title: "Reseñas",
-          paragraphs: ["Solo pueden reseñar un libro quienes lo compraron y recibieron en la tienda. Revisamos cada reseña antes de publicarla y no publicamos las que contengan insultos, datos personales, publicidad o contenido ajeno al libro. Al enviarla nos autorizas a mostrarla en la ficha con tu nombre y la inicial de tu apellido."],
+          title: "Reseñas y comentarios",
+          paragraphs: ["Para calificar, reseñar o comentar necesitas una cuenta. Las reseñas con la etiqueta «Compra verificada» son de personas que compraron y recibieron el libro en la tienda; las demás son de personas con cuenta cuya compra no hemos comprobado. Revisamos cada reseña y cada comentario antes de publicarlos y no publicamos los que contengan insultos, datos personales, publicidad o contenido ajeno al libro. Al enviarlos nos autorizas a mostrarlos en la ficha con tu nombre y la inicial de tu apellido."],
         },
         {
           title: "Uso del sitio",

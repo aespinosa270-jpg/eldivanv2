@@ -23,7 +23,7 @@ const messages: Record<string, { text: string; tone: "error" | "ok" }> = {
   enviado: { text: "Si el correo está registrado, recibirás un enlace para restablecer tu contraseña.", tone: "ok" },
 };
 
-export default function CustomerAccountPanel({ account, error, startInRegister = false, onlinePayment }: { account: Account | null; error?: string; startInRegister?: boolean; onlinePayment: boolean }) {
+export default function CustomerAccountPanel({ account, error, startInRegister = false, onlinePayment, back }: { account: Account | null; error?: string; startInRegister?: boolean; onlinePayment: boolean; /** Ficha a la que se regresa después de entrar. */ back?: string }) {
   const [register, setRegister] = useState(startInRegister);
   const cart = useCart();
   const message = error ? messages[error] : undefined;
@@ -102,9 +102,11 @@ export default function CustomerAccountPanel({ account, error, startInRegister =
         <h1 className="mt-1 text-title">{register ? "Crea tu cuenta" : "Inicia sesión"}</h1>
         <p className="mt-2 text-text">{register ? "Con tu cuenta compras más rápido, sigues tus envíos, descargas tus facturas y acumulas cupones." : "Consulta tus pedidos, sigue tus envíos y descarga tus facturas."}</p>
       </div>
+      {back && <p className="rounded-control bg-paper-2 p-3 text-sm text-text">Después de entrar volverás al libro para calificar, reseñar o comentar.</p>}
       {cart.count > 0 && <p className="rounded-control bg-paper-2 p-3 text-sm text-text">Tienes {cart.count} {cart.count === 1 ? "libro" : "libros"} en tu carrito. Después de entrar podrás terminar tu compra.</p>}
       {message && <p role={message.tone === "error" ? "alert" : "status"} className={message.tone === "error" ? "rounded-control bg-danger-soft p-3 text-sm font-medium text-danger" : "rounded-control bg-success-soft p-3 text-sm font-medium text-success"}>{message.text}</p>}
       <form key={register ? "registro" : "acceso"} action={register ? "/api/account/register" : "/api/account/login"} method="post" className="grid gap-4 rounded-card border border-line bg-surface p-5 sm:p-6">
+        {back && <input type="hidden" name="volver" value={back} />}
         {register && <Input label="Nombre completo" name="name" required minLength={2} maxLength={100} autoComplete="name" />}
         <Input label="Correo electrónico" name="email" type="email" required maxLength={254} autoComplete="email" inputMode="email" />
         <Input label="Contraseña" name="password" type="password" required minLength={register ? 12 : 1} maxLength={200} autoComplete={register ? "new-password" : "current-password"} hint={register ? "Usa al menos 12 caracteres. Una frase corta es fácil de recordar." : undefined} />

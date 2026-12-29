@@ -7,8 +7,8 @@ import { REVIEW_LIMITS } from "@/lib/reviews";
 
 const words = ["", "No me gustó", "Regular", "Bueno", "Muy bueno", "Excelente"];
 
-/** Formulario de reseña para quien compró el libro. Se publica después de que la tienda la revisa. */
-export default function ReviewForm({ bookId, initial }: { bookId: string; initial?: { rating: number; title?: string; body: string } }) {
+/** Formulario de reseña para quien tiene cuenta. Se publica después de que la tienda la revisa. */
+export default function ReviewForm({ bookId, verified, initial }: { bookId: string; verified: boolean; initial?: { rating: number; title?: string; body: string } }) {
   const [rating, setRating] = useState(initial?.rating || 0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -51,7 +51,7 @@ export default function ReviewForm({ bookId, initial }: { bookId: string; initia
       <Textarea label="Tu opinión" name="body" required minLength={REVIEW_LIMITS.minBody} maxLength={REVIEW_LIMITS.body} rows={5} defaultValue={initial?.body} hint="¿Para quién lo recomendarías? ¿Qué te aportó?" />
       {error && <p role="alert" className="rounded-control bg-danger-soft p-3 text-sm text-danger">{error}</p>}
       <div><Button type="submit" disabled={busy}>{busy ? "Enviando…" : initial ? "Actualizar reseña" : "Enviar reseña"}</Button></div>
-      <p className="text-xs text-muted">Se publica con tu nombre y la inicial de tu apellido. Revisamos cada reseña antes de publicarla.</p>
+      <p className="text-xs text-muted">{verified ? "Compraste este libro: tu reseña llevará la etiqueta «Compra verificada». " : ""}Se publica con tu nombre y la inicial de tu apellido. Revisamos cada reseña antes de publicarla.</p>
     </form>
   );
 }

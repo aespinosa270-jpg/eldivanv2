@@ -27,7 +27,7 @@ const orientations: TheoreticalOrientation[] = ["Freud y tradición freudiana", 
 export default function AdminDashboard({ viewer = { name: "Administración", owner: true }, initialBooks, initialOrders, initialCustomers, restockRequests, initialCoupons, promotionCoupons, siteSettings, posts, initialSubscribers, initialCampaigns, initialCarts, mlFlag, newIsbn, reviews = [], testimonials = [] }: { viewer?: { name: string; username?: string; owner: boolean }; reviews?: Review[]; testimonials?: Testimonial[]; mlFlag?: string; newIsbn?: string; initialBooks: Book[]; initialOrders: AdminOrder[]; initialCustomers: AdminCustomer[]; restockRequests: RestockRequest[]; initialCoupons: RewardCoupon[]; promotionCoupons: PromotionCoupon[]; siteSettings: SiteSettings; posts: ContentPost[]; initialSubscribers: NewsletterSubscriber[]; initialCampaigns: CampaignDraft[]; initialCarts: AbandonedCart[] }) {
   const [books, setBooks] = useState(initialBooks);
   const [orders, setOrders] = useState(initialOrders);
-  const pendingReviews = reviews.filter((review) => review.status === "pendiente").length;
+  const pendingReviews = reviews.reduce((sum, review) => sum + Number(review.status === "pendiente") + (review.comments || []).filter((comment) => comment.status === "pendiente").length, 0);
   const [section, setSection] = useState<Section>(mlFlag ? "Mercado Libre" : newIsbn ? "Catálogo" : "Resumen");
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string | null>(initialOrders[0]?.id || null);

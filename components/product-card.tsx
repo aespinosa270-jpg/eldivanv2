@@ -1,6 +1,7 @@
 import Link from "next/link";
 import AddToCartButton from "@/components/add-to-cart-button";
 import BookCover from "@/components/book-cover";
+import Stars from "@/components/reviews/stars";
 import RestockForm from "@/components/restock-form";
 import { Badge } from "@/components/ui/badge";
 import { Price } from "@/components/ui/price";
@@ -25,6 +26,7 @@ export default function ProductCard({ book, preload = false, headingLevel = 3 }:
           <Link href={href} className="line-clamp-2 transition-colors after:absolute after:inset-x-0 after:top-0 after:h-[calc(100%-6.5rem)] hover:text-accent">{book.title}</Link>
         </Heading>
         <p className="mt-1 line-clamp-1 text-sm text-muted">{book.author}</p>
+        {book.rating && <p className="mt-1.5 flex items-center gap-1.5 text-sm text-muted"><Stars value={book.rating.average} size={14} /><span aria-hidden="true">({book.rating.count})</span><span className="sr-only">{book.rating.count} {book.rating.count === 1 ? "reseña" : "reseñas"}</span></p>}
         <div className="relative z-10 mt-auto grid gap-2.5 pt-3.5">
           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <Price amount={book.price} className="text-base" />

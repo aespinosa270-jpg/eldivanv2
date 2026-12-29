@@ -11,7 +11,7 @@ import { isbnCandidates, normalizeIsbn } from "@/lib/isbn";
 import { planImport, type ImportFields, type ImportRow } from "@/lib/csv-import";
 import { defaultMlPricing, sitePriceFromMl, validDiscount, type MlPricingRule } from "@/lib/ml-pricing";
 import { isNovelty, noveltyUntil } from "@/lib/novelty";
-import { publicName, REVIEW_LIMITS, type PublicReview, type Review, type ReviewStatus, type Testimonial } from "@/lib/reviews";
+import { publicName, ratingSummary, REVIEW_LIMITS, type PublicReview, type Review, type ReviewComment, type ReviewStatus, type Testimonial } from "@/lib/reviews";
 import type { Congress, CongressDetail, CongressLine, CongressSummary, InventoryBatchInput, InventoryBatchLine, InventoryBatchResult, InventoryBook, InventoryKind, InventoryLineError, InventoryMove } from "@/lib/inventory";
 
 export type OrderStatus = "Pendiente" | "Procesando" | "Enviado" | "Entregado" | "Cancelado";
@@ -463,6 +463,16 @@ export async function recordCustomerCart(items: { bookId: string; quantity: numb
 export async function getBooksByIds(ids: string[]) { return ids.length ? (await readStore({ books: { ids } })).books : []; }
 /** Catálogo con la marca de novedad ya vencida apagada (lo que ve la tienda y el editor). */
 export async function getCatalogBooks() { const now = Date.now(); return (await readStore({ books: "all" })).books.map((book) => (book.isNew && !isNovelty(book, now) ? { ...book, isNew: false } : book)); }
+/** Catálogo para la tienda: igual que getCatalogBooks, más la calificación de las reseñas aprobadas (misma lectura). */
+export async function getStorefrontBooks(): Promise<Book[]> {
+  const now = Date.now(); const store = await readStore({ books: "all" });
+  const byBook = new Map<string, Review[]>();
+  for (const review of store.reviews || []) if (review.status === "aprobada") byBook.set(review.bookId, [...(byBook.get(review.bookId) || []), review]);
+  return store.books.map((book) => {
+    const rating = ratingSummary(byBook.get(book.id) || []);
+    return { ...book, isNew: book.isNew && isNovelty(book, now), ...(rating ? { rating } : {}) };
+  });
+}
 export async function getSiteSettings() { return (await readStore(MAIN)).siteSettings; }
 export async function getPublishedPosts() { return (await readStore(MAIN)).posts.filter((post) => post.status === "publicado").sort((a,b) => b.updatedAt.localeCompare(a.updatedAt)); }
 async function saveSiteSettingsImpl(settings: SiteSettings) { const store = await readStore(MAIN); store.siteSettings = settings; await save(store); return store.siteSettings; }
@@ -1086,7 +1096,7 @@ export async function deleteBooks(ids: string[]) {
   }
   return { deleted, kept };
 }
-// ---- Reseñas de compradores verificados y testimonios ----
+// ---- Reseñas, comentarios y testimonios ----
 /** Pedidos que cuentan como compra verificada: pagados, no cancelados y ya enviados o entregados. */
 const verifiedPurchase = (order: AdminOrder) => order.paymentStatus === "Pagado" && order.status !== "Cancelado" && (order.status === "Enviado" || order.status === "Entregado");
 
@@ -1100,18 +1110,27 @@ export async function getReviewableBooks(email: string) {
   return [...bought.values()].map((entry) => ({ ...entry, review: mine.find((review) => review.bookId === entry.bookId) || null }));
 }
 
-/** Guarda la reseña como pendiente de moderación. Solo si la cuenta compró el libro; una reseña por libro y cuenta. */
+/** Lo que la ficha necesita saber de quien la visita: su reseña de este libro y si su compra está verificada. */
+export async function getReviewerState(email: string, bookId: string) {
+  const normalized = email.trim().toLowerCase();
+  const store = await readStore({ orders: { emails: [normalized] } });
+  return {
+    verified: store.orders.some((order) => order.email.toLowerCase() === normalized && verifiedPurchase(order) && order.items.some((item) => item.bookId === bookId)),
+    review: (store.reviews || []).find((review) => review.email === normalized && review.bookId === bookId) || null,
+  };
+}
+
+/** Guarda la reseña como pendiente de moderación. Una por libro y cuenta; si la cuenta compró el libro, queda como compra verificada. */
 async function submitReviewImpl(input: { email: string; name: string; bookId: string; rating: number; title?: string; body: string }) {
   const email = input.email.trim().toLowerCase();
   const store = await readStore({ orders: { emails: [email] }, books: { ids: [input.bookId] } });
   const order = store.orders.find((item) => item.email.toLowerCase() === email && verifiedPurchase(item) && item.items.some((line) => line.bookId === input.bookId));
-  if (!order) throw new Error("Solo pueden opinar quienes compraron este libro en la tienda y ya lo recibieron.");
   if (!store.books.some((book) => book.id === input.bookId)) throw new Error("Ese libro ya no está en el catálogo.");
   store.reviews ||= [];
   const existing = store.reviews.find((review) => review.email === email && review.bookId === input.bookId);
   const now = new Date().toISOString();
   if (existing?.status === "aprobada") throw new Error("Ya publicaste tu reseña de este libro. Gracias.");
-  const review: Review = { id: existing?.id || randomUUID(), bookId: input.bookId, orderId: order.id, email, displayName: publicName(input.name), rating: input.rating, ...(input.title ? { title: input.title } : {}), body: input.body, status: "pendiente", createdAt: existing?.createdAt || now, ...(existing ? { updatedAt: now } : {}) };
+  const review: Review = { id: existing?.id || randomUUID(), bookId: input.bookId, ...(order ? { orderId: order.id } : {}), email, displayName: publicName(input.name), rating: input.rating, ...(input.title ? { title: input.title } : {}), body: input.body, status: "pendiente", createdAt: existing?.createdAt || now, ...(existing ? { updatedAt: now } : {}) };
   if (existing) store.reviews[store.reviews.indexOf(existing)] = review; else store.reviews.unshift(review);
   await save(store);
   return review;
@@ -1129,10 +1148,47 @@ async function deleteReviewImpl(id: string) {
   if (store.reviews.length === before) throw new Error("No encontramos esa reseña.");
   await save(store);
 }
-const toPublic = (review: Review): PublicReview => ({ id: review.id, displayName: review.displayName, rating: review.rating, ...(review.title ? { title: review.title } : {}), body: review.body, createdAt: review.createdAt, ...(review.reply ? { reply: review.reply } : {}) });
-/** Reseñas aprobadas de un libro, sin datos privados. */
-export async function getApprovedReviews(bookId: string) {
-  return ((await readStore(MAIN)).reviews || []).filter((review) => review.bookId === bookId && review.status === "aprobada").sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(toPublic);
+const publishedReview = (store: Store, id: string) => {
+  const review = (store.reviews || []).find((item) => item.id === id && item.status === "aprobada");
+  if (!review) throw new Error("Esa reseña ya no está publicada.");
+  return review;
+};
+/** Marca o desmarca una reseña como útil: un voto por cuenta y nadie vota la suya. Devuelve el total. */
+async function setReviewHelpfulImpl(email: string, reviewId: string, helpful: boolean) {
+  const store = await readStore(MAIN); const review = publishedReview(store, reviewId);
+  const normalized = email.trim().toLowerCase(); const voter = sha256(normalized);
+  if (review.email === normalized) throw new Error("No puedes votar tu propia reseña.");
+  const others = (review.helpful || []).filter((item) => item !== voter);
+  review.helpful = helpful ? [...others, voter] : others;
+  await save(store); return review.helpful.length;
+}
+/** Comentario en una reseña publicada; queda pendiente de moderación. */
+async function addReviewCommentImpl(input: { email: string; name: string; reviewId: string; body: string }) {
+  const store = await readStore(MAIN); const review = publishedReview(store, input.reviewId);
+  const email = input.email.trim().toLowerCase(); review.comments ||= [];
+  if (review.comments.filter((item) => item.email === email && item.status === "pendiente").length >= 3) throw new Error("Ya tienes comentarios en revisión en esta reseña. Espera a que los publiquemos.");
+  const comment: ReviewComment = { id: randomUUID(), email, displayName: publicName(input.name), body: input.body, status: "pendiente", createdAt: new Date().toISOString() };
+  review.comments.push(comment); await save(store);
+  return { comment, bookId: review.bookId };
+}
+/** Publica, rechaza o borra (status = null) un comentario. Devuelve la reseña completa. */
+async function moderateReviewCommentImpl(reviewId: string, commentId: string, status: ReviewStatus | null) {
+  const store = await readStore(MAIN); const review = (store.reviews || []).find((item) => item.id === reviewId);
+  const comment = review?.comments?.find((item) => item.id === commentId);
+  if (!review || !comment) throw new Error("No encontramos ese comentario.");
+  if (status) comment.status = status; else review.comments = review.comments!.filter((item) => item !== comment);
+  await save(store); return review;
+}
+const toPublic = (review: Review, viewer: string): PublicReview => ({
+  id: review.id, displayName: review.displayName, rating: review.rating, ...(review.title ? { title: review.title } : {}), body: review.body, createdAt: review.createdAt, ...(review.reply ? { reply: review.reply } : {}),
+  verified: Boolean(review.orderId), helpful: review.helpful?.length || 0,
+  comments: (review.comments || []).filter((item) => item.status === "aprobada").map(({ id, displayName, body, createdAt }) => ({ id, displayName, body, createdAt })),
+  mine: Boolean(viewer) && review.email === viewer, voted: Boolean(viewer) && Boolean(review.helpful?.includes(sha256(viewer))),
+});
+/** Reseñas aprobadas de un libro, sin datos privados. `viewerEmail` solo sirve para marcar cuáles son suyas o ya votó. */
+export async function getApprovedReviews(bookId: string, viewerEmail = "") {
+  const viewer = viewerEmail.trim().toLowerCase();
+  return ((await readStore(MAIN)).reviews || []).filter((review) => review.bookId === bookId && review.status === "aprobada").sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((review) => toPublic(review, viewer));
 }
 
 async function saveTestimonialImpl(input: { id?: string; quote: string; author: string; role?: string; visible: boolean }) {
@@ -1257,6 +1313,9 @@ export async function purgeRateLimits() {
 export const submitReview = writer(submitReviewImpl);
 export const moderateReview = writer(moderateReviewImpl);
 export const deleteReview = writer(deleteReviewImpl);
+export const setReviewHelpful = writer(setReviewHelpfulImpl);
+export const addReviewComment = writer(addReviewCommentImpl);
+export const moderateReviewComment = writer(moderateReviewCommentImpl);
 export const saveTestimonial = writer(saveTestimonialImpl);
 export const deleteTestimonial = writer(deleteTestimonialImpl);
 export const saveMlConnection = writer(saveMlConnectionImpl);

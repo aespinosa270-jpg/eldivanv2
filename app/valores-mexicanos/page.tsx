@@ -4,7 +4,7 @@ import ProductCard from "@/components/product-card";
 import StoreShell from "@/components/store-shell";
 import { ButtonLink, buttonClass } from "@/components/ui/button";
 import { valoresMexicanos as content } from "@/content/valores-mexicanos";
-import { getCatalogBooks } from "@/lib/admin-data";
+import { getStorefrontBooks } from "@/lib/admin-data";
 import { PAGE_SIZE, queryCatalog, readCatalogParams } from "@/lib/catalog";
 import { catalogHref } from "@/lib/catalog-links";
 
@@ -20,7 +20,7 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 /** Colección «Valores mexicanos»: encabezado propio y los libros marcados, con las mismas tarjetas del catálogo. */
 export default async function ValoresMexicanosPage({ searchParams }: Props) {
   const { pagina } = readCatalogParams(await searchParams);
-  const result = queryCatalog(await getCatalogBooks(), { mexicanos: "1", pagina });
+  const result = queryCatalog(await getStorefrontBooks(), { mexicanos: "1", pagina });
   const shown = result.items.length;
   return (
     <StoreShell>

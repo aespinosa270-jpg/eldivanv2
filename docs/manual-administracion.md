@@ -30,7 +30,7 @@ Para el día a día de la tienda. Se entra en **eldivan-mundopsicoanalitico.com.
 | **Promociones** | Cupones de promoción (descuento, vigencia y límite de usos), **envío gratis** (desde $500; aquí se cambia el monto), banner de la portada con plantillas listas y textos de la portada. |
 | **Contenido** | Noticias y entradas del blog. |
 | **Reposición** | Personas que pidieron aviso de un libro agotado. Al subir las existencias, el aviso sale solo. |
-| **Reseñas** | Publicar, rechazar o responder reseñas de compradores verificados. Testimonios de la portada. |
+| **Reseñas** | Publicar, rechazar o responder reseñas y comentarios de personas con cuenta. Testimonios de la portada. |
 | **Correos** | Suscriptores del boletín (solo cuentan los confirmados), campañas y carritos abandonados. |
 | **Mercado Libre** | Conexión, importación del catálogo y regla de precio ([guía](mercadolibre.md)). |
 | **Diagnóstico** | **¿Lista para vender?**, estado de cada integración, correo de prueba y bitácora. |
