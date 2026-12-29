@@ -3,12 +3,12 @@
 import { useState } from "react";
 import { Check, Eye, EyeOff, Plus, Save, Trash2, X } from "lucide-react";
 import type { Book } from "@/lib/types";
-import { REVIEW_LIMITS, type Review, type ReviewStatus, type Testimonial } from "@/lib/reviews";
+import { REVIEW_LIMITS, type Review, type ReviewComment, type ReviewStatus, type Testimonial } from "@/lib/reviews";
 
-const tabs: { key: ReviewStatus | "testimonios"; label: string }[] = [{ key: "pendiente", label: "Por revisar" }, { key: "aprobada", label: "Publicadas" }, { key: "rechazada", label: "Rechazadas" }, { key: "testimonios", label: "Testimonios" }];
+const tabs: { key: ReviewStatus | "comentarios" | "testimonios"; label: string }[] = [{ key: "pendiente", label: "Por revisar" }, { key: "aprobada", label: "Publicadas" }, { key: "rechazada", label: "Rechazadas" }, { key: "comentarios", label: "Comentarios" }, { key: "testimonios", label: "Testimonios" }];
 const stars = (n: number) => "★".repeat(n) + "☆".repeat(5 - n);
 
-/** Moderación de reseñas de compradores verificados y edición de testimonios. */
+/** Moderación de reseñas y comentarios, y edición de testimonios. */
 export default function AdminReviews({ initialReviews, initialTestimonials, books }: { initialReviews: Review[]; initialTestimonials: Testimonial[]; books: Book[] }) {
   const [reviews, setReviews] = useState(initialReviews);
   const [testimonials, setTestimonials] = useState(initialTestimonials);
@@ -39,6 +39,13 @@ export default function AdminReviews({ initialReviews, initialTestimonials, book
     if (!confirm("¿Borrar esta reseña definitivamente?")) return;
     if (await post("/api/admin/reviews", { id: review.id, action: "delete" }, review.id)) setReviews((current) => current.filter((item) => item.id !== review.id));
   }
+  async function moderateComment(review: Review, comment: ReviewComment, change: { status: ReviewStatus } | { action: "delete" }) {
+    if ("action" in change && !confirm("¿Borrar este comentario definitivamente?")) return;
+    const data = await post("/api/admin/reviews", { id: review.id, commentId: comment.id, ...change }, comment.id);
+    if (!data) return;
+    setReviews((current) => current.map((item) => (item.id === review.id ? data.review : item)));
+    setMessage("action" in change ? "Comentario borrado." : change.status === "aprobada" ? "Comentario publicado." : "Comentario rechazado: no se publica.");
+  }
   async function saveTestimonial(event: React.FormEvent) {
     event.preventDefault(); if (!draft) return;
     const data = await post("/api/admin/testimonials", draft, "testimonial");
@@ -51,15 +58,18 @@ export default function AdminReviews({ initialReviews, initialTestimonials, book
     if (await post("/api/admin/testimonials", { id: item.id, action: "delete" }, item.id)) setTestimonials((current) => current.filter((entry) => entry.id !== item.id));
   }
 
-  const shown = tab === "testimonios" ? [] : reviews.filter((review) => review.status === tab);
+  // Primero los comentarios por revisar; después, los más recientes.
+  const comments = reviews.flatMap((review) => (review.comments || []).map((comment) => ({ review, comment })))
+    .sort((a, b) => Number(b.comment.status === "pendiente") - Number(a.comment.status === "pendiente") || b.comment.createdAt.localeCompare(a.comment.createdAt));
+  const shown = tab === "testimonios" || tab === "comentarios" ? [] : reviews.filter((review) => review.status === tab);
   return <>
-    <div className="admin-heading"><div><p className="admin-eyebrow">CONFIANZA</p><h1 className="editorial-serif">Reseñas y testimonios</h1><p className="admin-muted">Solo pueden opinar quienes compraron el libro y ya lo recibieron. Nada se publica sin tu aprobación.</p></div></div>
+    <div className="admin-heading"><div><p className="admin-eyebrow">CONFIANZA</p><h1 className="editorial-serif">Reseñas y testimonios</h1><p className="admin-muted">Pueden opinar y comentar las personas con cuenta. Si compraron el libro, su reseña lleva «Compra verificada». Nada se publica sin tu aprobación.</p></div></div>
     {message && <p className="admin-notice" role="status">{message}</p>}{error && <p className="admin-error" role="alert">{error}</p>}
-    <div className="admin-tabs" role="tablist">{tabs.map((item) => <button key={item.key} role="tab" aria-selected={tab === item.key} className={tab === item.key ? "active" : ""} onClick={() => setTab(item.key)}>{item.label} ({item.key === "testimonios" ? testimonials.length : reviews.filter((review) => review.status === item.key).length})</button>)}</div>
+    <div className="admin-tabs" role="tablist">{tabs.map((item) => <button key={item.key} role="tab" aria-selected={tab === item.key} className={tab === item.key ? "active" : ""} onClick={() => setTab(item.key)}>{item.label} ({item.key === "testimonios" ? testimonials.length : item.key === "comentarios" ? comments.filter(({ comment }) => comment.status === "pendiente").length : reviews.filter((review) => review.status === item.key).length})</button>)}</div>
 
-    {tab !== "testimonios" && (shown.length ? <div style={{ display: "grid", gap: 12 }}>{shown.map((review) => <section key={review.id} className="admin-panel" style={{ padding: "16px 20px" }}>
+    {tab !== "testimonios" && tab !== "comentarios" && (shown.length ? <div style={{ display: "grid", gap: 12 }}>{shown.map((review) => <section key={review.id} className="admin-panel" style={{ padding: "16px 20px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-        <div><b style={{ color: "#c9a96a", letterSpacing: 2 }} aria-label={`${review.rating} de 5`}>{stars(review.rating)}</b> <b>{review.title}</b><p className="admin-muted" style={{ margin: "4px 0 0" }}>{title(review.bookId)} · {review.displayName} ({review.email}) · pedido {review.orderId} · {new Date(review.updatedAt || review.createdAt).toLocaleDateString("es-MX")}</p></div>
+        <div><b style={{ color: "#c9a96a", letterSpacing: 2 }} aria-label={`${review.rating} de 5`}>{stars(review.rating)}</b> <b>{review.title}</b><p className="admin-muted" style={{ margin: "4px 0 0" }}>{title(review.bookId)} · {review.displayName} ({review.email}) · {review.orderId ? `compra verificada, pedido ${review.orderId}` : "sin compra comprobada"} · {new Date(review.updatedAt || review.createdAt).toLocaleDateString("es-MX")}</p></div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "flex-start" }}>
           {review.status !== "aprobada" && <button className="admin-primary" disabled={!!busy} onClick={() => moderate(review, { status: "aprobada" })}><Check size={15}/> Publicar</button>}
           {review.status !== "rechazada" && <button className="admin-secondary" disabled={!!busy} onClick={() => moderate(review, { status: "rechazada" })}><X size={15}/> Rechazar</button>}
@@ -74,6 +84,18 @@ export default function AdminReviews({ initialReviews, initialTestimonials, book
         <div><button className="admin-primary" disabled={!!busy}><Save size={15}/> Guardar respuesta</button></div>
       </form>}
     </section>)}</div> : <p className="admin-empty">{tab === "pendiente" ? "No hay reseñas por revisar." : "No hay reseñas aquí."}</p>)}
+
+    {tab === "comentarios" && (comments.length ? <div style={{ display: "grid", gap: 12 }}>{comments.map(({ review, comment }) => <section key={comment.id} className="admin-panel" style={{ padding: "16px 20px" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+        <div><b>{comment.displayName}</b> <span className={`admin-pill ${comment.status === "aprobada" ? "green" : comment.status === "pendiente" ? "amber" : "gray"}`}><i/> {comment.status === "aprobada" ? "Publicado" : comment.status === "pendiente" ? "Por revisar" : "Rechazado"}</span><p className="admin-muted" style={{ margin: "4px 0 0" }}>{comment.email} · {new Date(comment.createdAt).toLocaleDateString("es-MX")} · en la reseña de {review.displayName} sobre {title(review.bookId)}</p></div>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "flex-start" }}>
+          {comment.status !== "aprobada" && <button className="admin-primary" disabled={!!busy} onClick={() => moderateComment(review, comment, { status: "aprobada" })}><Check size={15}/> Publicar</button>}
+          {comment.status !== "rechazada" && <button className="admin-secondary" disabled={!!busy} onClick={() => moderateComment(review, comment, { status: "rechazada" })}><X size={15}/> Rechazar</button>}
+          <button className="admin-secondary" disabled={!!busy} onClick={() => moderateComment(review, comment, { action: "delete" })} aria-label="Borrar comentario"><Trash2 size={15}/></button>
+        </div>
+      </div>
+      <p style={{ whiteSpace: "pre-wrap", margin: "10px 0 0", fontSize: 12, color: "#39495e" }}>{comment.body}</p>
+    </section>)}</div> : <p className="admin-empty">Aún no hay comentarios.</p>)}
 
     {tab === "testimonios" && <>
       <p className="admin-muted">Testimonios que tú escribes (de personas reales que te dieron permiso). Se muestran en la portada solo los visibles.</p>

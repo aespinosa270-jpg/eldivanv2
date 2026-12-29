@@ -40,10 +40,12 @@ Requiere `RESEND_API_KEY` y `EMAIL_FROM` con dominio verificado en Resend. Sin e
 - **Importados de Mercado Libre:** no entran solos, para no llenar las novedades con 1,000 títulos.
 - **Carrusel:** hasta 12 libros, lo más reciente primero, con flechas. No avanza solo.
 
-## Reseñas verificadas y testimonios (Administración → Reseñas)
+## Reseñas, comentarios y testimonios (Administración → Reseñas)
 
-- **Quién puede opinar:** solo quien tiene cuenta y **compró el libro** en un pedido pagado y enviado o entregado. Una reseña por libro y cuenta; mientras está en revisión se puede corregir.
-- **Moderación:** nada se publica sin aprobación. Se puede publicar, rechazar, responder públicamente o borrar. La ficha muestra nombre e inicial del apellido, nunca el correo.
+- **Quién puede opinar:** cualquier persona con cuenta. Una reseña por libro y cuenta; mientras está en revisión se puede corregir. Si la cuenta **compró el libro** en un pedido pagado y enviado o entregado, la reseña lleva la etiqueta **«Compra verificada»**.
+- **En la ficha:** promedio y desglose por estrellas (al tocar una barra se filtra), orden por más útiles o más recientes, botón «Útil» (un voto por cuenta, nadie vota la suya) y comentarios. Las tarjetas del catálogo muestran las estrellas cuando el libro tiene reseñas publicadas.
+- **Comentarios:** solo con cuenta y sobre reseñas publicadas. Se revisan en la pestaña *Comentarios*.
+- **Moderación:** ninguna reseña ni comentario se publica sin aprobación. Se puede publicar, rechazar, responder públicamente o borrar. La ficha muestra nombre e inicial del apellido, nunca el correo.
 - **Buscadores:** la calificación promedio se publica para Google solo con reseñas aprobadas.
 - **Mi cuenta:** invita a reseñar los libros recibidos.
 - **Testimonios:** los escribe la tienda, de personas reales y con su permiso. En la portada se muestran solo los visibles; sin testimonios, la sección no aparece.

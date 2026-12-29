@@ -4,7 +4,7 @@ import CatalogView from "@/components/catalog-view";
 import ProductCard from "@/components/product-card";
 import StoreShell from "@/components/store-shell";
 import { ButtonLink, buttonClass } from "@/components/ui/button";
-import { getCatalogBooks } from "@/lib/admin-data";
+import { getStorefrontBooks } from "@/lib/admin-data";
 import { PAGE_SIZE, catalogFacets, queryCatalog, readCatalogParams } from "@/lib/catalog";
 import { catalogHref, type CatalogParams } from "@/lib/catalog-links";
 
@@ -33,7 +33,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
 export default async function CatalogoPage({ searchParams }: Props) {
   const params = readCatalogParams(await searchParams);
-  const books = await getCatalogBooks();
+  const books = await getStorefrontBooks();
   const result = queryCatalog(books, params);
   const { eyebrow, title } = heading(params);
   const shown = result.items.length;

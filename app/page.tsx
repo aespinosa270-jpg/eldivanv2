@@ -9,14 +9,14 @@ import Newsletter from "@/components/newsletter";
 import PromotionBanner from "@/components/promotion-banner";
 import StoreShell from "@/components/store-shell";
 import Testimonials from "@/components/testimonials";
-import { getCatalogBooks, getPublishedPosts, getSiteSettings, getVisibleTestimonials } from "@/lib/admin-data";
+import { getStorefrontBooks, getPublishedPosts, getSiteSettings, getVisibleTestimonials } from "@/lib/admin-data";
 import { catalogHref } from "@/lib/catalog-links";
 import { homeShelves } from "@/lib/home-shelves";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [books, settings, posts, testimonials] = await Promise.all([getCatalogBooks(), getSiteSettings(), getPublishedPosts(), getVisibleTestimonials()]);
+  const [books, settings, posts, testimonials] = await Promise.all([getStorefrontBooks(), getSiteSettings(), getPublishedPosts(), getVisibleTestimonials()]);
   const { hero, news, selection, currents, kids, orderable } = homeShelves(books);
 
   return (

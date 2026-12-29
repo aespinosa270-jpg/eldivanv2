@@ -92,6 +92,9 @@ export type Book = {
   /** Regla de precio de este libro: ausente = general, null = manual, número = % menos que ML. Ver lib/ml-pricing.ts. */
   mlDiscountPct?: number | null;
 
+  /** Calificación de las reseñas aprobadas. Se calcula al leer (getStorefrontBooks); nunca se guarda en el libro. */
+  rating?: { average: number; count: number };
+
   lifeStages: LifeStage[];
   clinicalTopics: ClinicalTopic[];
   theoreticalOrientations: TheoreticalOrientation[];
